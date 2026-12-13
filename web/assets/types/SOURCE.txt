@@ -1,0 +1,5 @@
+Source page: https://wiki.52poke.com/wiki/%E5%B1%9E%E6%80%A7
+Original image: https://media.52poke.com/wiki/8/87/MST_SV.webp
+Public image mirror: https://s1.52poke.com/wiki/8/87/MST_SV.webp
+Sprite positions: 52poke site.styles / .sprite-type (20px by 420px display grid).
+Pokemon game artwork remains the property of its respective rights holders.
