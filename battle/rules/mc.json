@@ -1,0 +1,8 @@
+{
+  "format": "M-C",
+  "open_team_sheet": false,
+  "max_turns": 120,
+  "bring": 4,
+  "mega": true,
+  "ban": {"pokemon": [], "items": [], "moves": [], "abilities": []}
+}

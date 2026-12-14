@@ -30,3 +30,7 @@
 - 冠军图鉴、形态、招式参数及部分道具和特性资料参考 [神奇宝贝百科](https://wiki.52poke.com/)，基础资料补充自 [PokéAPI](https://pokeapi.co/)。
 - 宝可梦图片来源逐张记录于 [清单](icons/pokemon/manifest.tsv)。道具图片来自 [PokéAPI sprites](https://github.com/PokeAPI/sprites/tree/master/sprites/items)。属性图集见 [来源](icons/types/SOURCE.txt)。
 - 游戏名称、文本与图像的权利归原权利人。此为私人整理的数据集。
+
+## 双打模拟规则
+
+[规则包与更新说明](battle/rules/README.md)由独立清单 battle/rules/manifest.json 管理。规则版 1.0.0 对应标签 rules-v1.0.0 和基础数据 1.3.1-r2，包括 M-C、M-D 预设、实验包 lab、Lua 脚本及参考属性表。原有游戏文件和根清单保持不变，只使用基础数据的客户端可继续锁定原标签。
