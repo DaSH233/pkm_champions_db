@@ -70,13 +70,13 @@ def build(version):
                                  for v in rows.values()):
         raise ValueError('Unexpected type chart')
     return dict(schema=1, version=version, database=json.loads(read(ROOT/'manifest.json'))['version'],
-                sdk='pkm-battle/0.1.0', files=files, resources={'battle/typechart.json': sha256(chart).hexdigest()})
+                sdk='pkm-battle-engine/0.2.0', files=files, resources={'battle/typechart.json': sha256(chart).hexdigest()})
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--write', metavar='VERSION', help='Recompute the manifest for an explicit rules version')
-    parser.add_argument('--compile', action='store_true', help='Load all packs using the installed pkm-battle SDK')
+    parser.add_argument('--compile', action='store_true', help='Load all packs using the installed pkm-battle-engine SDK')
     args = parser.parse_args()
     if args.write:
         meta = build(args.write)
@@ -87,8 +87,8 @@ def main():
     if meta != build(meta['version']):
         raise ValueError('Rules manifest does not match the catalog')
     if args.compile:
-        from pkm_battle import BattleRules, __version__
-        if meta['sdk'] != 'pkm-battle/' + __version__:
+        from pkm_battle_engine import BattleRules, __version__
+        if meta['sdk'] != 'pkm-battle-engine/' + __version__:
             raise ValueError('SDK version mismatch')
         for name in meta['files']:
             if name.endswith('.json'):

@@ -33,4 +33,4 @@
 
 ## 双打模拟规则
 
-[规则包与更新说明](battle/rules/README.md)由独立清单 battle/rules/manifest.json 管理。规则版 1.0.0 对应标签 rules-v1.0.0 和基础数据 1.3.1-r2，包括 M-C、M-D 预设、实验包 lab、Lua 脚本及参考属性表。原有游戏文件和根清单保持不变，只使用基础数据的客户端可继续锁定原标签。
+[规则包与更新说明](battle/rules/README.md)由独立清单 battle/rules/manifest.json 管理。规则版 1.0.1 对应标签 rules-v1.0.1 和基础数据 1.3.1-r2，包括 M-C、M-D 预设、实验包 lab、Lua 脚本及参考属性表。原有游戏文件和根清单保持不变，只使用基础数据的客户端可继续锁定原标签。
