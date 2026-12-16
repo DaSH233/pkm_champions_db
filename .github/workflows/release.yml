@@ -19,7 +19,8 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -B scripts/rules.py
-      - run: python3 -B -m unittest discover -s tests -v
+      - name: Verify game data accuracy, icon mappings and release packages
+        run: python3 -B -m unittest discover -s tests -v
 
   release:
     needs: check

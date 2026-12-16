@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "1.0.1",
-  "database": "1.3.1-r2",
+  "version": "1.0.2",
+  "database": "1.3.1-r3",
   "sdk": "pkm-battle-engine/0.2.0",
   "files": {
     "lab.json": "0339a1d966f7305206d42475a8d17b1ca2b418fd4790425d9c971d02cf5e6754",

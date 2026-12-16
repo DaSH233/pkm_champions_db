@@ -74,6 +74,7 @@ section	id	name_zh	name_ja	name_en	description	common_count	hidden_count	in_text
 第三世代引入特性	073	白色烟雾	しろいけむり	White Smoke	不会因对手的招式或特性 而被降低能力。	3	1	✔
 第三世代引入特性	074	瑜伽之力	ヨガパワー	Pure Power	物理招式的威力会变为2倍。	3	0	✔
 第三世代引入特性	075	硬壳盔甲	シェルアーマー	Shell Armor	不会被对手的攻击击中要害。	22	7	✔
+第三世代引入特性	076	气闸	エアロック	Air Lock	所有天气的影响都会消失。	1	0	✘
 第四世代引入特性	077	蹒跚	ちどりあし	Tangled Feet	混乱状态时，闪避率会变为2倍。	7	2	✔
 第四世代引入特性	078	电气引擎	でんきエンジン	Motor Drive	电属性的招式将无效， 且速度会提高1阶。	3	1	✔
 第四世代引入特性	079	斗争心	とうそうしん	Rivalry	与对手性别相同时，招式的威力会变为1.25倍。 若与对手性别不同，则会变为0.75倍。 若对手性别不明，则会变为通常的威力。	14	4	✔
@@ -316,5 +317,4 @@ section	id	name_zh	name_ja	name_en	description	common_count	hidden_count	in_text
 《Champions》引入特性	318	辣椒喷发	とびだすハバネロ	Spicy Spray	受到招式的伤害时， 会让对手陷入灼伤状态。	1	0	✔
 《Champions》引入特性	319	波导防护	はどうのぼうご	Aura Guard	因接触类招式而受到的伤害会减半。	1	0	✔
 《Champions》引入特性	320	特级	とくじょう	Special Order	出场时，特攻会提高1阶。	1	0	✔
-第三世代引入特性	076*	杂音	そうおん	Cacophony	不受到声音招式的影响。	0	0	✘
-第三世代引入特性	076*	气闸	エアロック	Air Lock	所有天气的影响都会消失。	1	0	✘
+第三世代引入特性	gen3-076	杂音	そうおん	Cacophony	不受到声音招式的影响。	0	0	✘

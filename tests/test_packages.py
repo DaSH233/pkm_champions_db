@@ -40,8 +40,9 @@ class Packages(unittest.TestCase):
 
     def test_readme_links(self):
         readme = (release.ROOT / "README.md").read_text(encoding="utf-8")
-        for asset in ("full.zip", "versions.json", "download.py"):
-            self.assertIn(f"({download.BASE}/latest/download/{asset})", readme)
+        self.assertIn(f"({download.BASE}/latest/download/full.zip)", readme)
+        self.assertNotIn("versions.json", readme)
+        self.assertNotIn("download.py", readme)
         for name, entry in self.index["packages"].items():
             self.assertIn(f"[{name}.zip · {entry['version']}]({entry['url']})", readme)
 

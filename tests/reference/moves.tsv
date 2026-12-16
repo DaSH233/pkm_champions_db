@@ -1,0 +1,836 @@
+id	name_en	type	category	pp	power	accuracy
+1	Pound	一般	物理	20	40	100%
+2	Karate Chop	格斗	物理	20	50	100%
+3	Double Slap	一般	物理	12	15	85%
+4	Comet Punch	一般	物理	16	18	85%
+5	Mega Punch	一般	物理	20	80	85%
+6	Pay Day	一般	物理	20	40	100%
+7	Fire Punch	火	物理	16	75	100%
+8	Ice Punch	冰	物理	16	75	100%
+9	Thunder Punch	电	物理	16	75	100%
+10	Scratch	一般	物理	20	40	100%
+11	Vise Grip	一般	物理	20	55	100%
+12	Guillotine	一般	物理	8	—	30%
+13	Razor Wind	一般	特殊	12	80	100%
+14	Swords Dance	一般	变化	20	—	—
+15	Cut	一般	物理	20	50	95%
+16	Gust	飞行	特殊	20	40	100%
+17	Wing Attack	飞行	物理	20	60	100%
+18	Whirlwind	一般	变化	20	—	—
+19	Fly	飞行	物理	16	90	95%
+20	Bind	一般	物理	20	15	85%
+21	Slam	一般	物理	20	80	75%
+22	Vine Whip	草	物理	20	45	100%
+23	Stomp	一般	物理	20	65	100%
+24	Double Kick	格斗	物理	20	30	100%
+25	Mega Kick	一般	物理	8	120	75%
+26	Jump Kick	格斗	物理	12	100	95%
+27	Rolling Kick	格斗	物理	16	60	85%
+28	Sand Attack	地面	变化	16	—	100%
+29	Headbutt	一般	物理	16	70	100%
+30	Horn Attack	一般	物理	20	65	100%
+31	Fury Attack	一般	物理	20	15	85%
+32	Horn Drill	一般	物理	8	—	30%
+33	Tackle	一般	物理	20	40	100%
+34	Body Slam	一般	物理	16	85	100%
+35	Wrap	一般	物理	20	15	90%
+36	Take Down	一般	物理	20	90	85%
+37	Thrash	一般	物理	12	120	100%
+38	Double-Edge	一般	物理	16	120	100%
+39	Tail Whip	一般	变化	20	—	100%
+40	Poison Sting	毒	物理	20	15	100%
+41	Twineedle	虫	物理	20	25	100%
+42	Pin Missile	虫	物理	20	25	95%
+43	Leer	一般	变化	20	—	100%
+44	Bite	恶	物理	20	60	100%
+45	Growl	一般	变化	20	—	100%
+46	Roar	一般	变化	20	—	—
+47	Sing	一般	变化	16	—	55%
+48	Supersonic	一般	变化	20	—	55%
+49	Sonic Boom	一般	特殊	20	—	90%
+50	Disable	一般	变化	20	—	100%
+51	Acid	毒	特殊	20	40	100%
+52	Ember	火	特殊	20	40	100%
+53	Flamethrower	火	特殊	16	90	100%
+54	Mist	冰	变化	20	—	—
+55	Water Gun	水	特殊	20	40	100%
+56	Hydro Pump	水	特殊	8	110	80%
+57	Surf	水	特殊	16	90	100%
+58	Ice Beam	冰	特殊	12	90	100%
+59	Blizzard	冰	特殊	8	110	70%
+60	Psybeam	超能力	特殊	20	65	100%
+61	Bubble Beam	水	特殊	20	65	100%
+62	Aurora Beam	冰	特殊	20	65	100%
+63	Hyper Beam	一般	特殊	8	150	90%
+64	Peck	飞行	物理	20	35	100%
+65	Drill Peck	飞行	物理	20	80	100%
+66	Submission	格斗	物理	20	80	80%
+67	Low Kick	格斗	物理	20	—	100%
+68	Counter	格斗	物理	20	—	100%
+69	Seismic Toss	格斗	物理	20	—	100%
+70	Strength	一般	物理	16	80	100%
+71	Absorb	草	特殊	20	20	100%
+72	Mega Drain	草	特殊	16	40	100%
+73	Leech Seed	草	变化	12	—	90%
+74	Growth	草	变化	20	—	—
+75	Razor Leaf	草	物理	20	55	95%
+76	Solar Beam	草	特殊	12	120	100%
+77	Poison Powder	毒	变化	20	—	75%
+78	Stun Spore	草	变化	20	—	75%
+79	Sleep Powder	草	变化	16	—	75%
+80	Petal Dance	草	特殊	12	120	100%
+81	String Shot	虫	变化	20	—	95%
+82	Dragon Rage	龙	特殊	12	—	100%
+83	Fire Spin	火	特殊	16	35	85%
+84	Thunder Shock	电	特殊	20	40	100%
+85	Thunderbolt	电	特殊	16	90	100%
+86	Thunder Wave	电	变化	20	—	90%
+87	Thunder	电	特殊	12	110	70%
+88	Rock Throw	岩石	物理	16	50	90%
+89	Earthquake	地面	物理	12	100	100%
+90	Fissure	地面	物理	8	—	30%
+91	Dig	地面	物理	12	80	100%
+92	Toxic	毒	变化	12	—	90%
+93	Confusion	超能力	特殊	20	50	100%
+94	Psychic	超能力	特殊	12	90	100%
+95	Hypnosis	超能力	变化	20	—	60%
+96	Meditate	超能力	变化	20	—	—
+97	Agility	超能力	变化	20	—	—
+98	Quick Attack	一般	物理	20	40	100%
+99	Rage	一般	物理	20	20	100%
+100	Teleport	超能力	变化	20	—	—
+101	Night Shade	幽灵	特殊	16	—	100%
+102	Mimic	一般	变化	12	—	—
+103	Screech	一般	变化	20	—	100%
+104	Double Team	一般	变化	16	—	—
+105	Recover	一般	变化	8	—	—
+106	Harden	一般	变化	20	—	—
+107	Minimize	一般	变化	12	—	—
+108	Smokescreen	一般	变化	20	—	100%
+109	Confuse Ray	幽灵	变化	12	—	100%
+110	Withdraw	水	变化	20	—	—
+111	Defense Curl	一般	变化	20	—	—
+112	Barrier	超能力	变化	20	—	—
+113	Light Screen	超能力	变化	20	—	—
+114	Haze	冰	变化	20	—	—
+115	Reflect	超能力	变化	20	—	—
+116	Focus Energy	一般	变化	20	—	—
+117	Bide	一般	物理	12	—	—
+118	Metronome	一般	变化	12	—	—
+119	Mirror Move	飞行	变化	20	—	—
+120	Self-Destruct	一般	物理	8	200	100%
+121	Egg Bomb	一般	物理	12	100	75%
+122	Lick	幽灵	物理	20	30	100%
+123	Smog	毒	特殊	20	30	70%
+124	Sludge	毒	特殊	20	65	100%
+125	Bone Club	地面	物理	20	65	85%
+126	Fire Blast	火	特殊	8	110	85%
+127	Waterfall	水	物理	16	80	100%
+128	Clamp	水	物理	16	35	85%
+129	Swift	一般	特殊	20	60	—
+130	Skull Bash	一般	物理	12	130	100%
+131	Spike Cannon	一般	物理	16	20	100%
+132	Constrict	一般	物理	20	10	100%
+133	Amnesia	超能力	变化	20	—	—
+134	Kinesis	超能力	变化	16	—	80%
+135	Soft-Boiled	一般	变化	8	—	—
+136	High Jump Kick	格斗	物理	12	130	90%
+137	Glare	一般	变化	20	—	100%
+138	Dream Eater	超能力	特殊	16	100	100%
+139	Poison Gas	毒	变化	20	—	90%
+140	Barrage	一般	物理	20	15	85%
+141	Leech Life	虫	物理	12	80	100%
+142	Lovely Kiss	一般	变化	12	—	75%
+143	Sky Attack	飞行	物理	8	140	90%
+144	Transform	一般	变化	12	—	—
+145	Bubble	水	特殊	20	40	100%
+146	Dizzy Punch	一般	物理	12	70	100%
+147	Spore	草	变化	16	—	100%
+148	Flash	一般	变化	20	—	100%
+149	Psywave	超能力	特殊	16	—	100%
+150	Splash	一般	变化	20	—	—
+151	Acid Armor	毒	变化	20	—	—
+152	Crabhammer	水	物理	12	100	95%
+153	Explosion	一般	物理	8	250	100%
+154	Fury Swipes	一般	物理	16	18	80%
+155	Bonemerang	地面	物理	12	50	90%
+156	Rest	超能力	变化	8	—	—
+157	Rock Slide	岩石	物理	12	75	95%
+158	Hyper Fang	一般	物理	16	80	90%
+159	Sharpen	一般	变化	20	—	—
+160	Conversion	一般	变化	20	—	—
+161	Tri Attack	一般	特殊	12	80	100%
+162	Super Fang	一般	物理	12	—	90%
+163	Slash	一般	物理	20	80	100%
+164	Substitute	一般	变化	12	—	—
+165	Struggle	一般	物理	1	50	—
+166	Sketch	一般	变化	1	—	—
+167	Triple Kick	格斗	物理	12	10	90%
+168	Thief	恶	物理	20	60	100%
+169	Spider Web	虫	变化	12	—	—
+170	Mind Reader	一般	变化	8	—	—
+171	Nightmare	幽灵	变化	16	—	100%
+172	Flame Wheel	火	物理	20	60	100%
+173	Snore	一般	特殊	16	50	100%
+174	Curse	幽灵	变化	12	—	—
+175	Flail	一般	物理	16	—	100%
+176	Conversion 2	一般	变化	20	—	—
+177	Aeroblast	飞行	特殊	8	100	95%
+178	Cotton Spore	草	变化	20	—	100%
+179	Reversal	格斗	物理	16	—	100%
+180	Spite	幽灵	变化	12	—	100%
+181	Powder Snow	冰	特殊	20	40	100%
+182	Protect	一般	变化	8	—	—
+183	Mach Punch	格斗	物理	20	40	100%
+184	Scary Face	一般	变化	12	—	100%
+185	Feint Attack	恶	物理	20	60	—
+186	Sweet Kiss	妖精	变化	12	—	75%
+187	Belly Drum	一般	变化	12	—	—
+188	Sludge Bomb	毒	特殊	12	90	100%
+189	Mud-Slap	地面	特殊	12	20	100%
+190	Octazooka	水	特殊	12	65	85%
+191	Spikes	地面	变化	20	—	—
+192	Zap Cannon	电	特殊	8	120	50%
+193	Foresight	一般	变化	20	—	—
+194	Destiny Bond	幽灵	变化	8	—	—
+195	Perish Song	一般	变化	8	—	—
+196	Icy Wind	冰	特殊	16	55	95%
+197	Detect	格斗	变化	8	—	—
+198	Bone Rush	地面	物理	12	30	90%
+199	Lock-On	一般	变化	8	—	—
+200	Outrage	龙	物理	12	120	100%
+201	Sandstorm	岩石	变化	8	—	—
+202	Giga Drain	草	特殊	12	75	100%
+203	Endure	一般	变化	12	—	—
+204	Charm	妖精	变化	20	—	100%
+205	Rollout	岩石	物理	20	30	90%
+206	False Swipe	一般	物理	20	40	100%
+207	Swagger	一般	变化	16	—	85%
+208	Milk Drink	一般	变化	8	—	—
+209	Spark	电	物理	20	65	100%
+210	Fury Cutter	虫	物理	20	40	95%
+211	Steel Wing	钢	物理	20	70	100%
+212	Mean Look	一般	变化	8	—	—
+213	Attract	一般	变化	16	—	100%
+214	Sleep Talk	一般	变化	12	—	—
+215	Heal Bell	一般	变化	8	—	—
+216	Return	一般	物理	20	—	100%
+217	Present	一般	物理	16	—	90%
+218	Frustration	一般	物理	20	—	100%
+219	Safeguard	一般	变化	20	—	—
+220	Pain Split	一般	变化	20	—	—
+221	Sacred Fire	火	物理	8	100	95%
+222	Magnitude	地面	物理	20	—	100%
+223	Dynamic Punch	格斗	物理	8	100	50%
+224	Megahorn	虫	物理	12	120	85%
+225	Dragon Breath	龙	特殊	20	60	100%
+226	Baton Pass	一般	变化	20	—	—
+227	Encore	一般	变化	8	—	100%
+228	Pursuit	恶	物理	20	40	100%
+229	Rapid Spin	一般	物理	20	50	100%
+230	Sweet Scent	一般	变化	20	—	100%
+231	Iron Tail	钢	物理	16	100	75%
+232	Metal Claw	钢	物理	20	50	95%
+233	Vital Throw	格斗	物理	12	70	—
+234	Morning Sun	一般	变化	8	—	—
+235	Synthesis	草	变化	8	—	—
+236	Moonlight	妖精	变化	8	—	—
+237	Hidden Power	一般	特殊	16	60	100%
+238	Cross Chop	格斗	物理	8	100	80%
+239	Twister	龙	特殊	20	40	100%
+240	Rain Dance	水	变化	8	—	—
+241	Sunny Day	火	变化	8	—	—
+242	Crunch	恶	物理	16	80	100%
+243	Mirror Coat	超能力	特殊	20	—	100%
+244	Psych Up	一般	变化	12	—	—
+245	Extreme Speed	一般	物理	8	80	100%
+246	Ancient Power	岩石	特殊	8	60	100%
+247	Shadow Ball	幽灵	特殊	16	80	100%
+248	Future Sight	超能力	特殊	12	120	100%
+249	Rock Smash	格斗	物理	16	40	100%
+250	Whirlpool	水	特殊	16	35	85%
+251	Beat Up	恶	物理	12	—	100%
+252	Fake Out	一般	物理	12	40	100%
+253	Uproar	一般	特殊	12	90	100%
+254	Stockpile	一般	变化	20	—	—
+255	Spit Up	一般	特殊	12	—	100%
+256	Swallow	一般	变化	12	—	—
+257	Heat Wave	火	特殊	12	95	90%
+258	Hail	冰	变化	12	—	—
+259	Torment	恶	变化	16	—	100%
+260	Flatter	恶	变化	16	—	100%
+261	Will-O-Wisp	火	变化	16	—	85%
+262	Memento	恶	变化	12	—	100%
+263	Facade	一般	物理	20	70	100%
+264	Focus Punch	格斗	物理	20	150	100%
+265	Smelling Salts	一般	物理	12	70	100%
+266	Follow Me	一般	变化	20	—	—
+267	Nature Power	一般	变化	20	—	—
+268	Charge	电	变化	20	—	—
+269	Taunt	恶	变化	20	—	100%
+270	Helping Hand	一般	变化	20	—	—
+271	Trick	超能力	变化	12	—	100%
+272	Role Play	超能力	变化	12	—	—
+273	Wish	一般	变化	8	—	—
+274	Assist	一般	变化	20	—	—
+275	Ingrain	草	变化	20	—	—
+276	Superpower	格斗	物理	8	120	100%
+277	Magic Coat	超能力	变化	16	—	—
+278	Recycle	一般	变化	12	—	—
+279	Revenge	格斗	物理	12	60	100%
+280	Brick Break	格斗	物理	16	75	100%
+281	Yawn	一般	变化	12	—	—
+282	Knock Off	恶	物理	20	65	100%
+283	Endeavor	一般	物理	8	—	100%
+284	Eruption	火	特殊	8	150	100%
+285	Skill Swap	超能力	变化	12	—	—
+286	Imprison	超能力	变化	12	—	—
+287	Refresh	一般	变化	20	—	—
+288	Grudge	幽灵	变化	8	—	—
+289	Snatch	恶	变化	12	—	—
+290	Secret Power	一般	物理	20	70	100%
+291	Dive	水	物理	12	80	100%
+292	Arm Thrust	格斗	物理	20	15	100%
+293	Camouflage	一般	变化	20	—	—
+294	Tail Glow	虫	变化	20	—	—
+295	Luster Purge	超能力	特殊	8	95	100%
+296	Mist Ball	超能力	特殊	8	95	100%
+297	Feather Dance	飞行	变化	16	—	100%
+298	Teeter Dance	一般	变化	20	—	100%
+299	Blaze Kick	火	物理	12	85	90%
+300	Mud Sport	地面	变化	16	—	—
+301	Ice Ball	冰	物理	20	30	90%
+302	Needle Arm	草	物理	16	60	100%
+303	Slack Off	一般	变化	8	—	—
+304	Hyper Voice	一般	特殊	12	90	100%
+305	Poison Fang	毒	物理	16	50	100%
+306	Crush Claw	一般	物理	12	75	95%
+307	Blast Burn	火	特殊	8	150	90%
+308	Hydro Cannon	水	特殊	8	150	90%
+309	Meteor Mash	钢	物理	12	90	90%
+310	Astonish	幽灵	物理	16	30	100%
+311	Weather Ball	一般	特殊	12	50	100%
+312	Aromatherapy	草	变化	8	—	—
+313	Fake Tears	恶	变化	20	—	100%
+314	Air Cutter	飞行	特殊	20	60	95%
+315	Overheat	火	特殊	8	130	90%
+316	Odor Sleuth	一般	变化	20	—	—
+317	Rock Tomb	岩石	物理	16	60	95%
+318	Silver Wind	虫	特殊	8	60	100%
+319	Metal Sound	钢	变化	20	—	100%
+320	Grass Whistle	草	变化	16	—	55%
+321	Tickle	一般	变化	20	—	100%
+322	Cosmic Power	超能力	变化	20	—	—
+323	Water Spout	水	特殊	8	150	100%
+324	Signal Beam	虫	特殊	16	75	100%
+325	Shadow Punch	幽灵	物理	20	60	—
+326	Extrasensory	超能力	特殊	20	80	100%
+327	Sky Uppercut	格斗	物理	16	85	90%
+328	Sand Tomb	地面	物理	16	35	85%
+329	Sheer Cold	冰	特殊	8	—	30%
+330	Muddy Water	水	特殊	12	90	85%
+331	Bullet Seed	草	物理	20	25	100%
+332	Aerial Ace	飞行	物理	20	60	—
+333	Icicle Spear	冰	物理	20	25	100%
+334	Iron Defense	钢	变化	16	—	—
+335	Block	一般	变化	8	—	—
+336	Howl	一般	变化	20	—	—
+337	Dragon Claw	龙	物理	16	80	100%
+338	Frenzy Plant	草	特殊	8	150	90%
+339	Bulk Up	格斗	变化	20	—	—
+340	Bounce	飞行	物理	8	85	85%
+341	Mud Shot	地面	特殊	16	55	95%
+342	Poison Tail	毒	物理	20	50	100%
+343	Covet	一般	物理	20	60	100%
+344	Volt Tackle	电	物理	16	120	100%
+345	Magical Leaf	草	特殊	20	60	—
+346	Water Sport	水	变化	16	—	—
+347	Calm Mind	超能力	变化	20	—	—
+348	Leaf Blade	草	物理	16	90	100%
+349	Dragon Dance	龙	变化	20	—	—
+350	Rock Blast	岩石	物理	12	25	90%
+351	Shock Wave	电	特殊	20	60	—
+352	Water Pulse	水	特殊	20	60	100%
+353	Doom Desire	钢	特殊	8	140	100%
+354	Psycho Boost	超能力	特殊	8	140	90%
+355	Roost	飞行	变化	8	—	—
+356	Gravity	超能力	变化	8	—	—
+357	Miracle Eye	超能力	变化	20	—	—
+358	Wake-Up Slap	格斗	物理	12	70	100%
+359	Hammer Arm	格斗	物理	12	100	90%
+360	Gyro Ball	钢	物理	8	—	100%
+361	Healing Wish	超能力	变化	12	—	—
+362	Brine	水	特殊	12	65	100%
+363	Natural Gift	一般	物理	16	—	100%
+364	Feint	一般	物理	12	30	100%
+365	Pluck	飞行	物理	20	60	100%
+366	Tailwind	飞行	变化	16	—	—
+367	Acupressure	一般	变化	20	—	—
+368	Metal Burst	钢	物理	12	—	100%
+369	U-turn	虫	物理	20	70	100%
+370	Close Combat	格斗	物理	8	120	100%
+371	Payback	恶	物理	12	50	100%
+372	Assurance	恶	物理	12	60	100%
+373	Embargo	恶	变化	16	—	100%
+374	Fling	恶	物理	12	—	100%
+375	Psycho Shift	超能力	变化	12	—	100%
+376	Trump Card	一般	特殊	8	—	—
+377	Heal Block	超能力	变化	16	—	100%
+378	Wring Out	一般	特殊	8	—	100%
+379	Power Trick	超能力	变化	12	—	—
+380	Gastro Acid	毒	变化	12	—	100%
+381	Lucky Chant	一般	变化	20	—	—
+382	Me First	一般	变化	20	—	—
+383	Copycat	一般	变化	20	—	—
+384	Power Swap	超能力	变化	12	—	—
+385	Guard Swap	超能力	变化	12	—	—
+386	Punishment	恶	物理	8	—	100%
+387	Last Resort	一般	物理	8	140	100%
+388	Worry Seed	草	变化	12	—	100%
+389	Sucker Punch	恶	物理	8	70	100%
+390	Toxic Spikes	毒	变化	20	—	—
+391	Heart Swap	超能力	变化	12	—	—
+392	Aqua Ring	水	变化	20	—	—
+393	Magnet Rise	电	变化	12	—	—
+394	Flare Blitz	火	物理	16	120	100%
+395	Force Palm	格斗	物理	12	60	100%
+396	Aura Sphere	格斗	特殊	20	80	—
+397	Rock Polish	岩石	变化	20	—	—
+398	Poison Jab	毒	物理	20	80	100%
+399	Dark Pulse	恶	特殊	16	80	100%
+400	Night Slash	恶	物理	20	70	100%
+401	Aqua Tail	水	物理	12	90	90%
+402	Seed Bomb	草	物理	16	80	100%
+403	Air Slash	飞行	特殊	16	75	95%
+404	X-Scissor	虫	物理	16	80	100%
+405	Bug Buzz	虫	特殊	12	90	100%
+406	Dragon Pulse	龙	特殊	12	85	100%
+407	Dragon Rush	龙	物理	12	100	75%
+408	Power Gem	岩石	特殊	20	80	100%
+409	Drain Punch	格斗	物理	12	75	100%
+410	Vacuum Wave	格斗	特殊	20	40	100%
+411	Focus Blast	格斗	特殊	8	120	70%
+412	Energy Ball	草	特殊	12	90	100%
+413	Brave Bird	飞行	物理	16	120	100%
+414	Earth Power	地面	特殊	12	90	100%
+415	Switcheroo	恶	变化	12	—	100%
+416	Giga Impact	一般	物理	8	150	90%
+417	Nasty Plot	恶	变化	20	—	—
+418	Bullet Punch	钢	物理	20	40	100%
+419	Avalanche	冰	物理	12	60	100%
+420	Ice Shard	冰	物理	20	40	100%
+421	Shadow Claw	幽灵	物理	16	70	100%
+422	Thunder Fang	电	物理	16	65	95%
+423	Ice Fang	冰	物理	16	65	95%
+424	Fire Fang	火	物理	16	65	95%
+425	Shadow Sneak	幽灵	物理	20	40	100%
+426	Mud Bomb	地面	特殊	12	65	85%
+427	Psycho Cut	超能力	物理	20	70	100%
+428	Zen Headbutt	超能力	物理	16	80	90%
+429	Mirror Shot	钢	特殊	12	65	85%
+430	Flash Cannon	钢	特殊	12	80	100%
+431	Rock Climb	一般	物理	20	90	85%
+432	Defog	飞行	变化	16	—	—
+433	Trick Room	超能力	变化	8	—	—
+434	Draco Meteor	龙	特殊	8	130	90%
+435	Discharge	电	特殊	16	80	100%
+436	Lava Plume	火	特殊	16	80	100%
+437	Leaf Storm	草	特殊	8	130	90%
+438	Power Whip	草	物理	12	120	85%
+439	Rock Wrecker	岩石	物理	8	150	90%
+440	Cross Poison	毒	物理	20	70	100%
+441	Gunk Shot	毒	物理	8	120	80%
+442	Iron Head	钢	物理	16	80	100%
+443	Magnet Bomb	钢	物理	20	60	—
+444	Stone Edge	岩石	物理	8	100	80%
+445	Captivate	一般	变化	20	—	100%
+446	Stealth Rock	岩石	变化	20	—	—
+447	Grass Knot	草	特殊	20	—	100%
+448	Chatter	飞行	特殊	20	65	100%
+449	Judgment	一般	特殊	12	100	100%
+450	Bug Bite	虫	物理	20	60	100%
+451	Charge Beam	电	特殊	12	50	90%
+452	Wood Hammer	草	物理	16	120	100%
+453	Aqua Jet	水	物理	20	40	100%
+454	Attack Order	虫	物理	16	90	100%
+455	Defend Order	虫	变化	12	—	—
+456	Heal Order	虫	变化	12	—	—
+457	Head Smash	岩石	物理	8	150	80%
+458	Double Hit	一般	物理	12	35	90%
+459	Roar of Time	龙	特殊	8	150	90%
+460	Spacial Rend	龙	特殊	8	100	95%
+461	Lunar Dance	超能力	变化	12	—	—
+462	Crush Grip	一般	物理	8	—	100%
+463	Magma Storm	火	特殊	8	100	75%
+464	Dark Void	恶	变化	12	—	50%
+465	Seed Flare	草	特殊	8	120	85%
+466	Ominous Wind	幽灵	特殊	8	60	100%
+467	Shadow Force	幽灵	物理	8	120	100%
+468	Hone Claws	恶	变化	16	—	—
+469	Wide Guard	岩石	变化	12	—	—
+470	Guard Split	超能力	变化	12	—	—
+471	Power Split	超能力	变化	12	—	—
+472	Wonder Room	超能力	变化	12	—	—
+473	Psyshock	超能力	特殊	12	80	100%
+474	Venoshock	毒	特殊	12	65	100%
+475	Autotomize	钢	变化	16	—	—
+476	Rage Powder	虫	变化	20	—	—
+477	Telekinesis	超能力	变化	16	—	—
+478	Magic Room	超能力	变化	12	—	—
+479	Smack Down	岩石	物理	16	50	100%
+480	Storm Throw	格斗	物理	12	60	100%
+481	Flame Burst	火	特殊	16	70	100%
+482	Sludge Wave	毒	特殊	12	95	100%
+483	Quiver Dance	虫	变化	20	—	—
+484	Heavy Slam	钢	物理	12	—	100%
+485	Synchronoise	超能力	特殊	12	120	100%
+486	Electro Ball	电	特殊	12	—	100%
+487	Soak	水	变化	20	—	100%
+488	Flame Charge	火	物理	20	50	100%
+489	Coil	毒	变化	20	—	—
+490	Low Sweep	格斗	物理	20	65	100%
+491	Acid Spray	毒	特殊	20	40	100%
+492	Foul Play	恶	物理	16	95	100%
+493	Simple Beam	一般	变化	16	—	100%
+494	Entrainment	一般	变化	16	—	100%
+495	After You	一般	变化	16	—	—
+496	Round	一般	特殊	16	60	100%
+497	Echoed Voice	一般	特殊	16	40	100%
+498	Chip Away	一般	物理	20	70	100%
+499	Clear Smog	毒	特殊	16	50	—
+500	Stored Power	超能力	特殊	12	20	100%
+501	Quick Guard	格斗	变化	16	—	—
+502	Ally Switch	超能力	变化	16	—	—
+503	Scald	水	特殊	16	80	100%
+504	Shell Smash	一般	变化	16	—	—
+505	Heal Pulse	超能力	变化	12	—	—
+506	Hex	幽灵	特殊	12	65	100%
+507	Sky Drop	飞行	物理	12	60	100%
+508	Shift Gear	钢	变化	12	—	—
+509	Circle Throw	格斗	物理	12	60	90%
+510	Incinerate	火	特殊	16	60	100%
+511	Quash	恶	变化	16	—	100%
+512	Acrobatics	飞行	物理	16	55	100%
+513	Reflect Type	一般	变化	16	—	—
+514	Retaliate	一般	物理	8	70	100%
+515	Final Gambit	格斗	特殊	8	—	100%
+516	Bestow	一般	变化	16	—	—
+517	Inferno	火	特殊	8	100	50%
+518	Water Pledge	水	特殊	12	80	100%
+519	Fire Pledge	火	特殊	12	80	100%
+520	Grass Pledge	草	特殊	12	80	100%
+521	Volt Switch	电	特殊	20	70	100%
+522	Struggle Bug	虫	特殊	20	50	100%
+523	Bulldoze	地面	物理	20	60	100%
+524	Frost Breath	冰	特殊	12	60	100%
+525	Dragon Tail	龙	物理	12	60	90%
+526	Work Up	一般	变化	20	—	—
+527	Electroweb	电	特殊	16	55	95%
+528	Wild Charge	电	物理	16	90	100%
+529	Drill Run	地面	物理	12	80	95%
+530	Dual Chop	龙	物理	16	40	90%
+531	Heart Stamp	超能力	物理	20	60	100%
+532	Horn Leech	草	物理	12	75	100%
+533	Sacred Sword	格斗	物理	16	90	100%
+534	Razor Shell	水	物理	12	75	95%
+535	Heat Crash	火	物理	12	—	100%
+536	Leaf Tornado	草	特殊	12	65	90%
+537	Steamroller	虫	物理	20	65	100%
+538	Cotton Guard	草	变化	12	—	—
+539	Night Daze	恶	特殊	12	90	95%
+540	Psystrike	超能力	特殊	12	100	100%
+541	Tail Slap	一般	物理	12	25	85%
+542	Hurricane	飞行	特殊	12	110	70%
+543	Head Charge	一般	物理	16	120	100%
+544	Gear Grind	钢	物理	16	60	90%
+545	Searing Shot	火	特殊	8	100	100%
+546	Techno Blast	一般	特殊	8	120	100%
+547	Relic Song	一般	特殊	12	75	100%
+548	Secret Sword	格斗	特殊	12	85	100%
+549	Glaciate	冰	特殊	12	65	95%
+550	Bolt Strike	电	物理	8	130	85%
+551	Blue Flare	火	特殊	8	130	85%
+552	Fiery Dance	火	特殊	12	80	100%
+553	Freeze Shock	冰	物理	8	140	90%
+554	Ice Burn	冰	特殊	8	140	90%
+555	Snarl	恶	特殊	16	55	95%
+556	Icicle Crash	冰	物理	12	85	90%
+557	V-create	火	物理	8	180	95%
+558	Fusion Flare	火	特殊	8	100	100%
+559	Fusion Bolt	电	物理	8	100	100%
+560	Flying Press	格斗	物理	12	100	95%
+561	Mat Block	格斗	变化	12	—	—
+562	Belch	毒	特殊	12	120	90%
+563	Rototiller	地面	变化	12	—	—
+564	Sticky Web	虫	变化	20	—	—
+565	Fell Stinger	虫	物理	20	50	100%
+566	Phantom Force	幽灵	物理	12	90	100%
+567	Trick-or-Treat	幽灵	变化	20	—	100%
+568	Noble Roar	一般	变化	20	—	100%
+569	Ion Deluge	电	变化	20	—	—
+570	Parabolic Charge	电	特殊	20	65	100%
+571	Forest's Curse	草	变化	20	—	100%
+572	Petal Blizzard	草	物理	16	90	100%
+573	Freeze-Dry	冰	特殊	20	70	100%
+574	Disarming Voice	妖精	特殊	16	40	—
+575	Parting Shot	恶	变化	20	—	100%
+576	Topsy-Turvy	恶	变化	20	—	—
+577	Draining Kiss	妖精	特殊	12	50	100%
+578	Crafty Shield	妖精	变化	12	—	—
+579	Flower Shield	妖精	变化	12	—	—
+580	Grassy Terrain	草	变化	12	—	—
+581	Misty Terrain	妖精	变化	12	—	—
+582	Electrify	电	变化	20	—	—
+583	Play Rough	妖精	物理	12	90	90%
+584	Fairy Wind	妖精	特殊	20	40	100%
+585	Moonblast	妖精	特殊	16	95	100%
+586	Boomburst	一般	特殊	12	140	100%
+587	Fairy Lock	妖精	变化	12	—	—
+588	King's Shield	钢	变化	8	—	—
+589	Play Nice	一般	变化	20	—	—
+590	Confide	一般	变化	20	—	—
+591	Diamond Storm	岩石	物理	8	100	95%
+592	Steam Eruption	水	特殊	8	110	95%
+593	Hyperspace Hole	超能力	特殊	8	80	—
+594	Water Shuriken	水	特殊	20	15	100%
+595	Mystical Fire	火	特殊	12	75	100%
+596	Spiky Shield	草	变化	8	—	—
+597	Aromatic Mist	妖精	变化	20	—	—
+598	Eerie Impulse	电	变化	16	—	100%
+599	Venom Drench	毒	变化	20	—	100%
+600	Powder	虫	变化	20	—	100%
+601	Geomancy	妖精	变化	12	—	—
+602	Magnetic Flux	电	变化	20	—	—
+603	Happy Hour	一般	变化	20	—	—
+604	Electric Terrain	电	变化	12	—	—
+605	Dazzling Gleam	妖精	特殊	12	80	100%
+606	Celebrate	一般	变化	20	—	—
+607	Hold Hands	一般	变化	20	—	—
+608	Baby-Doll Eyes	妖精	变化	20	—	100%
+609	Nuzzle	电	物理	20	20	100%
+610	Hold Back	一般	物理	20	40	100%
+611	Infestation	虫	特殊	20	20	100%
+612	Power-Up Punch	格斗	物理	20	40	100%
+613	Oblivion Wing	飞行	特殊	12	80	100%
+614	Thousand Arrows	地面	物理	12	90	100%
+615	Thousand Waves	地面	物理	12	90	100%
+616	Land's Wrath	地面	物理	12	90	100%
+617	Light of Ruin	妖精	特殊	8	140	90%
+618	Origin Pulse	水	特殊	12	110	85%
+619	Precipice Blades	地面	物理	12	120	85%
+620	Dragon Ascent	飞行	物理	8	120	100%
+621	Hyperspace Fury	恶	物理	8	100	—
+659	Shore Up	地面	变化	8	—	—
+660	First Impression	虫	物理	12	100	100%
+661	Baneful Bunker	毒	变化	8	—	—
+662	Spirit Shackle	幽灵	物理	12	90	100%
+663	Darkest Lariat	恶	物理	12	85	100%
+664	Sparkling Aria	水	特殊	12	90	100%
+665	Ice Hammer	冰	物理	12	100	90%
+666	Floral Healing	妖精	变化	12	—	—
+667	High Horsepower	地面	物理	12	95	95%
+668	Strength Sap	草	变化	8	—	100%
+669	Solar Blade	草	物理	12	125	100%
+670	Leafage	草	物理	20	40	100%
+671	Spotlight	一般	变化	16	—	—
+672	Toxic Thread	毒	变化	20	—	100%
+673	Laser Focus	一般	变化	20	—	—
+674	Gear Up	钢	变化	20	—	—
+675	Throat Chop	恶	物理	16	80	100%
+676	Pollen Puff	虫	特殊	16	90	100%
+677	Anchor Shot	钢	物理	20	90	100%
+678	Psychic Terrain	超能力	变化	12	—	—
+679	Lunge	虫	物理	16	80	100%
+680	Fire Lash	火	物理	16	90	100%
+681	Power Trip	恶	物理	12	20	100%
+682	Burn Up	火	特殊	8	130	100%
+683	Speed Swap	超能力	变化	12	—	—
+684	Smart Strike	钢	物理	12	70	—
+685	Purify	毒	变化	8	—	—
+686	Revelation Dance	一般	特殊	16	100	100%
+687	Core Enforcer	龙	特殊	12	100	100%
+688	Trop Kick	草	物理	16	85	100%
+689	Instruct	超能力	变化	16	—	—
+690	Beak Blast	飞行	物理	8	120	100%
+691	Clanging Scales	龙	特殊	8	110	100%
+692	Dragon Hammer	龙	物理	16	100	100%
+693	Brutal Swing	恶	物理	20	60	100%
+694	Aurora Veil	冰	变化	20	—	—
+704	Shell Trap	火	特殊	12	150	100%
+705	Fleur Cannon	妖精	特殊	8	130	90%
+706	Psychic Fangs	超能力	物理	12	85	100%
+707	Stomping Tantrum	地面	物理	12	75	100%
+708	Shadow Bone	幽灵	物理	12	85	100%
+709	Accelerock	岩石	物理	20	40	100%
+710	Liquidation	水	物理	12	85	100%
+711	Prismatic Laser	超能力	特殊	12	160	100%
+712	Spectral Thief	幽灵	物理	12	90	100%
+713	Sunsteel Strike	钢	物理	8	100	100%
+714	Moongeist Beam	幽灵	特殊	8	100	100%
+715	Tearful Look	一般	变化	20	—	—
+716	Zing Zap	电	物理	12	80	100%
+717	Nature's Madness	妖精	特殊	12	—	90%
+718	Multi-Attack	一般	物理	12	120	100%
+720	Mind Blown	火	特殊	8	150	100%
+721	Plasma Fists	电	物理	16	100	100%
+722	Photon Geyser	超能力	特殊	8	100	100%
+742	Double Iron Bash	钢	物理	8	60	100%
+744	Dynamax Cannon	龙	特殊	8	100	100%
+745	Snipe Shot	水	特殊	16	85	100%
+746	Jaw Lock	恶	物理	12	80	100%
+747	Stuff Cheeks	一般	变化	12	—	—
+748	No Retreat	格斗	变化	8	—	—
+749	Tar Shot	岩石	变化	16	—	100%
+750	Magic Powder	超能力	变化	20	—	100%
+751	Dragon Darts	龙	物理	12	50	100%
+752	Teatime	一般	变化	12	—	—
+753	Octolock	格斗	变化	16	—	100%
+754	Bolt Beak	电	物理	12	80	100%
+755	Fishious Rend	水	物理	12	80	100%
+756	Court Change	一般	变化	12	—	100%
+775	Clangorous Soul	龙	变化	8	—	—
+776	Body Press	格斗	物理	12	80	100%
+777	Decorate	妖精	变化	16	—	—
+778	Drum Beating	草	物理	12	80	100%
+779	Snap Trap	钢	物理	16	35	100%
+780	Pyro Ball	火	物理	8	120	90%
+781	Behemoth Blade	钢	物理	8	100	100%
+782	Behemoth Bash	钢	物理	8	100	100%
+783	Aura Wheel	电	物理	12	110	100%
+784	Breaking Swipe	龙	物理	16	60	100%
+785	Branch Poke	草	物理	20	40	100%
+786	Overdrive	电	特殊	12	80	100%
+787	Apple Acid	草	特殊	12	90	100%
+788	Grav Apple	草	物理	12	90	100%
+789	Spirit Break	妖精	物理	16	75	100%
+790	Strange Steam	妖精	特殊	12	90	95%
+791	Life Dew	水	变化	12	—	—
+792	Obstruct	恶	变化	8	—	100%
+793	False Surrender	恶	物理	12	80	—
+794	Meteor Assault	格斗	物理	8	170	100%
+795	Eternabeam	龙	特殊	8	160	90%
+796	Steel Beam	钢	特殊	8	140	95%
+797	Expanding Force	超能力	特殊	12	80	100%
+798	Steel Roller	钢	物理	8	130	100%
+799	Scale Shot	龙	物理	20	25	90%
+800	Meteor Beam	岩石	特殊	12	120	90%
+801	Shell Side Arm	毒	特殊	12	90	100%
+802	Misty Explosion	妖精	特殊	8	100	100%
+803	Grassy Glide	草	物理	20	55	100%
+804	Rising Voltage	电	特殊	20	70	100%
+805	Terrain Pulse	一般	特殊	12	50	100%
+806	Skitter Smack	虫	物理	12	70	90%
+807	Burning Jealousy	火	特殊	8	70	100%
+808	Lash Out	恶	物理	8	75	100%
+809	Poltergeist	幽灵	物理	8	110	90%
+810	Corrosive Gas	毒	变化	20	—	100%
+811	Coaching	格斗	变化	12	—	—
+812	Flip Turn	水	物理	20	60	100%
+813	Triple Axel	冰	物理	12	20	90%
+814	Dual Wingbeat	飞行	物理	12	40	90%
+815	Scorching Sands	地面	特殊	12	70	100%
+816	Jungle Healing	草	变化	12	—	—
+817	Wicked Blow	恶	物理	8	75	100%
+818	Surging Strikes	水	物理	8	25	100%
+819	Thunder Cage	电	特殊	16	80	90%
+820	Dragon Energy	龙	特殊	8	150	100%
+821	Freezing Glare	超能力	特殊	12	90	100%
+822	Fiery Wrath	恶	特殊	12	90	100%
+823	Thunderous Kick	格斗	物理	12	90	100%
+824	Glacial Lance	冰	物理	8	120	100%
+825	Astral Barrage	幽灵	特殊	8	110	100%
+826	Eerie Spell	超能力	特殊	8	80	100%
+827	Dire Claw	毒	物理	16	80	100%
+828	Psyshield Bash	超能力	物理	12	90	90%
+829	Power Shift	一般	变化	12	—	—
+830	Stone Axe	岩石	物理	16	65	90%
+831	Springtide Storm	妖精	特殊	8	100	80%
+832	Mystical Power	超能力	特殊	12	70	90%
+833	Raging Fury	火	物理	12	120	100%
+834	Wave Crash	水	物理	12	120	100%
+835	Chloroblast	草	特殊	8	150	95%
+836	Mountain Gale	冰	物理	12	120	85%
+837	Victory Dance	格斗	变化	12	—	—
+838	Headlong Rush	地面	物理	8	120	100%
+839	Barb Barrage	毒	物理	12	60	100%
+840	Esper Wing	超能力	特殊	12	80	100%
+841	Bitter Malice	幽灵	特殊	12	75	100%
+842	Shelter	钢	变化	12	—	—
+843	Triple Arrows	格斗	物理	12	90	100%
+844	Infernal Parade	幽灵	特殊	16	65	100%
+845	Ceaseless Edge	恶	物理	16	65	90%
+846	Bleakwind Storm	飞行	特殊	12	100	80%
+847	Wildbolt Storm	电	特殊	12	100	80%
+848	Sandsear Storm	地面	特殊	12	100	80%
+849	Lunar Blessing	超能力	变化	8	—	—
+850	Take Heart	超能力	变化	16	—	—
+851	Tera Blast	一般	特殊	12	80	100%
+852	Silk Trap	虫	变化	12	—	—
+853	Axe Kick	格斗	物理	12	120	90%
+854	Last Respects	幽灵	物理	12	50	100%
+855	Lumina Crash	超能力	特殊	12	80	100%
+856	Order Up	龙	物理	12	80	100%
+857	Jet Punch	水	物理	16	60	100%
+858	Spicy Extract	草	变化	16	—	—
+859	Spin Out	钢	物理	12	100	100%
+860	Population Bomb	一般	物理	12	20	90%
+861	Ice Spinner	冰	物理	16	80	100%
+862	Glaive Rush	龙	物理	8	120	100%
+863	Revival Blessing	一般	变化	1	—	—
+864	Salt Cure	岩石	物理	16	40	100%
+865	Triple Dive	水	物理	12	35	95%
+866	Mortal Spin	毒	物理	16	30	100%
+867	Doodle	一般	变化	12	—	100%
+868	Fillet Away	一般	变化	12	—	—
+869	Kowtow Cleave	恶	物理	12	85	—
+870	Flower Trick	草	物理	12	70	—
+871	Torch Song	火	特殊	12	80	100%
+872	Aqua Step	水	物理	12	80	100%
+873	Raging Bull	一般	物理	12	90	100%
+874	Make It Rain	钢	特殊	8	120	95%
+875	Psyblade	超能力	物理	16	80	100%
+876	Hydro Steam	水	特殊	16	80	100%
+877	Ruination	恶	特殊	12	—	90%
+878	Collision Course	格斗	物理	8	100	100%
+879	Electro Drift	电	特殊	8	100	100%
+880	Shed Tail	一般	变化	12	—	—
+881	Chilly Reception	冰	变化	12	—	—
+882	Tidy Up	一般	变化	12	—	—
+883	Snowscape	冰	变化	8	—	—
+884	Pounce	虫	物理	20	50	100%
+885	Trailblaze	草	物理	20	50	100%
+886	Chilling Water	水	特殊	20	50	100%
+887	Hyper Drill	一般	物理	8	120	100%
+888	Twin Beam	超能力	特殊	12	40	100%
+889	Rage Fist	幽灵	物理	12	50	100%
+890	Armor Cannon	火	特殊	8	120	100%
+891	Bitter Blade	火	物理	12	90	100%
+892	Double Shock	电	物理	8	120	100%
+893	Gigaton Hammer	钢	物理	8	160	100%
+894	Comeuppance	恶	物理	12	—	100%
+895	Aqua Cutter	水	物理	20	70	100%
+896	Blazing Torque	火	物理	12	80	100%
+897	Wicked Torque	恶	物理	12	80	100%
+898	Noxious Torque	毒	物理	12	100	100%
+899	Combat Torque	格斗	物理	12	100	100%
+900	Magical Torque	妖精	物理	12	100	100%
+901	Blood Moon	一般	特殊	8	130	100%
+902	Matcha Gotcha	草	特殊	16	80	90%
+903	Syrup Bomb	草	特殊	12	60	90%
+904	Ivy Cudgel	草	物理	12	100	100%
+905	Electro Shot	电	特殊	12	130	100%
+906	Tera Starstorm	一般	特殊	8	120	100%
+907	Fickle Beam	龙	特殊	8	80	100%
+908	Burning Bulwark	火	变化	12	—	—
+909	Thunderclap	电	特殊	8	70	100%
+910	Mighty Cleave	岩石	物理	8	95	100%
+911	Tachyon Cutter	钢	特殊	12	50	—
+912	Hard Press	钢	物理	12	—	100%
+913	Dragon Cheer	龙	变化	16	—	—
+914	Alluring Voice	妖精	特殊	12	80	100%
+915	Temper Flare	火	物理	12	75	100%
+916	Supercell Slam	电	物理	16	100	95%
+917	Psychic Noise	超能力	特殊	12	75	100%
+918	Upper Hand	格斗	物理	16	65	100%
+919	Malignant Chain	毒	特殊	8	100	100%
+920	Nihil Light	龙	特殊	8	100	100%
