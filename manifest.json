@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "repository": "https://github.com/DaSH233/pkm_champions_db.git",
-  "version": "1.3.1-r3",
+  "version": "1.3.1-r4",
   "game_build": "1.3.1 (4119)",
   "counts": {
     "species": 254,
@@ -9,14 +9,14 @@
     "names": 254,
     "form_labels_and_weights": 433,
     "moves": 835,
-    "abilities": 319,
+    "abilities": 318,
     "held_items": 178,
     "battle_text": 882,
     "pokemon_icons": 844,
     "item_icons": 178
   },
   "files": {
-    "battle/abilities.tsv": "1ea3eeaafeb77538c548d8140ee3db948ede3f1b5aa1302c015845143cc9936b",
+    "battle/abilities.tsv": "2334db897a554af8d06850271fc2ac300194e921a8c4c7244cc997b5fe5e986e",
     "battle/held_items.json": "e1e9dbf406c106c2f54af31692bf97e017f01d5700eda6e114c01a0b238ce6b5",
     "battle/moves.tsv": "f2ce144c89bf130418dd8847caff121a45633e52f1ebc886171fa6de3b7c8d5a",
     "battle/text.csv": "c9d897f55885a94e46a5e10253d489dc7921819dbe44e45636f69b37b31e44d6",

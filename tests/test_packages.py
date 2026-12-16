@@ -41,6 +41,7 @@ class Packages(unittest.TestCase):
     def test_readme_links(self):
         readme = (release.ROOT / "README.md").read_text(encoding="utf-8")
         self.assertIn(f"({download.BASE}/latest/download/full.zip)", readme)
+        self.assertNotIn("数据说明", readme)
         self.assertNotIn("versions.json", readme)
         self.assertNotIn("download.py", readme)
         for name, entry in self.index["packages"].items():

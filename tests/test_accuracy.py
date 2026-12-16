@@ -54,12 +54,9 @@ class Accuracy(unittest.TestCase):
         abilities = indexed(rows(ROOT / 'battle/abilities.tsv'), 'id')
         self.assertEqual(abilities['076',]['name_en'], 'Air Lock')
         self.assertEqual(abilities['076',]['name_zh'], '气闸')
-        self.assertEqual(abilities['gen3-076',]['name_en'], 'Cacophony')
-        self.assertEqual(abilities['gen3-076',]['name_zh'], '杂音')
-        self.assertEqual(abilities['gen3-076',]['in_text_export'], '✘')
+        self.assertEqual(len(abilities), 318)
         for (key,) in abilities:
-            if key != 'gen3-076':
-                self.assertRegex(key, r'^[0-9]{3}$')
+            self.assertRegex(key, r'^[0-9]{3}$')
         actual = {k: r['name_zh'] for k, r in abilities.items() if r['in_text_export'] == '✔'}
         reference = indexed(rows(REF / 'abilities.tsv'), 'id')
         self.assertEqual(actual, {k: r['name_zh'] for k, r in reference.items()})
