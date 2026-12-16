@@ -2,6 +2,40 @@
 
 本库为工具和 SDK 提供可离线使用的游戏数据。1.3.1-r2 取自 Android 1.3.1（4119）及补充资料。宝可梦名单以本地冠军图鉴为准。图鉴中收录的形态、历史招式和特性不代表某一赛季全部可用。
 
+## 下载数据
+
+无需 SDK、Git 或 GitHub 账号。直接下载所需 ZIP，解压到同一目录即可。各模块保留仓库相对路径。请将不同版本组合解压到各自的空目录，避免旧文件残留。
+
+| 内容 | 固定版本下载 | 解压后的主要路径 |
+| --- | --- | --- |
+| 图鉴、招式、特性、道具、战斗文本 | [core.zip · 1.3.1-r2](https://github.com/DaSH233/pkm_champions_db/releases/download/v1.3.1-r2/core.zip) | `pokemon/`、`battle/` 下的基础表 |
+| 图片与来源索引 | [icons.zip · 1.0.0](https://github.com/DaSH233/pkm_champions_db/releases/download/icons-v1.0.0/icons.zip) | `icons/` |
+| 双打规则、Lua 和属性表 | [rules.zip · 1.0.1](https://github.com/DaSH233/pkm_champions_db/releases/download/rules-v1.0.1/rules.zip) | `battle/rules/`、`battle/typechart.json` |
+| 所有数据及原始根清单 | [full.zip · 1.0.0](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.0.0/full.zip) | 上述全部路径和 `manifest.json` |
+
+[最新版本清单](https://github.com/DaSH233/pkm_champions_db/releases/latest/download/versions.json)列出各包的固定 URL、版本、字节数和 ZIP 的 SHA-256。仅在选型或升级时读取 latest。没有 Python 的项目可以直接下载 [1.0.0 清单](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.0.0/versions.json)，在项目中保存所需的 `packages` 条目，下载对应 `url` 并在解压前核对 `bytes` 和 `sha256`。每个 ZIP 同级的 `manifest.json` 还列出包内各文件的摘要。
+
+### 可选的命令行工具
+
+[download.py](download.py) 仅使用 Python 3.10+ 标准库。以下命令在引用项目根目录运行，示例选择基础数据和规则，跳过图片。
+
+```sh
+curl -fL https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.0.0/download.py -o download.py
+python3 download.py lock core rules --bundle 1.0.0
+python3 download.py sync
+python3 download.py verify
+```
+
+- `lock` 创建或替换 `champions.lock.json`，每次列出项目需要的全部包。使用 `lock core rules` 可显式更新到最新组合。也可以指定独立版本，如 `lock core@1.3.1-r2 icons@1.0.0`。选整包时仅写 `lock full`。
+- 将锁文件和工具随项目提交，忽略 `.champions/`。构建时只运行 `sync`。标准输出是实际数据目录，可以用 `DB_DIR=$(python3 download.py sync)` 获取。相同 ZIP 按摘要复用。
+- `verify` 只在本地核对缓存及解压后的文件。回退时恢复旧锁文件并运行 `sync`。保留旧缓存即可离线回退。损坏时移走对应缓存目录并重新同步。可对 `sync` 和 `verify` 使用相同的 `--cache 目录`。
+- 所有命令支持 `--lock 文件名`。新包锁使用 schema 3，已有 Git 版 schema 2 锁继续有效，试用时请用 `--lock champions.packages.lock.json` 分开存放。旧工具依赖完整根清单时请选择 `full`。
+- 规则可单独下载。同时选择 `core` 和 `rules` 时，工具检查 `requires_core`。使用规则模拟对战时另需匹配的引擎，读取和校验数据无需引擎。
+
+维护者请参阅[发布步骤](RELEASING.md)。
+
+## 数据内容
+
 | 文件 | 内容 |
 | --- | --- |
 | pokemon/dex.json | 254 个物种，425 条形态记录。键为四位全国编号，保留前导零 |
@@ -29,7 +63,7 @@
 - 游戏内文本来自 Pokémon Champions Android 版。名称和描述优先采用游戏文本，缺失字段有保留空值和使用历史资料补齐两种情况。
 - 冠军图鉴、形态、招式参数及部分道具和特性资料参考 [神奇宝贝百科](https://wiki.52poke.com/)，基础资料补充自 [PokéAPI](https://pokeapi.co/)。
 - 宝可梦图片来源逐张记录于 [清单](icons/pokemon/manifest.tsv)。道具图片来自 [PokéAPI sprites](https://github.com/PokeAPI/sprites/tree/master/sprites/items)。属性图集见 [来源](icons/types/SOURCE.txt)。
-- 游戏名称、文本与图像的权利归原权利人。此为私人整理的数据集。
+- 游戏名称、文本与图像的权利归原权利人。此为非官方整理的数据集。
 
 ## 双打模拟规则
 

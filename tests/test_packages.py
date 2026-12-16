@@ -1,0 +1,132 @@
+from hashlib import sha256
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+from zipfile import ZipFile
+
+import download
+from scripts import release
+
+
+class Packages(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls.tmp.cleanup)
+        cls.dist = Path(cls.tmp.name) / "dist"
+        cls.index = release.build(cls.dist)
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.base = Path(temp.name).resolve()
+        self.cache = self.base / "cache"
+        self.lock = self.base / "champions.lock.json"
+        self.calls = []
+        mock = patch.object(download, "read_url", self.fetch)
+        mock.start()
+        self.addCleanup(mock.stop)
+
+    def fetch(self, address, limit):
+        self.calls.append(address)
+        if address.endswith("/versions.json"):
+            return download.encoded(self.index)
+        for name, entry in self.index["packages"].items():
+            if address in (entry["url"], entry["url"].rsplit("/", 1)[0] + "/manifest.json"):
+                return (self.dist / name / address.split("/")[-1]).read_bytes()
+        self.fail(address)
+
+    def test_round_trip(self):
+        download.pin(self.lock, ["core", "rules"], self.index["bundle"])
+        root = download.sync(self.lock, self.cache)
+        self.assertFalse((root / "icons").exists())
+        self.assertTrue((root / "battle/rules/lab_damage.lua").exists())
+        self.assertEqual((root / "pokemon/dex.json").read_bytes(), release.read("pokemon/dex.json"))
+        self.assertEqual(len(self.calls), 3)
+        original = self.lock.read_bytes()
+        download.pin(self.lock, ["core"])
+        self.assertFalse((download.sync(self.lock, self.cache) / "battle/rules").exists())
+        self.assertEqual(len(self.calls), 4)
+        self.lock.write_bytes(original)
+        self.assertEqual(download.sync(self.lock, self.cache, True), root)
+        self.assertEqual(len(self.calls), 4)
+        (root / "pokemon/dex.json").write_text("edited")
+        with self.assertRaises(ValueError):
+            download.sync(self.lock, self.cache, True)
+
+    def test_exact_modules_and_lock_protection(self):
+        entries = self.index["packages"]
+        download.pin(self.lock, [f"{name}@{entries[name]['version']}" for name in ("core", "rules")])
+        self.assertTrue(all("latest" not in addr for addr in self.calls))
+        self.assertEqual(set(json.loads(self.lock.read_bytes())["packages"]), {"rules", "core"})
+        with self.assertRaises(ValueError):
+            download.pin(self.lock, ["full", "icons"])
+        self.lock.write_bytes(b'{"schema": 2}')
+        with self.assertRaises(ValueError):
+            download.pin(self.lock, ["core"])
+        self.assertEqual(self.lock.read_bytes(), b'{"schema": 2}')
+
+    def test_full_and_reproducible(self):
+        self.assertEqual(release.build(self.base / "second"), self.index)
+        download.pin(self.lock, ["full"])
+        root = download.sync(self.lock, self.cache)
+        self.assertTrue((root / "manifest.json").is_file())
+        for name, assets in release.sources()[1].items():
+            with ZipFile(self.dist / name / (name + ".zip")) as z:
+                self.assertEqual(set(z.namelist()), set(assets))
+                for key, data in assets.items():
+                    self.assertEqual(z.read(key), data)
+                    self.assertEqual((root / key).read_bytes(), data)
+
+    def test_corruption_and_invalid_locks(self):
+        download.pin(self.lock, ["core", "rules"])
+        meta = json.loads(self.lock.read_bytes())
+        with patch.object(download, "read_url", return_value=b"bad"):
+            with self.assertRaisesRegex(ValueError, "SHA-256"):
+                download.sync(self.lock, self.cache)
+        self.assertEqual(list(self.cache.iterdir()), [])
+        for field, value in (("requires_core", "99.0.0"), ("url", "https://example.com/rules.zip")):
+            changed = json.loads(download.encoded(meta))
+            changed["packages"]["rules"][field] = value
+            with self.assertRaises(ValueError):
+                download.validate(changed)
+
+    def test_traversal_and_duplicates(self):
+        self.cache.mkdir()
+        for name in ("../outside", "/outside", "a\\b", "A.json"):
+            archive = self.base / "file.zip"
+            with ZipFile(archive, "w") as z:
+                z.writestr("a.json", b"ok")
+                z.writestr(name, b"no")
+            with self.assertRaises(ValueError):
+                download.unpack([archive], self.cache)
+        self.assertFalse((self.base / "outside").exists())
+
+    def test_published_hash_guard(self):
+        tag = "bundle-v" + self.index["bundle"]
+        releases = []
+        for name, entry in self.index["packages"].items():
+            assets = [{"name": p.name, "digest": "sha256:" + sha256(p.read_bytes()).hexdigest()}
+                      for p in (self.dist / name).iterdir()]
+            releases.append(dict(tag_name=download.PREFIX[name] + entry["version"], draft=False, assets=assets))
+        def commands(*args):
+            if args[:2] == ("git", "tag"):
+                return tag
+            if args[:2] == ("git", "rev-parse"):
+                return "head"
+            if args[:2] == ("gh", "api"):
+                return json.dumps([releases])
+            self.fail(args)
+        with patch.object(release, "run", commands), patch.object(release, "DIST", self.dist):
+            release.publish(self.index, tag)
+            releases[0]["assets"][0]["digest"] = None
+            with self.assertRaisesRegex(ValueError, "different assets"):
+                release.publish(self.index, tag)
+            with self.assertRaisesRegex(ValueError, "Tag must match"):
+                release.publish(self.index, "wrong")
+
+
+if __name__ == "__main__":
+    unittest.main()
