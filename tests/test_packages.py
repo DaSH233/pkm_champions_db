@@ -38,6 +38,13 @@ class Packages(unittest.TestCase):
                 return (self.dist / name / address.split("/")[-1]).read_bytes()
         self.fail(address)
 
+    def test_readme_links(self):
+        readme = (release.ROOT / "README.md").read_text(encoding="utf-8")
+        for asset in ("full.zip", "versions.json", "download.py"):
+            self.assertIn(f"({download.BASE}/latest/download/{asset})", readme)
+        for name, entry in self.index["packages"].items():
+            self.assertIn(f"[{name}.zip · {entry['version']}]({entry['url']})", readme)
+
     def test_round_trip(self):
         download.pin(self.lock, ["core", "rules"], self.index["bundle"])
         root = download.sync(self.lock, self.cache)

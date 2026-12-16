@@ -13,7 +13,7 @@
 
 1. 修改基础表或图标时更新根清单中的文件摘要和数量。文本按 UTF-8 读取，CRLF 转 LF 后计算 SHA-256。只有基础表更新才增加 core 版本，只有图片或图片来源索引更新才增加 icons 版本。
 2. 规则、属性表或依赖的 core 版本改变时，在仓库根目录运行 `python3 scripts/rules.py --write 1.0.2`，把示例版本换成新的规则版本。打包前会核对依赖和规则清单。
-3. 递增 `release.json` 中的 bundle。运行以下命令检查内容和生成本地预览。不要提交 `dist/`。
+3. 递增 `release.json` 中的 bundle，并同步 README 下载表中各包的版本号和固定链接。顶部的 latest 链接会随发布自动切换。运行以下命令检查内容和生成本地预览。不要提交 `dist/`。
 
 ```sh
 python3 -B scripts/rules.py
