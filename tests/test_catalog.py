@@ -22,7 +22,7 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(counts['battle_only'], len({r['to'] for r in self.core['changes']}))
         self.assertEqual(self.dex['0026']['forms']['001']['labels']['en'], 'Alolan Form')
         self.assertEqual(set(self.dex['0658']['forms']), {'000', '001', '003'})
-        self.assertEqual(self.battle['0658:001']['ability_ids'], {'primary': '210'})
+        self.assertEqual(self.battle['0658:001']['ability_ids'], {'primary': 210})
         self.assertNotIn('000', self.dex['0670']['forms'])
         self.assertEqual(self.battle['0925:000']['weight_hg'], 23)
         self.assertEqual(self.battle['0977:000']['weight_hg'], 2200)
@@ -50,7 +50,7 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(set(self.dex['0668']['forms']['000']['appearances']), {'M', 'F'})
         mega = [self.dex['0978']['forms'][f'00{i}'] for i in range(3, 6)]
         self.assertEqual(len({m['appearances']['default']['normal_icon'] for m in mega}), 1)
-        self.assertEqual(len({m['form_id'] for m in mega}), 3)
+        self.assertTrue(all('form_id' not in m for m in mega))
         self.assertEqual(self.dex['0778']['forms']['002']['status'], 'unconfirmed')
         self.assertIsNone(self.mapping['0778:002'])
         changes = self.core['changes']
@@ -74,7 +74,7 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(keys(self.core['learnsets']), {'0670:001'})
         self.assertEqual(len(self.core['learnsets']['0670:001']), 41)
         changes = [c for c in self.core['changes'] if c['from'].startswith('0670:')]
-        self.assertEqual(changes, [{'from': '0670:001', 'to': '0670:002', 'trigger': 'mega', 'item_id': '2579'}])
+        self.assertEqual(changes, [{'from': '0670:001', 'to': '0670:002', 'trigger': 'mega', 'item_id': 2579}])
 
     def test_floette_battle_ids_expand_to_original_game_ids(self):
         self.assertIn('0670:001', self.packs['md']['allow']['forms'])
@@ -92,7 +92,7 @@ class CatalogTests(unittest.TestCase):
                 self.assertEqual(set(forms), {f'{i:03}' for i in range(count)})
                 key = number + ':000'
                 for fid, row in forms.items():
-                    self.assertEqual(row['form_id'], fid)
+                    self.assertNotIn('form_id', row)
                     self.assertTrue(row['appearances'])
                     self.assertEqual(self.mapping[number + ':' + fid], key)
                     self.assertNotIn('stats', row)
@@ -100,8 +100,8 @@ class CatalogTests(unittest.TestCase):
                     self.assertEqual([k for k in group if k.startswith(number + ':')], [key])
         self.assertEqual([self.mapping[f'0931:{i:03}'] for i in range(4)],
                          ['0931:000', '0931:000', '0931:002', '0931:002'])
-        self.assertEqual(self.battle['0931:000']['ability_ids']['hidden'], '062')
-        self.assertEqual(self.battle['0931:002']['ability_ids']['hidden'], '125')
+        self.assertEqual(self.battle['0931:000']['ability_ids']['hidden'], 62)
+        self.assertEqual(self.battle['0931:002']['ability_ids']['hidden'], 125)
 
     def test_allow_is_exact_and_checked(self):
         self.assertIn('0931:002', self.packs['md']['allow']['forms'])
@@ -128,7 +128,7 @@ class CatalogTests(unittest.TestCase):
         mc, md = (self.packs[k]['allow'] for k in ('mc', 'md'))
         self.assertIn('0658:000', mc['forms'])
         self.assertNotIn('0658:001', mc['forms'])
-        self.assertEqual(set(md['items'])-set(mc['items']), set('846 640 220 297 273 2567 684 685 1883 2649 272 639'.split()))
+        self.assertEqual(set(md['items'])-set(mc['items']), {846,640,220,297,273,2567,684,685,1883,2649,272,639})
         self.assertEqual(md['forms'], sorted(self.core['learnsets']))
         self.assertEqual((len(mc['forms']), len(md['moves'])), (263,520))
         known = set().union(*self.core['learnsets'].values())

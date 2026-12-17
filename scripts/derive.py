@@ -19,9 +19,12 @@ def save(path, data):
     if path.name == 'learnsets.json':
         lines = [f'  "{key}": ' + json.dumps(ids, separators=(',', ':')) for key, ids in data.items()]
         raw = ('{\n' + ',\n'.join(lines) + '\n}\n').encode()
-    if path.name in ('text.json', 'moves.json', 'abilities.json'):
+    if path.name in ('moves.json', 'abilities.json'):
         lines = [json.dumps(row, ensure_ascii=False, separators=(',', ':')) for row in data]
         raw = ('[\n  ' + ',\n  '.join(lines) + '\n]\n').encode()
+    if path.name == 'text.json':
+        lines = [json.dumps(row, ensure_ascii=False, separators=(',', ':')) for row in data['rows']]
+        raw = ('{"language":"sch","rows":[\n  ' + ',\n  '.join(lines) + '\n]}\n').encode()
     if not path.exists() or path.read_bytes() != raw:
         path.write_bytes(raw)
 
@@ -101,8 +104,20 @@ def typed(name, rows):
         if name == 'text':
             row['text_infos'] = json.loads(row.pop('text_infos_json'), object_pairs_hook=catalog.unique)
             require(isinstance(row['text_infos'], list), 'Invalid battle text')
+            require(row.pop('language') == 'sch', 'Unexpected text language')
+        else:
+            row['names'] = {lang: row.pop('name_' + lang) for lang in ('zh', 'en', 'ja')}
+            if row['description'] in ('', '--'):
+                row['description'] = None
+            if name == 'moves':
+                row['battle_supported'] = row.pop('available')
+            elif name == 'abilities':
+                row['ability_id'] = int(row['ability_id'])
+                del row['common_count'], row['hidden_count']
+            else:
+                row['item_id'] = int(row['item_id'])
         result.append(row)
-    return result
+    return dict(language='sch', rows=result) if name == 'text' else result
 
 
 def derive(forms, mapping, source, triggers):
@@ -113,7 +128,7 @@ def derive(forms, mapping, source, triggers):
             f'Game profile coverage mismatch: {sorted(active.keys() ^ source["profiles"].keys())}')
     learned, changes, used = {}, [], set()
     for raw, key in sorted(active.items()):
-        require(forms[key] == source['profiles'][raw], f'Profile differs: {raw} -> {key}, review grouping')
+        require(verify_showdown.source_profile(forms[key]) == source['profiles'][raw], f'Profile differs: {raw} -> {key}, review grouping')
         if forms[key]['status'] != 'selectable':
             continue
         ids = source['learnsets'].get(raw)
@@ -126,11 +141,11 @@ def derive(forms, mapping, source, triggers):
         require(a in active and b in active, f'Unknown form change {edge}')
         change = {'from': active[a], 'to': active[b]}
         if 'item_id' in edge:
-            change.update(item_id=edge['item_id'], trigger='mega')
+            change.update(item_id=int(edge['item_id']), trigger='mega')
         else:
             require(b in triggers, f'Unreviewed ability trigger {b}')
             used.add(b)
-            change.update(trigger='ability', ability_id=triggers[b])
+            change.update(trigger='ability', ability_id=int(triggers[b]))
         changes.append(change)
     require(used == triggers.keys(), 'Obsolete ability trigger')
     return dict(eligibility=eligible, learnsets=dict(sorted(learned.items())),

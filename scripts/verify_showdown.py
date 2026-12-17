@@ -10,22 +10,29 @@ from scripts.catalog import digest
 REF = catalog.ROOT / 'sources.lock.json'
 
 
+def source_profile(row):
+    return dict(row, ability_ids={k: f'{v:03}' for k, v in row['ability_ids'].items()})
+
+
 def snapshot(core, packs):
     # Compare the expanded game forms to the original per-form upstream digests.
     # Sharing a profile cannot hide a move, ability or weight difference.
     profiles, learnsets, originals = {}, {}, {}
+    expanded = {}
     bans = catalog.source_bans(core, packs)
     for raw, key in core['game_to_battle'].items():
         if key is None or core['battle_forms'][key]['status'] == 'unavailable':
             continue
         originals.setdefault(key, []).append(raw)
-        profiles[raw] = core['battle_forms'][key]
+        if key not in expanded:
+            expanded[key] = source_profile(core['battle_forms'][key])
+        profiles[raw] = expanded[key]
         if key in core['learnsets']:
             learnsets[raw] = core['learnsets'][key]
     # Upstream form changes refer to original game IDs, even when the battle IDs overlap.
     changes = []
     for change in core['changes']:
-        entry = {'item_id': change['item_id']} if 'item_id' in change else {}
+        entry = {'item_id': str(change['item_id'])} if 'item_id' in change else {}
         for endpoint in ('from', 'to'):
             ids = originals[change[endpoint]]
             if len(ids) != 1:

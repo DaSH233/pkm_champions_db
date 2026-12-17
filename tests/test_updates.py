@@ -156,10 +156,12 @@ class Updates(unittest.TestCase):
     def test_typed_outputs(self):
         for row in self.core['moves']:
             self.assertIs(type(row['move_id']), int)
-            self.assertIs(type(row['available']), bool)
+            self.assertIs(type(row['battle_supported']), bool)
             self.assertIn(type(row['power']), (int, type(None)))
         for row in self.core['abilities']:
-            self.assertIs(type(row['common_count']), int)
+            self.assertIs(type(row['ability_id']), int)
+            self.assertNotIn('common_count', row)
+            self.assertNotIn('hidden_count', row)
         for name in ('items', 'moves', 'abilities'):
             self.assertTrue(all(type(row['in_text_export']) is bool for row in self.core[name]))
 

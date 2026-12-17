@@ -32,7 +32,7 @@ class MechanicsTests(unittest.TestCase):
                 rules.protocol().validate(invalid)
 
     def test_full_move_rows(self):
-        moves = {m['move_id']:m for m in catalog.load('battle/moves.json') if m['available']}
+        moves = {m['move_id']:m for m in catalog.load('battle/moves.json') if m['battle_supported']}
         rows = catalog.load('battle/effects/moves.json')
         effects = mechanics.validate_moves(rows, moves)
         self.assertEqual(len(effects), 522)
@@ -107,7 +107,7 @@ class MechanicsTests(unittest.TestCase):
         original = [catalog.load('battle/effects/'+n+'.json') for n in ('abilities','items','move_parameters')]
         def check(rows):
             rules.protocol().validate_effects(*rows, core['battle_forms'], {r['item_id'] for r in core['items']},
-                                       {m['move_id']:m for m in core['moves'] if m['available']}, core['changes'])
+                                       {m['move_id']:m for m in core['moves'] if m['battle_supported']}, core['changes'])
         check(original)
         for case in [lambda a,i,m: a.pop('209'), lambda a,i,m: i.pop('158'),
                      lambda a,i,m: i['234']['params'].update(heal_divisor=0),
@@ -161,7 +161,7 @@ class MechanicsTests(unittest.TestCase):
 
     def test_dynamic_power_and_recovery_limits(self):
         core = catalog.read_core()
-        moves = {m['move_id']: m for m in core['moves'] if m['available']}
+        moves = {m['move_id']: m for m in core['moves'] if m['battle_supported']}
         items = {r['item_id'] for r in core['items']}
         common = catalog.load('battle/mechanics.json')
         abilities, held, params = [catalog.load(f'battle/effects/{n}.json')
@@ -214,12 +214,12 @@ class MechanicsTests(unittest.TestCase):
 
     def test_interaction_constraints(self):
         data = catalog.load(mechanics.INTERACTIONS)
-        core = {m['move_id']:m for m in catalog.load('battle/moves.json') if m['available']}
+        core = {m['move_id']:m for m in catalog.load('battle/moves.json') if m['battle_supported']}
         items = catalog.load('battle/effects/items.json')
         effects = catalog.load('battle/effects/moves.json')
         resolved = mechanics.validate_interactions(data, core, items, effects)
         alternative = deepcopy(data)
-        alternative['screen_extender'] = alternative['terrain']['extend'] = '284'
+        alternative['screen_extender'] = alternative['terrain']['extend'] = 284
         relations = mechanics.validate_interactions(alternative, core, items, effects)
         self.assertEqual(mechanics.shared_fields('items', '269', items['269'], relations), [])
         self.assertEqual(mechanics.shared_fields('items', '879', items['879'], relations), [])
@@ -229,12 +229,12 @@ class MechanicsTests(unittest.TestCase):
         self.assertIn(492, resolved['move_rules']['target_attack'])
         self.assertEqual(data['move_rules']['target_attack'], 'overrideOffensivePokemon')
         for path, value in [
-                ('unknown', {}), ('weather.sun.boost', 10), ('weather.rain.extend', '149'),
+                ('unknown', {}), ('weather.sun.boost', 10), ('weather.rain.extend', 149),
                 ('weather.sun.prevent', ['tox']), ('weather.sand.immune', [4,4]),
                 ('weather.snow.always_hit', [True]), ('terrain.grassy.weaken_moves', [99999]),
                 ('terrain.psychic.block_priority', 1), ('status_immunity.par', [18]),
                 ('type_rules.thaw_on_hit', [True]), ('type_rules.stealth_rock_type', -1),
-                ('screen_extender', '99999'), ('terrain.extend', 879), ('berry_cures.149', ['xyz']),
+                ('screen_extender', '99999'), ('terrain.extend', '879'), ('berry_cures.149', ['xyz']),
                 ('berry_cures.153', []), ('berry_cures.158', ['brn']), ('fling.149', 'par'),
                 ('fling.273', 'unknown'), ('mental_herb', ['taunt','taunt']), ('mental_herb', ['unknown']),
                 ('move_rules.target_attack', 'willCrit'), ('move_rules.ignore_burn', 'ignoreEvasion'),

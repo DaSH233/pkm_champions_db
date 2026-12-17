@@ -73,7 +73,7 @@ def compare(rows, core, partial=False):
             elif field == 'weight_hg':
                 value = int(value)
             elif field == 'ability_ids':
-                value = json.loads(value, object_pairs_hook=catalog.unique)
+                value = {k: int(v) for k, v in json.loads(value, object_pairs_hook=catalog.unique).items()}
             if value != expected:
                 fields.append(field)
         if fields:

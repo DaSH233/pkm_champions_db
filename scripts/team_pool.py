@@ -26,7 +26,7 @@ def snapshots():
 
 
 def signature(members):
-    return catalog.digest([dict(m, moves=sorted(m['moves']))
+    return catalog.digest([dict(m, move_ids=sorted(m['move_ids']))
                            for m in sorted(members, key=lambda m: m['form'])])
 
 
@@ -77,7 +77,7 @@ def combine(converter, reg, mode, groups):
             uid = tid if source == 'vgcpastes' else source + '-' + tid
             require(uid not in teams, f'Conflicting team key: {uid}')
             seen[key] = uid
-            teams[uid] = dict(sources=[origin], paste=row.get('paste'), player=row['player'],
+            teams[uid] = dict(sources=[origin], player=row['player'],
                               date=row['date'], event=row['event'], rank=row['rank'], members=members)
         stats[source] = dict(total=len(rows), added=len(rows)-sum(excluded.values()),
                              excluded=dict(sorted(excluded.items())))
@@ -109,7 +109,7 @@ def build(packs, web):
                 require(row['mode'] in MODES, f'Unclassified team: {row["id"]}')
                 groups[reg, row['mode']][name].append(row)
     files = {}
-    index = dict(schema=3, sources={
+    index = dict(schema=4, sources={
         'vgcpastes': dict(url=vgc.BASE, sha256={k: sha256(p[1]).hexdigest() for k,p in sorted(packs.items())}),
         'battleteamtrace': dict(url=TRACE+'p/threats', sha256=catalog.digest(web['battleteamtrace'])),
         'pokemonchamp': dict(url='https://www.pokemonchamp.club/teams/', sha256=catalog.digest(web['pokemonchamp']),

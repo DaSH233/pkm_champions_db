@@ -1,0 +1,252 @@
+[
+  {
+    "nature_id": 0,
+    "names": {
+      "zh": "勤奋",
+      "en": "Hardy",
+      "ja": "がんばりや"
+    },
+    "increased_stat": null,
+    "decreased_stat": null
+  },
+  {
+    "nature_id": 1,
+    "names": {
+      "zh": "怕寂寞",
+      "en": "Lonely",
+      "ja": "さみしがり"
+    },
+    "increased_stat": 1,
+    "decreased_stat": 2
+  },
+  {
+    "nature_id": 2,
+    "names": {
+      "zh": "勇敢",
+      "en": "Brave",
+      "ja": "ゆうかん"
+    },
+    "increased_stat": 1,
+    "decreased_stat": 5
+  },
+  {
+    "nature_id": 3,
+    "names": {
+      "zh": "固执",
+      "en": "Adamant",
+      "ja": "いじっぱり"
+    },
+    "increased_stat": 1,
+    "decreased_stat": 3
+  },
+  {
+    "nature_id": 4,
+    "names": {
+      "zh": "顽皮",
+      "en": "Naughty",
+      "ja": "やんちゃ"
+    },
+    "increased_stat": 1,
+    "decreased_stat": 4
+  },
+  {
+    "nature_id": 5,
+    "names": {
+      "zh": "大胆",
+      "en": "Bold",
+      "ja": "ずぶとい"
+    },
+    "increased_stat": 2,
+    "decreased_stat": 1
+  },
+  {
+    "nature_id": 6,
+    "names": {
+      "zh": "坦率",
+      "en": "Docile",
+      "ja": "すなお"
+    },
+    "increased_stat": null,
+    "decreased_stat": null
+  },
+  {
+    "nature_id": 7,
+    "names": {
+      "zh": "悠闲",
+      "en": "Relaxed",
+      "ja": "のんき"
+    },
+    "increased_stat": 2,
+    "decreased_stat": 5
+  },
+  {
+    "nature_id": 8,
+    "names": {
+      "zh": "淘气",
+      "en": "Impish",
+      "ja": "わんぱく"
+    },
+    "increased_stat": 2,
+    "decreased_stat": 3
+  },
+  {
+    "nature_id": 9,
+    "names": {
+      "zh": "乐天",
+      "en": "Lax",
+      "ja": "のうてんき"
+    },
+    "increased_stat": 2,
+    "decreased_stat": 4
+  },
+  {
+    "nature_id": 10,
+    "names": {
+      "zh": "胆小",
+      "en": "Timid",
+      "ja": "おくびょう"
+    },
+    "increased_stat": 5,
+    "decreased_stat": 1
+  },
+  {
+    "nature_id": 11,
+    "names": {
+      "zh": "急躁",
+      "en": "Hasty",
+      "ja": "せっかち"
+    },
+    "increased_stat": 5,
+    "decreased_stat": 2
+  },
+  {
+    "nature_id": 12,
+    "names": {
+      "zh": "认真",
+      "en": "Serious",
+      "ja": "まじめ"
+    },
+    "increased_stat": null,
+    "decreased_stat": null
+  },
+  {
+    "nature_id": 13,
+    "names": {
+      "zh": "爽朗",
+      "en": "Jolly",
+      "ja": "ようき"
+    },
+    "increased_stat": 5,
+    "decreased_stat": 3
+  },
+  {
+    "nature_id": 14,
+    "names": {
+      "zh": "天真",
+      "en": "Naive",
+      "ja": "むじゃき"
+    },
+    "increased_stat": 5,
+    "decreased_stat": 4
+  },
+  {
+    "nature_id": 15,
+    "names": {
+      "zh": "内敛",
+      "en": "Modest",
+      "ja": "ひかえめ"
+    },
+    "increased_stat": 3,
+    "decreased_stat": 1
+  },
+  {
+    "nature_id": 16,
+    "names": {
+      "zh": "慢吞吞",
+      "en": "Mild",
+      "ja": "おっとり"
+    },
+    "increased_stat": 3,
+    "decreased_stat": 2
+  },
+  {
+    "nature_id": 17,
+    "names": {
+      "zh": "冷静",
+      "en": "Quiet",
+      "ja": "れいせい"
+    },
+    "increased_stat": 3,
+    "decreased_stat": 5
+  },
+  {
+    "nature_id": 18,
+    "names": {
+      "zh": "害羞",
+      "en": "Bashful",
+      "ja": "てれや"
+    },
+    "increased_stat": null,
+    "decreased_stat": null
+  },
+  {
+    "nature_id": 19,
+    "names": {
+      "zh": "马虎",
+      "en": "Rash",
+      "ja": "うっかりや"
+    },
+    "increased_stat": 3,
+    "decreased_stat": 4
+  },
+  {
+    "nature_id": 20,
+    "names": {
+      "zh": "温和",
+      "en": "Calm",
+      "ja": "おだやか"
+    },
+    "increased_stat": 4,
+    "decreased_stat": 1
+  },
+  {
+    "nature_id": 21,
+    "names": {
+      "zh": "温顺",
+      "en": "Gentle",
+      "ja": "おとなしい"
+    },
+    "increased_stat": 4,
+    "decreased_stat": 2
+  },
+  {
+    "nature_id": 22,
+    "names": {
+      "zh": "自大",
+      "en": "Sassy",
+      "ja": "なまいき"
+    },
+    "increased_stat": 4,
+    "decreased_stat": 5
+  },
+  {
+    "nature_id": 23,
+    "names": {
+      "zh": "慎重",
+      "en": "Careful",
+      "ja": "しんちょう"
+    },
+    "increased_stat": 4,
+    "decreased_stat": 3
+  },
+  {
+    "nature_id": 24,
+    "names": {
+      "zh": "浮躁",
+      "en": "Quirky",
+      "ja": "きまぐれ"
+    },
+    "increased_stat": null,
+    "decreased_stat": null
+  }
+]

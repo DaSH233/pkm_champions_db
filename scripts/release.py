@@ -43,7 +43,7 @@ def refresh_core(version):
             if (p.is_file() and p.suffix != ".md" and not key.startswith("battle/rules/")
                     and key not in rules.mechanics.RESOURCES):
                 sources[key] = sha256(read(key)).hexdigest()
-    meta.update(schema=7, version=download.version(version), counts=db.counts(), files=dict(sorted(sources.items())))
+    meta.update(schema=8, version=download.version(version), counts=db.counts(), files=dict(sorted(sources.items())))
     (ROOT / "manifest.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
 
 
@@ -52,7 +52,7 @@ def sources():
     catalog = load("battle/rules/manifest.json")
     config = load("release.json")
     lock = derive.generate()
-    if (data["schema"] != 7 or rules.build(catalog["version"]) != catalog
+    if (data["schema"] != 8 or rules.build(catalog["version"]) != catalog
             or data["game_build"] != "{version} ({build})".format(**lock["game"])
             or data["sources_sha256"] != db.digest(lock)):
         raise ValueError("Stale manifest or incompatible rules")

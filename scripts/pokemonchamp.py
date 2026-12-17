@@ -4,6 +4,7 @@ import re
 from unicodedata import normalize
 from urllib.parse import urlsplit
 
+from scripts import catalog
 from scripts.catalog import require
 from scripts.vgcpastes import Converter, Excluded, check, token
 
@@ -13,10 +14,7 @@ HEADERS = {'Accept': 'text/html,application/xhtml+xml', 'Accept-Language': 'zh-C
 MODES = {'单打': 'singles', '双打': 'doubles', '待核验': 'unverified'}
 SEASONS = {**dict.fromkeys(('M-1','M-2'), 'ma'), **dict.fromkeys(('M-3','M-4','M-5'), 'mb'),
            **dict.fromkeys(('M-6','M-7','M-8'), 'mc'), 'M-9':'md'}
-NATURES = dict(zip(
-    '勤奋 怕寂寞 勇敢 固执 顽皮 大胆 坦率 悠闲 淘气 乐天 胆小 急躁 认真 爽朗 天真 内敛 慢吞吞 冷静 害羞 马虎 温和 温顺 自大 慎重 浮躁'.split(),
-    ('Hardy Lonely Brave Adamant Naughty Bold Docile Relaxed Impish Lax Timid Hasty Serious Jolly Naive '
-     'Modest Mild Quiet Bashful Rash Calm Gentle Sassy Careful Quirky').split(), strict=True))
+NATURES = {r['names']['zh']: r['names']['en'] for r in catalog.load('battle/natures.json')}
 FIELDS = ('道具','特性','性格','努力值','能力值')
 
 
@@ -90,11 +88,11 @@ class Chinese:
         self.converter = Converter()
         core = self.converter.core
         self.names = {r['names']['zh']: r['names']['en'] for r in core['dex'].values()}
-        self.moves = {norm(r['name_zh']): r['name_en'] for r in core['moves'] if r['available']}
+        self.moves = {norm(r['names']['zh']): r['names']['en'] for r in core['moves'] if r['battle_supported']}
         self.moves['地狱突刺'] = 'Throat Chop'
-        self.items = {norm(r['name_zh']): r['name_en'] for r in core['items']}
+        self.items = {norm(r['names']['zh']): r['names']['en'] for r in core['items']}
         self.items['凸凹头盔'] = 'Rocky Helmet'
-        self.abilities = {norm(r['name_zh']): r['name_en'] for r in core['abilities']}
+        self.abilities = {norm(r['names']['zh']): r['names']['en'] for r in core['abilities']}
         self.abilities['诅咒之躯'] = 'Cursed Body'
         self.prefixes = {}
         for m in self.moves:

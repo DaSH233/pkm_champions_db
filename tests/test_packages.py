@@ -50,11 +50,8 @@ class Packages(unittest.TestCase):
             self.assertEqual(preview.splitlines()[0], self.index["bundle"])
         for name, entry in self.index["packages"].items():
             link = re.search(rf"\[{name}\.zip · ([^]]+)\]\(([^)]+)\)", public)
-            if name == "teams" and preview:
-                self.assertIsNone(link)  # first local preview, no public release yet
-            else:
-                self.assertIsNotNone(link)
-                self.assertEqual(link[2], download.url(name, download.version(link[1])))
+            self.assertIsNotNone(link)
+            self.assertEqual(link[2], download.url(name, download.version(link[1])))
             if preview:
                 self.assertIn(f"[{name}.zip · {entry['version']}](dist/{name}/{name}.zip)", preview)
                 self.assertTrue((self.dist / name / (name + ".zip")).is_file())
@@ -94,7 +91,7 @@ class Packages(unittest.TestCase):
         mapping = json.loads((root / "pokemon/game_to_battle.json").read_bytes())
         self.assertNotIn("battle_form_id", dex["0670"]["forms"]["005"])
         self.assertEqual(set(mapping), {n+":"+f for n, s in dex.items() for f in s["forms"]})
-        for name in ("moves.json", "abilities.json", "text.json"):
+        for name in ("moves.json", "abilities.json", "text.json", "natures.json"):
             self.assertTrue((root / "battle" / name).is_file())
         self.assertFalse((root / "sources").exists())
         self.assertIsNone(mapping["0778:002"])
@@ -110,7 +107,7 @@ class Packages(unittest.TestCase):
         self.assertNotIn("0676:007", profiles)
         self.assertFalse((root / "pokemon/forms.csv").exists())
         self.assertIn("0727:000", json.loads((root / "battle/learnsets.json").read_bytes()))
-        self.assertEqual(json.loads((root / "battle/rules/manifest.json").read_bytes())["schema"], 4)
+        self.assertEqual(json.loads((root / "battle/rules/manifest.json").read_bytes())["schema"], 5)
         original = self.lock.read_bytes()
         download.pin(self.lock, ["core"])
         self.assertFalse((download.sync(self.lock, self.cache) / "battle/rules").exists())

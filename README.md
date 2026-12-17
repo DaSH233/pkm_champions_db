@@ -8,11 +8,11 @@
 
 | 数据包 | 固定版本下载 |
 | --- | --- |
-| 基础数据 | [core.zip · 1.3.1-r10](https://github.com/DaSH233/pkm_champions_db/releases/download/v1.3.1-r10/core.zip) |
+| 基础数据 | [core.zip · 1.3.1-r11](https://github.com/DaSH233/pkm_champions_db/releases/download/v1.3.1-r11/core.zip) |
 | 图标 | [icons.zip · 1.0.1](https://github.com/DaSH233/pkm_champions_db/releases/download/icons-v1.0.1/icons.zip) |
-| 对战规则 | [rules.zip · 3.0.0](https://github.com/DaSH233/pkm_champions_db/releases/download/rules-v3.0.0/rules.zip) |
-| 实战队伍 | [teams.zip · 3.1.0](https://github.com/DaSH233/pkm_champions_db/releases/download/teams-v3.1.0/teams.zip) |
-| 完整数据 | [full.zip · 3.0.0](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v3.0.0/full.zip) |
+| 对战规则 | [rules.zip · 4.0.0](https://github.com/DaSH233/pkm_champions_db/releases/download/rules-v4.0.0/rules.zip) |
+| 实战队伍 | [teams.zip · 4.0.0](https://github.com/DaSH233/pkm_champions_db/releases/download/teams-v4.0.0/teams.zip) |
+| 完整数据 | [full.zip · 4.0.0](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v4.0.0/full.zip) |
 
 ## 参考文档
 

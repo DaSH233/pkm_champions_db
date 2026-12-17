@@ -33,7 +33,7 @@ const secondary = (s:any) => ({
     native:Object.keys(s).filter(k=>!['chance','status','volatileStatus','boosts','self'].includes(k)).sort(),
 });
 const rows = [];
-for (const r of read('battle/moves.json').filter((r:any)=>r.available)) {
+for (const r of read('battle/moves.json').filter((r:any)=>r.battle_supported)) {
     const matches = moves.filter((m:any)=>m.num===r.move_id && !m.isZ && !m.isMax);
     assert.equal(matches.length,1,r.move_id);
     const m=matches[0], raw=dex.data.Moves[m.id];

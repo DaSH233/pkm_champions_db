@@ -8,6 +8,8 @@ from pathlib import Path
 from scripts import effects
 
 ROOT = Path(__file__).resolve().parents[1]
+NATURE_NAMES = ('Hardy Lonely Brave Adamant Naughty Bold Docile Relaxed Impish Lax Timid Hasty Serious '
+                'Jolly Naive Modest Mild Quiet Bashful Rash Calm Gentle Sassy Careful Quirky').split()
 BATTLE_STATUSES = ('selectable', 'battle_only')
 OUTPUTS = dict(abilities='battle/abilities.json', moves='battle/moves.json', items='battle/held_items.json',
                text='battle/text.json', eligibility='battle/eligibility.json', learnsets='battle/learnsets.json',
@@ -28,7 +30,12 @@ def season_allow(core, denied):
     abilities = {a for k in forms for a in core['battle_forms'][k]['ability_ids'].values()}
     items = {r['item_id'] for r in core['items']}
     return dict(forms=forms, moves=sorted(moves-set(denied['moves'])),
-                abilities=sorted(abilities-set(denied['abilities'])), items=sorted(items-set(denied['items']), key=int))
+                abilities=sorted(abilities-set(map(int, denied['abilities']))), items=sorted(items-set(map(int, denied['items'])), key=int))
+
+
+def source_allow(allow):
+    """Keep the reviewed source hashes independent of the bundle schema."""
+    return dict(allow, abilities=[f'{v:03}' for v in allow['abilities']], items=list(map(str, allow['items'])))
 
 
 def source_bans(core, packs):
@@ -75,11 +82,11 @@ def require(ok, message):
         raise ValueError(message)
 
 
-def index(rows, field, pattern):
+def index(rows, field):
     data = {}
     for row in rows:
         key = row[field]
-        require(isinstance(key, str) and re.fullmatch(pattern, key) and key not in data,
+        require(type(key) is int and key > 0 and key not in data,
                 f'Invalid or duplicate {field}: {key}')
         data[key] = row
     return data
@@ -93,8 +100,8 @@ def references(values, allowed, label):
 def validate(core, packs, lock=None):
     lock = lock or load("sources.lock.json")
     dex = core['dex']
-    abilities = index(core['abilities'], 'ability_id', r'[0-9]{3}')
-    items = index(core['items'], 'item_id', r'[1-9][0-9]*')
+    abilities = index(core['abilities'], 'ability_id')
+    items = index(core['items'], 'item_id')
     moves = {}
     for row in core['moves']:
         n = row['move_id']
@@ -102,9 +109,19 @@ def validate(core, packs, lock=None):
         moves[n] = row
     for row in (*moves.values(), *abilities.values(), *items.values()):
         require(type(row['in_text_export']) is bool, 'Invalid text export flag')
-    for row in abilities.values():
-        require(all(type(row[k]) is int and row[k] >= 0 for k in ('common_count', 'hidden_count')),
-                'Invalid ability counts')
+        require(set(row['names']) == {'zh','ja','en'} and all(row['names'].values()), 'Invalid names')
+        require(row['description'] is None or (isinstance(row['description'], str)
+                and row['description'] not in ('', '--')), 'Invalid description')
+    require(len(core['natures']) == 25, 'Expected 25 natures')
+    for i, nature in enumerate(core['natures']):
+        up, down = divmod(i, 5)
+        order = (1, 2, 5, 3, 4)
+        expected = (None, None) if up == down else (order[up], order[down])
+        require(type(nature['nature_id']) is int and nature['nature_id'] == i
+                and nature['names']['en'] == NATURE_NAMES[i]
+                and set(nature['names']) == {'zh','en','ja'} and all(nature['names'].values())
+                and all(v is None or type(v) is int for v in (nature['increased_stat'], nature['decreased_stat']))
+                and (nature['increased_stat'], nature['decreased_stat']) == expected, f'Invalid nature {i}')
     types = set(range(18))
     require(set(core['types']['types']) == set(map(str, range(19))) and
             set(core['types']['categories']) == {'0', '1', '2'}, 'Invalid type or category index')
@@ -112,7 +129,7 @@ def validate(core, packs, lock=None):
         require(effects.integer(row['type_id'], 0, 17) and effects.integer(row['category_id'], 0, 2)
                 and (row['power'] is None or effects.integer(row['power'], 1, 65535))
                 and (row['accuracy'] is None or effects.integer(row['accuracy'], 1, 100))
-                and type(row['available']) is bool and effects.integer(row['max_pp'], 1, 255), f'Invalid move {n}')
+                and type(row['battle_supported']) is bool and effects.integer(row['max_pp'], 1, 255), f'Invalid move {n}')
     forms = core['battle_forms']
     icons = set()
     sources = {}
@@ -125,12 +142,12 @@ def validate(core, packs, lock=None):
             f'Missing mappings: {sorted(raw_keys - mapping.keys())}, '
             f'unknown game forms: {sorted(mapping.keys() - raw_keys)}')
     for n, species in sorted(dex.items()):
-        require(re.fullmatch(r'[0-9]{4}', n) and int(n) and species['dex_id'] == n
+        require(re.fullmatch(r'[0-9]{4}', n) and int(n) and 'dex_id' not in species
                 and species['forms'], f'Invalid dex_id {n}')
         for f, row in sorted(species['forms'].items()):
             key = n + ':' + f
-            require(re.fullmatch(r'[0-9]{3}', f) and row['form_id'] == f, f'Invalid form {key}')
-            fields = {'form_id', 'labels', 'appearances'}
+            require(re.fullmatch(r'[0-9]{3}', f), f'Invalid form {key}')
+            fields = {'labels', 'appearances'}
             target = mapping[key]
             if target is None:
                 require(row.keys() == fields | {'status'} and row['status'] == 'unconfirmed',
@@ -161,14 +178,14 @@ def validate(core, packs, lock=None):
                 and type(row['weight_hg']) is int and row['weight_hg'] > 0, f'Invalid stats or weight {key}')
         slots = row['ability_ids']
         require('primary' in slots and slots.keys() <= {'primary', 'secondary', 'hidden'}
-                and all(abilities.get(a, {}).get('in_text_export') is True for a in slots.values()),
+                and all(type(a) is int and abilities.get(a, {}).get('in_text_export') is True for a in slots.values()),
                 f'Invalid ability slots {key}')
         require(1 <= len(row['type_ids']) <= 2, f'Invalid type count {key}')
         references(row['type_ids'], types, key)
     require(icons == {(r['kind'], r['filename']) for r in core['icons']}, 'Unresolved Pokémon icon')
     require(core['eligibility'] == status, 'Eligibility differs from dex')
     require(set(core['learnsets']) == set(status['selectable']), 'Learnsets must cover selectable forms exactly')
-    available = {n for n, row in moves.items() if row['available']}
+    available = {n for n, row in moves.items() if row['battle_supported']}
     for key, ids in core['learnsets'].items():
         require(ids and ids == sorted(ids), f'Unsorted or empty learnset {key}')
         references(ids, available, f'learnset {key}')
@@ -180,10 +197,10 @@ def validate(core, packs, lock=None):
         seen.add((a, b))
         targets.add(b)
         if change['trigger'] == 'mega':
-            require(change['item_id'] in items and 'ability_id' not in change, f'Invalid Mega item {b}')
+            require(type(change['item_id']) is int and change['item_id'] in items and 'ability_id' not in change, f'Invalid Mega item {b}')
         else:
             require(change['trigger'] == 'ability' and 'item_id' not in change
-                    and change['ability_id'] in forms[a]['ability_ids'].values(), f'Invalid trigger {b}')
+                    and type(change['ability_id']) is int and change['ability_id'] in forms[a]['ability_ids'].values(), f'Invalid trigger {b}')
     require(targets == set(status['battle_only']), 'Missing form change')
     allowed = dict(forms=core['learnsets'], items=items, moves=available, abilities=abilities)
     require(lock['default_season'] in lock['seasons'] and lock['seasons'].keys() ==
@@ -212,7 +229,7 @@ def validate(core, packs, lock=None):
         for field, ids in pack['allow'].items():
             references(ids, allowed[field], f'{name} allow.{field}')
         if name in lock['seasons']:
-            require(digest(pack['allow']) == lock['allow_sha256'][name],
+            require(digest(source_allow(pack['allow'])) == lock['allow_sha256'][name],
                     f'Official allow list differs from reviewed source: {name}')
         permit = pack['allow']
         require(len(permit['forms']) >= pack['team_size'], f'Insufficient forms: {name}')
@@ -233,7 +250,7 @@ def read_core(generated=None):
     if generated is None:
         generated = {k: load(path) for k, path in OUTPUTS.items() if k != 'text'}
     return dict(icons=table('icons/pokemon/manifest.tsv'),
-                dex=load('pokemon/dex.json'), battle_forms=load('battle/forms.json'),
+                natures=load('battle/natures.json'), dex=load('pokemon/dex.json'), battle_forms=load('battle/forms.json'),
                 game_to_battle=load('pokemon/game_to_battle.json'), types=load('battle/types.json'), **generated)
 
 
@@ -243,6 +260,6 @@ def packs():
 
 def counts():
     result = validate(read_core(), packs())
-    return dict(**result, battle_text=len(load('battle/text.json')),
+    return dict(**result, natures=25, battle_text=len(load('battle/text.json')['rows']),
                 pokemon_icons=len(list((ROOT / 'icons/pokemon').glob('*/*.png'))),
                 item_icons=len(list((ROOT / 'icons/items').glob('*.png'))))

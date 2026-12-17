@@ -12,7 +12,7 @@ def sample(root, season, seed=None, mode='doubles'):
     if not re.fullmatch('m[a-z]', reg):
         raise ValueError(f'Unknown regulation: {season}')
     index = json.loads((root / 'teams/manifest.json').read_bytes())
-    if index['schema'] != 3 or reg not in index['seasons']:
+    if index['schema'] != 4 or reg not in index['seasons']:
         raise ValueError(f'Unknown regulation: {season}')
     season_data = index['seasons'][reg]
     if mode not in ('singles', 'doubles') or mode not in season_data['modes']:

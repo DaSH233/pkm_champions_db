@@ -18,7 +18,7 @@ class Teams(unittest.TestCase):
 
     def test_snapshot_and_season_sampling(self):
         index = catalog.load('teams/manifest.json')
-        self.assertEqual(index['schema'], 3)
+        self.assertEqual(index['schema'], 4)
         self.assertTrue({'ma', 'mb', 'mc', 'md'} <= index['seasons'].keys())
         for reg, season in index['seasons'].items():
             for mode, entry in season['modes'].items():
@@ -37,20 +37,22 @@ class Teams(unittest.TestCase):
                 for team in teams.values():
                     members = team['members']
                     self.assertTrue(team['sources'])
+                    self.assertNotIn('paste', team)
                     self.assertEqual(len(members), 6)
                     self.assertEqual(len({m['form'][:4] for m in members}), 6)
                     signatures.add(team_pool.signature(members))
                     for m in members:
+                        self.assertIn(m['nature_id'], range(25))
                         if entry['rule']:
                             allow = self.converter.packs[entry['rule']]['allow']
                             self.assertIn(m['form'], allow['forms'])
-                            self.assertIn(m['ability'], allow['abilities'])
-                            if m['item']:
-                                self.assertIn(m['item'], allow['items'])
-                            self.assertTrue(set(m['moves']).issubset(allow['moves']))
+                            self.assertIn(m['ability_id'], allow['abilities'])
+                            if m['item_id']:
+                                self.assertIn(m['item_id'], allow['items'])
+                            self.assertTrue(set(m['move_ids']).issubset(allow['moves']))
                         self.assertIn(m['form'], self.converter.core['learnsets'])
-                        self.assertEqual(len(set(m['moves'])), 4)
-                        self.assertTrue(all(type(n) is int for n in m['moves']))
+                        self.assertEqual(len(set(m['move_ids'])), 4)
+                        self.assertTrue(all(type(n) is int for n in m['move_ids']))
                         self.assertEqual(len(m['sp']), 6)
                         self.assertTrue(0 < sum(m['sp']) <= 66)
                 self.assertEqual(len(signatures), len(teams))
@@ -88,7 +90,7 @@ class Teams(unittest.TestCase):
                ['Moonblast', 'Psychic', 'Protect', 'Dazzling Gleam'], [2,0,0,32,0,32], None]
         member = self.converter.member(raw, None)
         self.assertEqual(member['form'], '0670:001')
-        self.assertEqual(member['item'], '2579')
+        self.assertEqual(member['item_id'], 2579)
         raw[2] = 'Fairy Aura'
         with self.assertRaisesRegex(vgc.Excluded, 'ability'):
             self.converter.member(raw, None)

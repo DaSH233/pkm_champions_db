@@ -11,8 +11,7 @@ from scripts.catalog import require
 BASE = 'https://raw.githubusercontent.com/PizzaTimeJoshua/munchstats/teams-data/app/'
 SOURCE = catalog.ROOT / 'sources/vgcpastes'
 MAX_PACK = 16 * 1024 * 1024
-NATURES = set('''Hardy Lonely Brave Adamant Naughty Bold Docile Relaxed Impish Lax
-Timid Hasty Serious Jolly Naive Modest Mild Quiet Bashful Rash Calm Gentle Sassy Careful Quirky'''.split())
+NATURES = {name: i for i, name in enumerate(catalog.NATURE_NAMES)}
 
 
 def token(name):
@@ -31,8 +30,8 @@ def lookup(core):
     result = {'forms': names}
     abilities = {a for key in core['learnsets'] for a in core['battle_forms'][key]['ability_ids'].values()}
     for group, field in [('moves', 'move_id'), ('items', 'item_id'), ('abilities', 'ability_id')]:
-        result[group] = catalog.unique((token(r['name_en']), r[field]) for r in core[group]
-                                       if (group != 'moves' or r['available'])
+        result[group] = catalog.unique((token(r['names']['en']), r[field]) for r in core[group]
+                                       if (group != 'moves' or r['battle_supported'])
                                        and (group != 'abilities' or r[field] in abilities))
     return result
 
@@ -86,14 +85,14 @@ class Converter:
         if allow is not None:
             check(key in allow['forms'] and aid in allow['abilities'] and
                   (item is None or item in allow['items']) and set(ids) <= allow['moves'], 'rule')
-        return dict(form=key, item=item, ability=aid, moves=ids, nature=nature, sp=sp)
+        return dict(form=key, item_id=item, ability_id=aid, move_ids=ids, nature_id=NATURES[nature], sp=sp)
 
     def team(self, sets, allow):
         check(sets, 'missing_sets')
         check(len(sets) == 6, 'size')
         members = [self.member(s, allow) for s in sets]
         check(len({m['form'][:4] for m in members}) == 6, 'species_clause')
-        items = [m['item'] for m in members if m['item'] is not None]
+        items = [m['item_id'] for m in members if m['item_id'] is not None]
         check(len(items) == len(set(items)), 'item_clause')
         return members
 

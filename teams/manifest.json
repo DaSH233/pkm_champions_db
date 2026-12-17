@@ -1,5 +1,5 @@
 {
-  "schema": 3,
+  "schema": 4,
   "sources": {
     "vgcpastes": {
       "url": "https://raw.githubusercontent.com/PizzaTimeJoshua/munchstats/teams-data/app/",
@@ -72,7 +72,7 @@
               }
             }
           },
-          "sha256": "ef2b2d9b8ed040e39f7821588c0148733fe1ab34fcec470c654f40685eed2a21"
+          "sha256": "d0901bccffe8a0bb4f88f3d3fa9fb71ef0b949701e813135a35f2e347140b44d"
         },
         "singles": {
           "rule": null,
@@ -90,7 +90,7 @@
               }
             }
           },
-          "sha256": "c0fad099bc0d8e0a35607c67979a835d73090e377f417e0d7995b8727358d254"
+          "sha256": "54b777a1a7b323fbc6fb7c0ebe1aa8ff522d6e35d42e0395358c0bce05ea55cd"
         }
       }
     },
@@ -142,7 +142,7 @@
               }
             }
           },
-          "sha256": "594e5f424d84fcead802bfbf17f063d8ae92e2c4480347dcfe9ec3e3a9e601c9"
+          "sha256": "5957723d1a8837565f6102b8adc9fca9cd0ff518e4b38d24ddf2ef48d62a259a"
         },
         "singles": {
           "rule": null,
@@ -167,7 +167,7 @@
               "excluded": {}
             }
           },
-          "sha256": "00a893852d0054f531a51b2bf365426f038005be40048cf3e2ad60f434e337ea"
+          "sha256": "d9619dbe13f9358c7c689f9f90097113ea39369f347058af2ca86a231a56f539"
         }
       }
     },
@@ -234,7 +234,7 @@
               }
             }
           },
-          "sha256": "372ad354bf6232c767cd6ad71561dbc5362691357f245edc36156b75281e34c6"
+          "sha256": "6c4f645756451c102d6ac49550153a0f67a332bcde9fb8fa7f887db32e7b1c08"
         },
         "singles": {
           "rule": "mc",
@@ -278,7 +278,7 @@
               }
             }
           },
-          "sha256": "5659738cb408998a22221ddfba00a55e0b90215e8804958befc7d8eaa83f7d3b"
+          "sha256": "cb646bc4de77f7441190aed5e740f0cf99f8213ad5a8eaeb1809dbd03f38bf24"
         }
       }
     },
@@ -322,7 +322,7 @@
               }
             }
           },
-          "sha256": "39e2e16398b31b6656f1753967593498fd1212decb81362ebfd5682e44d5dcf5"
+          "sha256": "66b48355fd7315c8b60246b2847eb8eb3fb6ce23bf563bf40bdac79c41f91fbc"
         },
         "singles": {
           "rule": "md",
@@ -353,7 +353,7 @@
               }
             }
           },
-          "sha256": "d6f7c87ccd71e8c1745a13558c3485769929a5602595c349740f4b9f67b1b211"
+          "sha256": "4007c9d3afb7e7b7b19f827601864362ef62a365e61b60f98cf1e3148c7edcfe"
         }
       }
     }

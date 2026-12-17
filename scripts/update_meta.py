@@ -100,6 +100,16 @@ def ranked(pairs, directory, *, full=False):
                             version=index['dataVersion']), rows
 
 
+def nature_entry(conv, value, pct, up, down):
+    require(value in vgcpastes.NATURES, f'Unknown nature: {value}')
+    key = vgcpastes.NATURES[value]
+    nature = conv.core['natures'][key]
+    labels = {None: '', 1: 'Attack', 2: 'Defense', 3: 'Sp. Atk', 4: 'Sp. Def', 5: 'Speed'}
+    require((up, down) == (labels[nature['increased_stat']], labels[nature['decreased_stat']]),
+            f'Conflicting nature modifiers: {value}')
+    return dict(id=key, pct=pct)
+
+
 def convert(conv, rows):
     """Map to the same battle keys used by the teams package. Arrays retain source rank."""
     def identify(group, name):
@@ -117,10 +127,10 @@ def convert(conv, rows):
     for name, row in sorted(rows.items(), key=lambda item: item[1]['position']):
         key = identify('forms', name)
         require(key not in result, f'Duplicate form: {key}')
-        mon = dict(rank=row['position'], usage_pct=None)
+        mon = dict(rank=row['position'])
         for field, raw in [('moves', 'move'), ('items', 'held_item'), ('abilities', 'ability')]:
             mon[field] = [dict(id=identify(field, value), pct=pct) for value, pct, _ in series(row, raw, 3)]
-        mon['natures'] = [dict(id=value, pct=pct, up=up, down=down)
+        mon['natures'] = [nature_entry(conv, value, pct, up, down)
                           for value, pct, up, down, _ in series(row, 'stat_alignment', 5)]
         mon['teammates'] = [identify('forms', value) for value, _ in series(row, 'teammate', 2)]
         mon['spreads'] = [dict(sp=v[1:7], pct=v[0]) for v in series(row, 'stat_points', 8)]
@@ -137,17 +147,15 @@ def validate(conv, data, spec):
     issues = []
     for rank, (form, mon) in enumerate(data.items(), 1):
         require(form in conv.core['learnsets'] and type(mon['rank']) is int and mon['rank'] == rank
-                and mon['usage_pct'] is None, f'Bad form or rank: {form}')
+                and ('usage_pct' not in mon or percent(mon['usage_pct'])), f'Bad form or rank: {form}')
         for field, group in FIELDS.items():
             values = mon[field]
             ids = [r['id'] for r in values]
             require(0 < len(values) <= 10 and len(set(ids)) == len(ids) and
                     all(percent(v['pct']) for v in values), f'Invalid {field} for {form}')
-            valid = vgcpastes.NATURES if group is None else conv.ids[group].values()
+            valid = vgcpastes.NATURES.values() if group is None else conv.ids[group].values()
             require(all(a['pct'] >= b['pct'] for a, b in zip(values, values[1:])), f'Unsorted {field}: {form}')
-            require(all(x in valid for x in ids), f'Unknown ID in {field} for {form}')
-        require(all(isinstance(r['up'], str) and isinstance(r['down'], str) for r in mon['natures']),
-                f'Missing stat alignment: {form}')
+            require(all(type(x) is int and x in valid for x in ids), f'Unknown ID in {field} for {form}')
         require(0 < len(mon['teammates']) <= 10 and len(set(mon['teammates'])) == len(mon['teammates'])
                 and set(mon['teammates']) <= data.keys(), f'Invalid teammates: {form}')
         require(0 < len(mon['spreads']) <= 10, f'Missing spreads: {form}')
@@ -159,6 +167,11 @@ def validate(conv, data, spec):
             if val['id'] not in conv.core['learnsets'][form]:
                 issues.append(dict(form=form, move=val['id'], reason='not_in_current_learnset'))
     return issues
+
+
+def encode_group(data):
+    return ('{\n' + ',\n'.join('  ' + json.dumps(k) + ': ' + json.dumps(v, ensure_ascii=False,
+            separators=(',', ':'), allow_nan=False) for k,v in data.items()) + '\n}\n').encode()
 
 
 def summary(conv, data, source, spec, mode, path, raw):
@@ -191,7 +204,7 @@ def summary(conv, data, source, spec, mode, path, raw):
 
 
 def verify(conv, ref, index, pending, pairs, *, full):
-    require(index['schema'] == 1 and index['core'] == catalog.load('manifest.json')['version'],
+    require(index['schema'] == 2 and index['core'] == catalog.load('manifest.json')['version'],
             'Core version changed. Refresh all ranked data')
     actual = {(s, m) for s, spec in index['seasons'].items() for m in spec['modes']}
     require(set(pairs) <= actual and actual <= {(s, m) for s in ref for m in MODES},
@@ -232,7 +245,7 @@ def prepare(argv=None):
     if args.check or (existing and not full):
         index = existing
     else:
-        index = dict(schema=1, core=catalog.load('manifest.json')['version'], seasons={})
+        index = dict(schema=2, core=catalog.load('manifest.json')['version'], seasons={})
     if not args.check:
         feeds = ranked(pairs, args.from_dir, full=full)
         for s, mode, source, rows in feeds:
@@ -244,8 +257,7 @@ def prepare(argv=None):
                 old = existing['seasons'].get(s, {}).get('modes', {}).get(mode)
                 require(not old or old['source']['as_of'] <= source['as_of'], f'Stale snapshot: {s}/{mode}')
             data = convert(conv, rows)
-            raw = ('{\n' + ',\n'.join('  ' + json.dumps(k) + ': ' + json.dumps(v, ensure_ascii=False,
-                    separators=(',', ':'), allow_nan=False) for k,v in data.items()) + '\n}\n').encode()
+            raw = encode_group(data)
             season['modes'][mode] = summary(conv, data, source, spec, mode, name, raw)
             pending[name] = raw
     verify(conv, ref, index, pending, pairs, full=full)

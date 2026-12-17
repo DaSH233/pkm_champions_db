@@ -34,14 +34,14 @@ python3 -B scripts/derive.py --record-ids 2.6.0 --reason "游戏调整原始形�
 
 | 模块 | 版本来源 | 发行标签 |
 | --- | --- | --- |
-| core | 根目录 `manifest.json` 中的 `version` | `v1.3.1-r10` |
+| core | 根目录 `manifest.json` 中的 `version` | `v1.3.1-r11` |
 | icons | `release.json` 中的 `icons` | `icons-v1.0.1` |
-| rules | `battle/rules/manifest.json` 中的 `version` | `rules-v3.0.0` |
-| teams | `release.json` 中的 `teams` | `teams-v3.1.0` |
-| full | `release.json` 中的 `bundle` | `bundle-v3.0.0` |
+| rules | `battle/rules/manifest.json` 中的 `version` | `rules-v4.0.0` |
+| teams | `release.json` 中的 `teams` | `teams-v4.0.0` |
+| full | `release.json` 中的 `bundle` | `bundle-v4.0.0` |
 
-1. 修改基础表或图标时更新根清单中的文件摘要和数量。文本按 UTF-8 读取，CRLF 转 LF 后计算 SHA-256。使用 `python3 -B scripts/release.py --refresh-core 1.3.1-r10` 根据已复核的文件更新根清单。只有基础表更新才增加 core 版本，只有图片或图片来源索引更新才增加 icons 版本。
-2. 规则、属性表或依赖的 core 版本改变时，在仓库根目录运行 `python3 scripts/rules.py --write 3.0.0`，把示例版本换成新的规则版本。打包前会核对依赖和规则清单。
+1. 修改基础表或图标时更新根清单中的文件摘要和数量。文本按 UTF-8 读取，CRLF 转 LF 后计算 SHA-256。使用 `python3 -B scripts/release.py --refresh-core 1.3.1-r11` 根据已复核的文件更新根清单。只有基础表更新才增加 core 版本，只有图片或图片来源索引更新才增加 icons 版本。
+2. 规则、属性表或依赖的 core 版本改变时，在仓库根目录运行 `python3 scripts/rules.py --write 4.0.0`，把示例版本换成新的规则版本。打包前会核对依赖和规则清单。
 3. 确认 `release.json` 中的 bundle 已递增。本地预览在 README 中列出 dist 路径，保留已发布的下载地址。公开发布前移除预览段并将下载表更新到新版本。顶部的 latest 链接会随发布自动切换。运行以下命令检查内容和生成本地预览。不要提交 `dist/`。
 
 ```sh
@@ -53,11 +53,11 @@ cat dist/full/versions.json
 
 打包自动在 `dist/reports/` 写入 `changes.json` 和 `changes.md`。更换版本时将本地上一版完整包保留为 `previous.zip`，相同版本重复打包沿用该基准。也可运行 `python3 -B scripts/release.py --previous /path/to/full.zip` 显式选取旧版完整包。首次打包没有历史包时只列本版数量，并注明未比较。报告和历史包仅留在本地。规则预设按原文件比较，招式学习记录分别列出新增与移除的编号。
 
-4. 提交并推送到 main，确认检查通过后给同一个提交打标签。以组合版本 3.0.0 为例：
+4. 提交并推送到 main，确认检查通过后给同一个提交打标签。以组合版本 4.0.0 为例：
 
 ```sh
-git tag bundle-v3.0.0
-git push origin refs/tags/bundle-v3.0.0
+git tag bundle-v4.0.0
+git push origin refs/tags/bundle-v4.0.0
 ```
 
 [GitHub Actions](https://github.com/DaSH233/pkm_champions_db/actions/workflows/release.yml) 先验证数据准确性和文件清单，再测试锁定与下载，再为新增模块发布 ZIP 和逐文件清单。已有发行版仅在附件摘要一致时复用。最后发布完整包和 `versions.json`，将该组合设为 Latest。首次发布沿用已有的基础数据及规则标签。发布仅使用仓库自带的工作流令牌。

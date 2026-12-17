@@ -4,6 +4,8 @@ Battle data provided by [Pokémon Champions Battle Data](https://championsbattle
 
 每个赛季保留数据包提供的最后一份排位快照。已结束的赛季采用最后一次收录值。进行中的赛季随脚本刷新。数据不包含逐日历史，也不包含赛事或模拟器样本。按[提供方使用规则](https://championsbattledata.com/api-rules/)，生成的数据用于本地分析，Git 和发布脚本均不分发这些快照。新建工作副本需要运行一次全量更新。
 
+旧清单 schema 1 可用 `python3 -B scripts/migrate_v4.py --rankings` 离线迁移到 schema 2。
+
 ## 更新
 
 在仓库根目录执行。在线更新依赖 Python 3.10+ 和 curl。离线核验只需 Python 标准库。
@@ -45,10 +47,10 @@ print(group['source']['as_of'], mon['rank'], mon['moves'], mon['teammates'])
 
 | 字段 | 含义 |
 | --- | --- |
-| rank / usage_pct | 游戏内排位使用名次，从 1 开始。没有整体使用率百分比，usage_pct 固定为 null |
+| rank / usage_pct | 游戏内排位使用名次，从 1 开始。没有整体使用率百分比，缺少 usage_pct 时使用 `mon.get("usage_pct")` |
 | moves | 整数招式 ID 及该宝可梦携带该招式的百分比。多招并存，总和可以超过 100% |
-| items / abilities | 字符串道具或特性 ID 和采用百分比，保留编号前导零 |
-| natures | 英文性格、采用百分比、提升及降低的能力。中性性格的 up 和 down 为空字符串 |
+| items / abilities | 整数道具或特性 ID 和采用百分比 |
+| natures | 性格整数 ID 和采用百分比。对应名称和修正见 battle/natures.json |
 | teammates | 常见队友的战斗形态键，按来源顺序给出，无搭配概率 |
 | spreads | 能力点数组 sp 及采用百分比。顺序为 HP、攻击、防御、特攻、特防、速度 |
 

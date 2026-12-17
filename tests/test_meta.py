@@ -62,7 +62,10 @@ class Ranked(TestCase):
                 update_teams.write_all(meta.prepare(args))
                 self.assertEqual(meta.prepare(['--check']), {})
                 saved = catalog.load('meta/md/m09/doubles.json')['0812:000']
-                self.assertIsNone(saved['usage_pct'])
+                self.assertNotIn('usage_pct', saved)
+                self.assertEqual(saved['natures'], [dict(id=3, pct=98)])
+                self.assertEqual(saved['items'], [dict(id=640, pct=75)])
+                self.assertEqual(saved['abilities'], [dict(id=229, pct=100)])
                 self.assertEqual(saved['moves'], [dict(id=803,pct=98)])
                 self.assertEqual(saved['teammates'], ['0445:000'])
                 before = (root/meta.MANIFEST).read_bytes()

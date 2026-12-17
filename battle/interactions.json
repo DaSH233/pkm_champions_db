@@ -13,19 +13,19 @@
     "stealth_rock_type": 5
   },
   "weather": {
-    "sun": {"boost": 9, "weaken": 10, "ball": 9, "extend": "284", "prevent": ["frz"]},
-    "rain": {"boost": 10, "weaken": 9, "ball": 10, "extend": "285", "always_hit": [87, 542]},
-    "sand": {"immune": [5, 4, 8], "sp_def": 5, "ball": 5, "extend": "283"},
-    "snow": {"defense": 14, "ball": 14, "extend": "282", "always_hit": [59]}
+    "sun": {"boost": 9, "weaken": 10, "ball": 9, "extend": 284, "prevent": ["frz"]},
+    "rain": {"boost": 10, "weaken": 9, "ball": 10, "extend": 285, "always_hit": [87, 542]},
+    "sand": {"immune": [5, 4, 8], "sp_def": 5, "ball": 5, "extend": 283},
+    "snow": {"defense": 14, "ball": 14, "extend": 282, "always_hit": [59]}
   },
   "terrain": {
     "electric": {"boost": 12, "pulse": 12, "prevent": ["slp"], "block_yawn": true},
     "grassy": {"boost": 11, "pulse": 11, "weaken_moves": [89, 523]},
     "psychic": {"boost": 13, "pulse": 13, "block_priority": true},
     "misty": {"weaken": 15, "pulse": 17, "prevent": ["brn", "par", "frz", "psn", "tox", "slp"], "block_confusion": true},
-    "extend": "879"
+    "extend": 879
   },
-  "screen_extender": "269",
+  "screen_extender": 269,
   "fling": {"273": "brn", "236": "par", "245": "psn", "272": "tox", "221": "flinch"},
   "berry_cures": {
     "149": ["par"], "150": ["slp"], "151": ["psn", "tox"], "152": ["brn"],

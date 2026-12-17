@@ -16,13 +16,13 @@
       "kind": "ability",
       "name": "Ember Guard",
       "id": "lab.ember_guard",
-      "validate_as_id": "136"
+      "validate_as_id": 136
     },
     {
       "kind": "item",
       "name": "Dawn Charm",
       "id": "lab.dawn_charm",
-      "validate_as_id": "275"
+      "validate_as_id": 275
     }
   ],
   "effects": [

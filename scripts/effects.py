@@ -35,7 +35,7 @@ def validate(pack, pools, name):
         names.add(slug)
         definitions[key] = kind
         ref = spec['validate_as_id']
-        check(type(ref) is (int if kind == 'move' else str) and ref in pools[kind], key)
+        check(type(ref) is int and ref in pools[kind], key)
         if kind != 'move':
             check(spec.keys() == base, key)
             continue

@@ -2,577 +2,577 @@
   {
     "from": "0003:000",
     "to": "0003:001",
-    "item_id": "659",
+    "item_id": 659,
     "trigger": "mega"
   },
   {
     "from": "0006:000",
     "to": "0006:001",
-    "item_id": "660",
+    "item_id": 660,
     "trigger": "mega"
   },
   {
     "from": "0006:000",
     "to": "0006:002",
-    "item_id": "678",
+    "item_id": 678,
     "trigger": "mega"
   },
   {
     "from": "0009:000",
     "to": "0009:001",
-    "item_id": "661",
+    "item_id": 661,
     "trigger": "mega"
   },
   {
     "from": "0015:000",
     "to": "0015:001",
-    "item_id": "770",
+    "item_id": 770,
     "trigger": "mega"
   },
   {
     "from": "0018:000",
     "to": "0018:001",
-    "item_id": "762",
+    "item_id": 762,
     "trigger": "mega"
   },
   {
     "from": "0026:000",
     "to": "0026:002",
-    "item_id": "2635",
+    "item_id": 2635,
     "trigger": "mega"
   },
   {
     "from": "0026:000",
     "to": "0026:003",
-    "item_id": "2636",
+    "item_id": 2636,
     "trigger": "mega"
   },
   {
     "from": "0036:000",
     "to": "0036:001",
-    "item_id": "2559",
+    "item_id": 2559,
     "trigger": "mega"
   },
   {
     "from": "0065:000",
     "to": "0065:001",
-    "item_id": "679",
+    "item_id": 679,
     "trigger": "mega"
   },
   {
     "from": "0071:000",
     "to": "0071:001",
-    "item_id": "2560",
+    "item_id": 2560,
     "trigger": "mega"
   },
   {
     "from": "0080:000",
     "to": "0080:001",
-    "item_id": "760",
+    "item_id": 760,
     "trigger": "mega"
   },
   {
     "from": "0094:000",
     "to": "0094:001",
-    "item_id": "656",
+    "item_id": 656,
     "trigger": "mega"
   },
   {
     "from": "0115:000",
     "to": "0115:001",
-    "item_id": "675",
+    "item_id": 675,
     "trigger": "mega"
   },
   {
     "from": "0121:000",
     "to": "0121:001",
-    "item_id": "2561",
+    "item_id": 2561,
     "trigger": "mega"
   },
   {
     "from": "0127:000",
     "to": "0127:001",
-    "item_id": "671",
+    "item_id": 671,
     "trigger": "mega"
   },
   {
     "from": "0130:000",
     "to": "0130:001",
-    "item_id": "676",
+    "item_id": 676,
     "trigger": "mega"
   },
   {
     "from": "0142:000",
     "to": "0142:001",
-    "item_id": "672",
+    "item_id": 672,
     "trigger": "mega"
   },
   {
     "from": "0149:000",
     "to": "0149:001",
-    "item_id": "2562",
+    "item_id": 2562,
     "trigger": "mega"
   },
   {
     "from": "0154:000",
     "to": "0154:001",
-    "item_id": "2563",
+    "item_id": 2563,
     "trigger": "mega"
   },
   {
     "from": "0160:000",
     "to": "0160:001",
-    "item_id": "2564",
+    "item_id": 2564,
     "trigger": "mega"
   },
   {
     "from": "0181:000",
     "to": "0181:001",
-    "item_id": "658",
+    "item_id": 658,
     "trigger": "mega"
   },
   {
     "from": "0208:000",
     "to": "0208:001",
-    "item_id": "761",
+    "item_id": 761,
     "trigger": "mega"
   },
   {
     "from": "0212:000",
     "to": "0212:001",
-    "item_id": "670",
+    "item_id": 670,
     "trigger": "mega"
   },
   {
     "from": "0214:000",
     "to": "0214:001",
-    "item_id": "680",
+    "item_id": 680,
     "trigger": "mega"
   },
   {
     "from": "0227:000",
     "to": "0227:001",
-    "item_id": "2565",
+    "item_id": 2565,
     "trigger": "mega"
   },
   {
     "from": "0229:000",
     "to": "0229:001",
-    "item_id": "666",
+    "item_id": 666,
     "trigger": "mega"
   },
   {
     "from": "0248:000",
     "to": "0248:001",
-    "item_id": "669",
+    "item_id": 669,
     "trigger": "mega"
   },
   {
     "from": "0254:000",
     "to": "0254:001",
-    "item_id": "753",
+    "item_id": 753,
     "trigger": "mega"
   },
   {
     "from": "0257:000",
     "to": "0257:001",
-    "item_id": "664",
+    "item_id": 664,
     "trigger": "mega"
   },
   {
     "from": "0260:000",
     "to": "0260:001",
-    "item_id": "752",
+    "item_id": 752,
     "trigger": "mega"
   },
   {
     "from": "0282:000",
     "to": "0282:001",
-    "item_id": "657",
+    "item_id": 657,
     "trigger": "mega"
   },
   {
     "from": "0302:000",
     "to": "0302:001",
-    "item_id": "754",
+    "item_id": 754,
     "trigger": "mega"
   },
   {
     "from": "0303:000",
     "to": "0303:001",
-    "item_id": "681",
+    "item_id": 681,
     "trigger": "mega"
   },
   {
     "from": "0306:000",
     "to": "0306:001",
-    "item_id": "667",
+    "item_id": 667,
     "trigger": "mega"
   },
   {
     "from": "0308:000",
     "to": "0308:001",
-    "item_id": "665",
+    "item_id": 665,
     "trigger": "mega"
   },
   {
     "from": "0310:000",
     "to": "0310:001",
-    "item_id": "682",
+    "item_id": 682,
     "trigger": "mega"
   },
   {
     "from": "0319:000",
     "to": "0319:001",
-    "item_id": "759",
+    "item_id": 759,
     "trigger": "mega"
   },
   {
     "from": "0323:000",
     "to": "0323:001",
-    "item_id": "767",
+    "item_id": 767,
     "trigger": "mega"
   },
   {
     "from": "0334:000",
     "to": "0334:001",
-    "item_id": "755",
+    "item_id": 755,
     "trigger": "mega"
   },
   {
     "from": "0351:000",
     "to": "0351:001",
     "trigger": "ability",
-    "ability_id": "059"
+    "ability_id": 59
   },
   {
     "from": "0351:000",
     "to": "0351:002",
     "trigger": "ability",
-    "ability_id": "059"
+    "ability_id": 59
   },
   {
     "from": "0351:000",
     "to": "0351:003",
     "trigger": "ability",
-    "ability_id": "059"
+    "ability_id": 59
   },
   {
     "from": "0354:000",
     "to": "0354:001",
-    "item_id": "668",
+    "item_id": 668,
     "trigger": "mega"
   },
   {
     "from": "0358:000",
     "to": "0358:001",
-    "item_id": "2637",
+    "item_id": 2637,
     "trigger": "mega"
   },
   {
     "from": "0359:000",
     "to": "0359:001",
-    "item_id": "677",
+    "item_id": 677,
     "trigger": "mega"
   },
   {
     "from": "0359:000",
     "to": "0359:002",
-    "item_id": "2638",
+    "item_id": 2638,
     "trigger": "mega"
   },
   {
     "from": "0362:000",
     "to": "0362:001",
-    "item_id": "763",
+    "item_id": 763,
     "trigger": "mega"
   },
   {
     "from": "0373:000",
     "to": "0373:001",
-    "item_id": "769",
+    "item_id": 769,
     "trigger": "mega"
   },
   {
     "from": "0376:000",
     "to": "0376:001",
-    "item_id": "758",
+    "item_id": 758,
     "trigger": "mega"
   },
   {
     "from": "0380:000",
     "to": "0380:001",
-    "item_id": "684",
+    "item_id": 684,
     "trigger": "mega"
   },
   {
     "from": "0381:000",
     "to": "0381:001",
-    "item_id": "685",
+    "item_id": 685,
     "trigger": "mega"
   },
   {
     "from": "0398:000",
     "to": "0398:001",
-    "item_id": "2639",
+    "item_id": 2639,
     "trigger": "mega"
   },
   {
     "from": "0428:000",
     "to": "0428:001",
-    "item_id": "768",
+    "item_id": 768,
     "trigger": "mega"
   },
   {
     "from": "0445:000",
     "to": "0445:001",
-    "item_id": "683",
+    "item_id": 683,
     "trigger": "mega"
   },
   {
     "from": "0445:000",
     "to": "0445:002",
-    "item_id": "2640",
+    "item_id": 2640,
     "trigger": "mega"
   },
   {
     "from": "0448:000",
     "to": "0448:001",
-    "item_id": "673",
+    "item_id": 673,
     "trigger": "mega"
   },
   {
     "from": "0448:000",
     "to": "0448:002",
-    "item_id": "2641",
+    "item_id": 2641,
     "trigger": "mega"
   },
   {
     "from": "0460:000",
     "to": "0460:001",
-    "item_id": "674",
+    "item_id": 674,
     "trigger": "mega"
   },
   {
     "from": "0475:000",
     "to": "0475:001",
-    "item_id": "756",
+    "item_id": 756,
     "trigger": "mega"
   },
   {
     "from": "0478:000",
     "to": "0478:001",
-    "item_id": "2566",
+    "item_id": 2566,
     "trigger": "mega"
   },
   {
     "from": "0485:000",
     "to": "0485:001",
-    "item_id": "2567",
+    "item_id": 2567,
     "trigger": "mega"
   },
   {
     "from": "0500:000",
     "to": "0500:001",
-    "item_id": "2569",
+    "item_id": 2569,
     "trigger": "mega"
   },
   {
     "from": "0530:000",
     "to": "0530:001",
-    "item_id": "2570",
+    "item_id": 2570,
     "trigger": "mega"
   },
   {
     "from": "0531:000",
     "to": "0531:001",
-    "item_id": "757",
+    "item_id": 757,
     "trigger": "mega"
   },
   {
     "from": "0545:000",
     "to": "0545:001",
-    "item_id": "2571",
+    "item_id": 2571,
     "trigger": "mega"
   },
   {
     "from": "0560:000",
     "to": "0560:001",
-    "item_id": "2572",
+    "item_id": 2572,
     "trigger": "mega"
   },
   {
     "from": "0604:000",
     "to": "0604:001",
-    "item_id": "2573",
+    "item_id": 2573,
     "trigger": "mega"
   },
   {
     "from": "0609:000",
     "to": "0609:001",
-    "item_id": "2574",
+    "item_id": 2574,
     "trigger": "mega"
   },
   {
     "from": "0623:000",
     "to": "0623:001",
-    "item_id": "2642",
+    "item_id": 2642,
     "trigger": "mega"
   },
   {
     "from": "0652:000",
     "to": "0652:001",
-    "item_id": "2575",
+    "item_id": 2575,
     "trigger": "mega"
   },
   {
     "from": "0655:000",
     "to": "0655:001",
-    "item_id": "2576",
+    "item_id": 2576,
     "trigger": "mega"
   },
   {
     "from": "0658:000",
     "to": "0658:003",
-    "item_id": "2577",
+    "item_id": 2577,
     "trigger": "mega"
   },
   {
     "from": "0658:001",
     "to": "0658:003",
-    "item_id": "2577",
+    "item_id": 2577,
     "trigger": "mega"
   },
   {
     "from": "0668:000",
     "to": "0668:001",
-    "item_id": "2578",
+    "item_id": 2578,
     "trigger": "mega"
   },
   {
     "from": "0670:001",
     "to": "0670:002",
-    "item_id": "2579",
+    "item_id": 2579,
     "trigger": "mega"
   },
   {
     "from": "0678:000",
     "to": "0678:002",
-    "item_id": "2643",
+    "item_id": 2643,
     "trigger": "mega"
   },
   {
     "from": "0678:001",
     "to": "0678:002",
-    "item_id": "2643",
+    "item_id": 2643,
     "trigger": "mega"
   },
   {
     "from": "0681:000",
     "to": "0681:001",
     "trigger": "ability",
-    "ability_id": "176"
+    "ability_id": 176
   },
   {
     "from": "0687:000",
     "to": "0687:001",
-    "item_id": "2580",
+    "item_id": 2580,
     "trigger": "mega"
   },
   {
     "from": "0689:000",
     "to": "0689:001",
-    "item_id": "2581",
+    "item_id": 2581,
     "trigger": "mega"
   },
   {
     "from": "0691:000",
     "to": "0691:001",
-    "item_id": "2582",
+    "item_id": 2582,
     "trigger": "mega"
   },
   {
     "from": "0701:000",
     "to": "0701:001",
-    "item_id": "2583",
+    "item_id": 2583,
     "trigger": "mega"
   },
   {
     "from": "0740:000",
     "to": "0740:001",
-    "item_id": "2644",
+    "item_id": 2644,
     "trigger": "mega"
   },
   {
     "from": "0768:000",
     "to": "0768:001",
-    "item_id": "2645",
+    "item_id": 2645,
     "trigger": "mega"
   },
   {
     "from": "0778:000",
     "to": "0778:001",
     "trigger": "ability",
-    "ability_id": "209"
+    "ability_id": 209
   },
   {
     "from": "0780:000",
     "to": "0780:001",
-    "item_id": "2585",
+    "item_id": 2585,
     "trigger": "mega"
   },
   {
     "from": "0870:000",
     "to": "0870:001",
-    "item_id": "2587",
+    "item_id": 2587,
     "trigger": "mega"
   },
   {
     "from": "0877:000",
     "to": "0877:001",
     "trigger": "ability",
-    "ability_id": "258"
+    "ability_id": 258
   },
   {
     "from": "0952:000",
     "to": "0952:001",
-    "item_id": "2647",
+    "item_id": 2647,
     "trigger": "mega"
   },
   {
     "from": "0964:000",
     "to": "0964:001",
     "trigger": "ability",
-    "ability_id": "278"
+    "ability_id": 278
   },
   {
     "from": "0970:000",
     "to": "0970:001",
-    "item_id": "2650",
+    "item_id": 2650,
     "trigger": "mega"
   },
   {
     "from": "0978:000",
     "to": "0978:003",
-    "item_id": "2649",
+    "item_id": 2649,
     "trigger": "mega"
   },
   {
     "from": "0978:001",
     "to": "0978:004",
-    "item_id": "2649",
+    "item_id": 2649,
     "trigger": "mega"
   },
   {
     "from": "0978:002",
     "to": "0978:005",
-    "item_id": "2649",
+    "item_id": 2649,
     "trigger": "mega"
   },
   {
     "from": "0998:000",
     "to": "0998:001",
-    "item_id": "2648",
+    "item_id": 2648,
     "trigger": "mega"
   }
 ]

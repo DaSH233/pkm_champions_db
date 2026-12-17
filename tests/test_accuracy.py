@@ -59,12 +59,12 @@ class Accuracy(unittest.TestCase):
 
     def test_ability_ids_and_references(self):
         abilities = indexed(load('battle/abilities.json'), 'ability_id')
-        self.assertEqual(abilities['076',]['name_en'], 'Air Lock')
-        self.assertEqual(abilities['076',]['name_zh'], '气闸')
+        self.assertEqual(abilities[76,]['names']['en'], 'Air Lock')
+        self.assertEqual(abilities[76,]['names']['zh'], '气闸')
         for (key,) in abilities:
-            self.assertRegex(key, r'^[0-9]{3}$')
-        actual = {k: r['name_zh'] for k, r in abilities.items() if r['in_text_export'] is True}
-        reference = indexed(rows(REF / 'abilities.tsv'), 'id')
+            self.assertIs(type(key), int)
+        actual = {k: r['names']['zh'] for k, r in abilities.items() if r['in_text_export'] is True}
+        reference = indexed([dict(r, id=int(r['id'])) for r in rows(REF / 'abilities.tsv')], 'id')
         self.assertEqual(actual, {k: r['name_zh'] for k, r in reference.items()})
         for form in load('battle/forms.json').values():
             if form['status'] == 'unavailable':
@@ -83,12 +83,12 @@ class Accuracy(unittest.TestCase):
         profiles = load('battle/forms.json')
         found = set()
         for number, species in dex.items():
-            self.assertEqual(number, species['dex_id'])
+            self.assertNotIn('dex_id', species)
             for lang in ('zh', 'ja', 'en'):
                 self.assertEqual(name(species['names'][lang]), name(names[number,][lang]), number)
             for fid, form in species['forms'].items():
                 key = (number, fid)
-                self.assertEqual(form['form_id'], fid)
+                self.assertNotIn('form_id', form)
                 label = labels.pop(key)
                 self.assertEqual(form['labels'], {lang: label[lang] for lang in ('zh', 'en', 'ja')})
                 battle = mapping[number + ':' + fid]
@@ -111,7 +111,7 @@ class Accuracy(unittest.TestCase):
         lookup = load('battle/types.json')
         for key, fields in reference.items():
             move = moves[key]
-            self.assertEqual(name(move['name_en']), fields['name_en'])
+            self.assertEqual(name(move['names']['en']), fields['name_en'])
             self.assertEqual(lookup['types'][str(move['type_id'])]['zh'], fields['type'])
             self.assertEqual(lookup['categories'][str(move['category_id'])]['zh'], fields['category'])
             self.assertEqual(move['max_pp'], int(fields['pp']))
@@ -120,12 +120,12 @@ class Accuracy(unittest.TestCase):
 
     def test_item_icon_mapping(self):
         items = indexed(load('battle/held_items.json'), 'item_id')
-        reference = indexed(rows(REF / 'items.tsv'), 'id')
+        reference = indexed([dict(r, id=int(r['id'])) for r in rows(REF / 'items.tsv')], 'id')
         self.assertEqual(items.keys(), reference.keys())
         icons = ROOT / 'icons/items'
-        self.assertEqual({p.stem for p in icons.glob('*.png')}, {k for k, in items})
+        self.assertEqual({p.stem for p in icons.glob('*.png')}, {str(k) for k, in items})
         for (key,), row in reference.items():
-            self.assertEqual(items[key,]['name_zh'], row['name_zh'], key)
+            self.assertEqual(items[key,]['names']['zh'], row['name_zh'], key)
             data = (icons / f'{key}.png').read_bytes()
             self.assertTrue(data.startswith(b'\x89PNG\r\n\x1a\n'), key)
             self.assertEqual(sha256(data).hexdigest(), row['sha256'], f"Wrong sprite for {row['name_zh']}")
@@ -167,7 +167,9 @@ class Accuracy(unittest.TestCase):
 
     def test_battle_text_export(self):
         path = ROOT / 'sources/text.csv'
-        text = load('battle/text.json')
+        export = load('battle/text.json')
+        self.assertEqual(export['language'], 'sch')
+        text = export['rows']
         self.assertEqual(len(text), len(rows(path)))
         for original, value in zip(rows(path), text):
             self.assertEqual(value['original_text'], original['original_text'])

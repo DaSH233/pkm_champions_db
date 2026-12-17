@@ -12,6 +12,10 @@ from scripts import catalog, derive, verify_showdown
 
 
 def index_table(rows, field):
+    if field is None and isinstance(rows, dict):
+        rows = [dict(row, language=rows['language']) for row in rows['rows']]
+    if field == 'ability_id':
+        return catalog.unique((f'{int(row[field]):03}', row) for row in rows)
     if field is None:
         return catalog.unique((f"{r['language']}:{r['dataset']}:{r['label_name']}", r) for r in rows)
     return catalog.unique((str(row[field]), row) for row in rows)
@@ -21,11 +25,12 @@ def tables(files):
     def read(path):
         return json.loads(files[path], object_pairs_hook=catalog.unique)
     schema = read('manifest.json')['schema']
-    catalog.require(schema in (6, 7), 'Expected a supported complete bundle')
+    catalog.require(schema in (6, 7, 8), 'Expected a supported complete bundle')
     data = {'mapping': read('pokemon/game_to_battle.json'), 'species': {}, 'appearances': {},
             'forms': read('battle/forms.json'), 'learnsets': read('battle/learnsets.json'),
             'types': read('battle/types.json'), 'typechart': read('battle/typechart.json'),
             'rules': {}, 'scripts': {}}
+    data['natures'] = index_table(read('battle/natures.json'), 'nature_id') if schema >= 8 else {}
     for number, row in read('pokemon/dex.json').items():
         data['species'][number] = row['names']
         for fid, value in row['forms'].items():

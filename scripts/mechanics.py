@@ -234,8 +234,8 @@ def validate_moves(rows, moves):
 
 
 def validate_bindings(abilities, items, parameters, forms, item_ids, moves, transitions):
-    ids = {v for r in forms.values() for v in r.get('ability_ids', {}).values()}
-    require(abilities.keys() == ids and items.keys() == set(item_ids), 'effect coverage')
+    ids = {f'{v:03}' for r in forms.values() for v in r.get('ability_ids', {}).values()}
+    require(abilities.keys() == ids and items.keys() == set(map(str, item_ids)), 'effect coverage')
     require(all(int(n) in moves for n in parameters), 'unavailable move parameters')
     for kind, entries in [('abilities', abilities), ('items', items)]:
         fields = ('flags suppress_weather' if kind == 'abilities' else
@@ -264,7 +264,7 @@ def validate_bindings(abilities, items, parameters, forms, item_ids, moves, tran
                         and (stages is None or isinstance(stages,list) and len(stages)==7
                              and all(integer(v,-6,6) for v in stages)), (kind,n,'metadata'))
     weather = set(abilities['059']['params'].values())
-    require(weather == {forms[e['to']]['type_ids'][0] for e in transitions if e.get('ability_id')=='059'},
+    require(weather == {forms[e['to']]['type_ids'][0] for e in transitions if e.get('ability_id')==59},
             'Forecast target types')
     seen = set()
     for edge in transitions:
@@ -273,10 +273,10 @@ def validate_bindings(abilities, items, parameters, forms, item_ids, moves, tran
                 and source[:4] == target[:4] and (source,target) not in seen, 'invalid transition')
         seen.add((source,target))
         if edge['trigger']=='mega':
-            require(edge['item_id'] in items, 'unbound Mega Stone')
+            require(str(edge['item_id']) in items, 'unbound Mega Stone')
         else:
             require(edge['trigger']=='ability' and edge['ability_id'] in forms[source]['ability_ids'].values()
-                    and abilities[edge['ability_id']]['native'] in
+                    and abilities[f"{edge['ability_id']:03}"]['native'] in
                     ('forecast','stancechange','disguise','hungerswitch','zerotohero'), 'unknown form handler')
     require({b for _, b in seen} == {k for k,v in forms.items() if v['status']=='battle_only'},
             'missing battle-only target')
@@ -304,11 +304,11 @@ SHARED = {
 def shared_fields(kind, key, effect, interactions):
     refs = [x for ids, fields in SHARED[kind].items() if key in ids.split() for x in fields.split()]
     if kind == 'items':
-        if key == interactions['screen_extender']:
+        if int(key) == interactions['screen_extender']:
             refs.append('conditions.screen_extended_turns')
-        if any(key == row['extend'] for row in interactions['weather'].values()):
+        if any(int(key) == row['extend'] for row in interactions['weather'].values()):
             refs.append('weather.weather_extended_turns')
-        if key == interactions['terrain']['extend']:
+        if int(key) == interactions['terrain']['extend']:
             refs.append('terrain.terrain_extended_turns')
     if kind != 'moves':
         return refs
@@ -342,8 +342,8 @@ def effect_coverage(abilities, items, parameters, moves, transitions, core, inte
                                      parameters=row['params'], shared=shared_fields(kind, key, row, interactions),
                                      mode='event' if row['handlers'] else 'passive')
     for edge in transitions:
-        entry = (report['items'][edge['item_id']] if edge['trigger']=='mega'
-                 else report['abilities'][edge['ability_id']])
+        entry = (report['items'][str(edge['item_id'])] if edge['trigger']=='mega'
+                 else report['abilities'][f"{edge['ability_id']:03}"])
         entry.setdefault('transitions',[]).append(edge)
     for m in moves:
         key = str(m['move_id'])
@@ -378,7 +378,7 @@ def validate_interactions(data, moves, items, effects):
         return isinstance(v, str) and v in statuses
 
     def extender(v):
-        return isinstance(v, str) and v in items and not items[v]['is_berry']
+        return type(v) is int and str(v) in items and not items[str(v)]['is_berry']
 
     keys(data, 'status_immunity type_rules weather terrain screen_extender fling berry_cures mental_herb move_rules')
     keys(data['status_immunity'], 'brn par frz psn tox slp')

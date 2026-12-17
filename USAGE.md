@@ -1,6 +1,8 @@
 # Champions DB 使用指南
 
-这份指南面向图鉴、配队工具和模拟器开发者，示例按组合包 3.0.0 编写。只运行已安装的对战引擎时，SDK 已包含它构建时锁定的数据，无需再下载本库。
+这份指南面向图鉴、配队工具和模拟器开发者，示例按组合包 4.0.0 编写。只运行已安装的对战引擎时，SDK 已包含它构建时锁定的数据，无需再下载本库。
+
+从旧版本升级时，字段变化见 [迁移说明](SCHEMA.md)。
 
 ## 选择下载方式
 
@@ -13,7 +15,7 @@
 下面的命令在存放 `download.py` 的目录执行。示例锁定组合包中的基础资料、规则和队伍，不下载图片。
 
 ```sh
-python3 download.py lock core rules teams --bundle 3.0.0
+python3 download.py lock core rules teams --bundle 4.0.0
 python3 download.py sync
 python3 download.py verify
 ```
@@ -36,13 +38,13 @@ print(root)
 
 ```sh
 # 各模块使用明确版本，适合复现已知组合
-python3 download.py lock core@1.3.1-r10 rules@3.0.0 teams@3.1.0
+python3 download.py lock core@1.3.1-r11 rules@4.0.0 teams@4.0.0
 
 # 解析当前最新组合，保留三个模块
 python3 download.py lock core rules teams
 
 # 切换到含图片的完整包
-python3 download.py lock full --bundle 3.0.0
+python3 download.py lock full --bundle 4.0.0
 ```
 
 规则和队伍各自声明 `requires_core`，版本冲突时应一起调整。`sync` 和 `verify` 都不会自动升级。若缓存被修改，可用 `sync --cache .champions-new` 在新目录重新校验下载，后续 `verify` 也要指定同一目录。
@@ -96,13 +98,13 @@ allow = rule["allow"]
 selectable = forms[key]["status"] == "selectable" and key in allow["forms"]
 print(rule["format"], selectable, rule["mega"])  # M-D True True
 
-moves = {m["move_id"]: m["name_zh"] for m in read("battle/moves.json")}
+moves = {m["move_id"]: m["names"]["zh"] for m in read("battle/moves.json")}
 learnsets = read("battle/learnsets.json")
 legal_ids = sorted(set(learnsets.get(key, [])) & set(allow["moves"]))
 print([moves[i] for i in legal_ids[:5]])
 ```
 
-登记一整队还需检查特性、道具、招式组合、队伍规模和重复限制。招式编号是整数，特性和道具编号是字符串。`mega` 允许发动超级进化时，仍要满足 `pokemon/form_changes.json` 中对应的形态和道具条件。继承预设如 `no_mega` 需先读取 `extends` 指向的基础包，详见[规则包说明](battle/rules/README.md)。
+登记一整队还需检查特性、道具、招式组合、队伍规模和重复限制。招式、特性和道具编号都是整数。`mega` 允许发动超级进化时，仍要满足 `pokemon/form_changes.json` 中对应的形态和道具条件。继承预设如 `no_mega` 需先读取 `extends` 指向的基础包，详见[规则包说明](battle/rules/README.md)。
 
 ## 抽取完整队伍
 
@@ -117,6 +119,8 @@ teams = read(entry["file"])
 team_id = random.Random(7).choice(sorted(teams))
 members = teams[team_id]["members"]
 print(team_id, [member["form"] for member in members])
+natures = {r["nature_id"]: r["names"]["zh"] for r in read("battle/natures.json")}
+print(natures[members[0]["nature_id"]], members[0]["move_ids"])
 ```
 
 在源码仓库根目录还可以直接用脚本抽队。指定 `--root` 可读取另一个已解压的数据目录。

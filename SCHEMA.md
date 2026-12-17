@@ -1,6 +1,29 @@
-# Champions DB 3.0
+# Champions DB 4.0.0
 
-组合包 3.0.0 使用 core 1.3.1-r10、rules 3.0.0、teams 3.1.0 和 icons 1.0.1。根清单 schema 为 7，规则清单 schema 为 4。下载锁协议仍为 schema 3。模块按 ZIP 摘要锁定，规则包和队伍包各自锁定基础包版本。
+组合包 4.0.0 使用 core 1.3.1-r11（schema 8）、rules 4.0.0（schema 5）、teams 4.0.0（schema 4）和 icons 1.0.1。下载锁仍为 schema 3，参数协议仍为 capability 6。旧的核心包、规则包和队伍包不能与新版混装。游戏版本和战斗形态键不变。
+
+## 从 3.0.0 迁移
+
+| 数据 | 4.0 读取方式 |
+| --- | --- |
+| 形态 | 从 dex 外层键和 forms 子键读取原始编号。移除行内重复的 dex_id 和 form_id。组队仍用战斗键。eligibility 由 forms.status 派生。 |
+| 特性和道具 | 表内编号、形态槽、变化条件、白名单、延长效果和实验定义的 validate_as_id 均为整数。JSON 对象键仍为字符串，特性效果和参数表用三位键，如 `f"{ability_id:03}"`。 |
+| 名称与说明 | 招式、特性和道具使用 names.zh、names.en、names.ja。空描述和双横线统一为 null。特性的 common_count、hidden_count 只保留在原始来源中。按赛季统计时遍历 allow.forms 的特性槽并检查 allow.abilities。 |
+| 招式 | available 改为 battle_supported。登记资格取学习表和赛季白名单交集。 |
+| 性格 | battle/natures.json 按引擎 Nature 顺序编号 0–24。increased_stat 和 decreased_stat 使用 stats 下标 0–5（HP、攻击、防御、特攻、特防、速度）。中性性格的两个值均为 null。0 是有效性格。 |
+| 队伍 | form、sp 不变。item、ability、moves、nature 改为 item_id、ability_id、move_ids、nature_id。无道具用 null。读取首个来源的 paste 用 `team["sources"][0].get("paste")`。保留原始 rank 文本，包括 Top 8 等区间。 |
+| 战斗文本 | battle/text.json 顶层为 language 和 rows，language 是 sch。 |
+| 本地排位统计 | 清单 schema 2。items、abilities、natures 各行的 id 为整数。性格修正查性格表，缺少使用率时省略 usage_pct。 |
+
+将旧 full.zip 解压到独立目录。以下命令在新版源码根目录执行。第二条仅在本地已有旧版排位表时使用，会先校验所有摘要和分组，再整体替换。保留旧快照以便旧环境复现。已迁移或全新拉取的统计无需重复转换。最后一条需要完整本地排位数据。
+
+```sh
+python3 -B scripts/migrate_v4.py --check-teams /path/to/extracted-v3
+python3 -B scripts/migrate_v4.py --rankings
+python3 -B scripts/update_data.py --check
+```
+
+转换自存的 3.0 标准成员可调用 `scripts.migrate_v4.member(row)`。这只转换字段，登记合法性由引擎校验。下文历次迁移说明按当时版本记录。
 
 ## 从本地预览 2.12 迁移
 
@@ -144,7 +167,7 @@ assert battle_key("0670", "006") == "0670:002"  # 超级花叶蒂
 assert "0670:000" not in eligible["selectable"]
 ```
 
-- `dex_id` 是四位全国图鉴编号，`form_id` 是三位原始游戏编号。两者都用字符串保留前导零。编号可跳号，只有物种编号时不能推断形态。
+- 图鉴外层键是四位全国图鉴编号，forms 下的键是三位原始游戏编号。两者都用字符串保留前导零。编号可跳号，只有物种编号时不能推断形态。
 - `pokemon/game_to_battle.json` 覆盖全部 433 个原始键，包括同号映射。431 个原始键指向 384 个战斗键，谜拟丘 002 和 003 显式映射为 null。缺失的键表示未知编号，应报错，不能回退到同号或 000。
 - 战斗键由全国编号和三位战斗编号组成。只做一次转换。例如原始键 `0670:005` 对应战斗键 `0670:001`。将结果再次送入映射表会误读为黄花。学习表、形态变化和白名单中的战斗键可直接使用。
 - 多个外观可以指向同一战斗键。由战斗键无法反推出玩家选择的外观，保存队伍时应保留原始 form_id、性别和异色标记。训练或随机组队需要按战斗身份去重时，直接枚举 eligibility 的 selectable 列表。
@@ -188,8 +211,8 @@ assert "0670:000" not in eligible["selectable"]
 
 | 文件 | 键及取值 |
 | --- | --- |
-| battle/abilities.json | 三位字符串 ability_id，common_count 和 hidden_count 为整数。保留 076 气闸。灾祸之鼎、剑、简、玉依次为 284–287 |
-| battle/held_items.json | 字符串 item_id。图像使用 icons/items/{item_id}.png，icon_file 保留来源文件名 |
+| battle/abilities.json | 整数 ability_id。气闸编号为 76。灾祸之鼎、剑、简、玉依次为 284–287 |
+| battle/held_items.json | 整数 item_id。图像使用 icons/items/{item_id}.png，icon_file 保留来源文件名 |
 | battle/text.json | index 与 label_hash 为整数，text_infos 是结构化数组，original_text 保留原文和换行 |
 | battle/types.json | 属性 type_id 为整数 0–17，18 为星晶占位。category_id 的 0、1、2 分别为变化、物理、特殊 |
 | battle/typechart.json | 规则包的属性倍率表，攻击为行、防御为列，JSON 键为编号的十进制字符串，缺省倍率 1 |
@@ -197,7 +220,7 @@ assert "0670:000" not in eligible["selectable"]
 | battle/learnsets.json | 每个可选战斗键对应已展开、去重、升序的整数招式列表。对战中变化的形态沿用进场配招 |
 | battle/rules/ | [赛季预设、白名单和实验定义](battle/rules/README.md) |
 
-`in_text_export` 仅标记原文收录情况。`available` 反映基础招式状态。522 个标记可用的招式中，520 个出现在学习表中。拍击和挣扎没有当前可选形态的学习记录。组队时检查形态学习表和赛季规则。若需要判断多个招式、特性、道具组合及事件执行，仍需对战引擎。
+`in_text_export` 仅标记原文收录情况。`battle_supported` 反映基础招式状态。522 个标记可用的招式中，520 个出现在学习表中。拍击和挣扎没有当前可选形态的学习记录。组队时检查形态学习表和赛季规则。若需要判断多个招式、特性、道具组合及事件执行，仍需对战引擎。
 
 ## 来源与核验
 

@@ -62,7 +62,7 @@ def coverage():
     params = load('battle/effects/move_parameters.json')
     moves = load('battle/effects/moves.json')
     changes = load('pokemon/form_changes.json')
-    core = {m['move_id']:m for m in load('battle/moves.json') if m['available']}
+    core = {m['move_id']:m for m in load('battle/moves.json') if m['battle_supported']}
     protocol().validate_catalog(load('battle/mechanics.json'), abilities, items, params,
                                 load('battle/forms.json'), [r['item_id'] for r in load('battle/held_items.json')],
                                 core, changes)
@@ -101,17 +101,17 @@ def build(version):
                                  for v in rows.values()):
         raise ValueError('Unexpected type chart')
     core = json.loads(read(ROOT/'manifest.json'), object_pairs_hook=unique)
-    if core['schema'] != 7 or core['counts'] != counts():
+    if core['schema'] != 8 or core['counts'] != counts():
         raise ValueError('Core schema or counts mismatch')
     resources = {k: sha256(read(ROOT/k)).hexdigest() for k in mechanics.RESOURCES}
     coverage()
     if binding_digest() != lock['native_bindings_sha256']:
         raise ValueError('Review changed ability or item callbacks against the engine')
     mechanics.validate_moves(load('battle/effects/moves.json'), {
-        m['move_id']: m for m in load('battle/moves.json') if m['available']})
+        m['move_id']: m for m in load('battle/moves.json') if m['battle_supported']})
     if resources['battle/effects/moves.json'] != lock['move_effects_sha256']:
         raise ValueError('Review the move export against the pinned Showdown source first')
-    return dict(schema=4, version=version, database=core['version'], default=lock['default_season'],
+    return dict(schema=5, version=version, database=core['version'], default=lock['default_season'],
                 capability=protocol().capability, validator_sha256=validator_hash(),
                 showdown=lock['showdown']['revision'],
                 files=files, resources=resources)
