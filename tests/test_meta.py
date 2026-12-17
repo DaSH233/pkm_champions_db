@@ -73,6 +73,36 @@ class Ranked(TestCase):
                 with self.assertRaises(ValueError):
                     meta.prepare(['--check'])
 
+    def test_known_removal_is_limited_to_reviewed_singles(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            self.fixture(root)
+            rows = json.loads((root/'M9-Singles.json').read_bytes())['pokemon']
+            rows['Archaludon'] = rows.pop('Garchomp')
+            rows['Rillaboom']['teammate'] = [['Archaludon', 1]]
+            rows['Archaludon']['move'] = [['Mirror Coat', 15, 1], ['Grassy Glide', 10, 2]]
+            rows['Rillaboom']['move'].append(['Mirror Coat', 1, 2])
+            data = meta.convert(self.conv, rows)
+        raw = meta.encoded(data)
+        for n in range(1, 7):
+            season = f'm{n:02}'
+            spec = dict(self.ref[season], count=2)
+            for mode in meta.MODES:
+                with self.subTest(season=season, mode=mode):
+                    path = f"meta/{spec['regulation']}/{season}/{mode}.json"
+                    source = dict(provider='championsbattledata', version='123', as_of='2026-09-10',
+                                  url=f'{meta.BASE}meta/M{n}/10_09_2026/{mode.title()}.json')
+                    entry = meta.summary(self.conv, data, source, spec, mode, path, raw)
+                    known = n <= 5 and mode == 'singles'
+                    difference = dict(form='1018:000', move=243, reason='move_removed', version='1.2.0')
+                    self.assertEqual(entry.get('known_differences', []), [difference] if known else [])
+                    expected = [('0812:000', 243), ('1018:000', 803)]
+                    if not known:
+                        expected.append(('1018:000', 243))
+                    self.assertCountEqual(entry['warnings'], [
+                        dict(form=form, move=move, reason='not_in_current_learnset') for form, move in expected])
+                    self.assertEqual(meta.encoded(data), raw)
+
     def test_bad_snapshot_rejected(self):
         with TemporaryDirectory() as folder:
             root = Path(folder)

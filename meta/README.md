@@ -52,4 +52,8 @@ print(group['source']['as_of'], mon['rank'], mon['moves'], mon['teammates'])
 | teammates | 常见队友的战斗形态键，按来源顺序给出，无搭配概率 |
 | spreads | 能力点数组 sp 及采用百分比。顺序为 HP、攻击、防御、特攻、特防、速度 |
 
-这些字段是各自的分布。需要完整配置、配招组合或多只宝可梦的共现频率时，请使用[实战队伍库](../teams/manifest.json)。历史统计可能与当前学习表冲突，清单的 `warnings` 记录相关宝可梦和招式，统计模块不会修改组队准入规则。
+这些字段是各自的分布。需要完整配置、配招组合或多只宝可梦的共现频率时，请使用[实战队伍库](../teams/manifest.json)。
+
+清单的 `warnings` 记录尚未确认的学习表冲突。已核实的历史版本差异单列在对应分组的 `known_differences` 中，没有差异时省略该字段。两类记录都保留原始统计，不改变当前组队规则。
+
+[1.2.0 更新](https://champions-news.pokemon-home.com/en/page/817.html)移除了铝钢桥龙（`1018:000`）的镜面反射（`243`）。仅 M-1 至 M-5 单打的这项记录归为已知差异，标记为 `reason=move_removed`、`version=1.2.0`。按赛季判定，因为 M-5 的最终快照日期晚于更新日。

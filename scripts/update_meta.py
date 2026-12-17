@@ -19,6 +19,12 @@ MODES = ('singles', 'doubles')
 MANIFEST = 'meta/manifest.json'
 REFERENCE = 'meta/season_catalog.json'
 FIELDS = {'moves': 'moves', 'items': 'items', 'abilities': 'abilities', 'natures': None}
+# Only reviewed season/format records. M-5's final snapshot was published after the patch.
+# https://champions-news.pokemon-home.com/en/page/817.html
+KNOWN_REMOVALS = {
+    (season, 'singles', '1018:000', 243): '1.2.0'
+    for season in ('m01', 'm02', 'm03', 'm04', 'm05')
+}
 
 
 def encoded(data):
@@ -169,9 +175,19 @@ def summary(conv, data, source, spec, mode, path, raw):
     url = BASE + f'meta/M{int(key[1:])}/{stamp:%d_%m_%Y}/{mode.title()}.json'
     require(source['provider'] == 'championsbattledata' and source['url'] == url
             and re.fullmatch(r'[0-9]+', source['version']), 'Inconsistent source metadata')
-    return dict(file=path, count=len(data), sha256=sha256(raw).hexdigest(), source=source,
-                zone_reference={**baseline, 'as_of': spec['reference_date'], 'leader_and_move_match': matches},
-                warnings=issues)
+    warnings, known = [], []
+    for issue in issues:
+        version = KNOWN_REMOVALS.get((key, mode, issue['form'], issue['move']))
+        if version and issue['reason'] == 'not_in_current_learnset':
+            known.append(dict(issue, reason='move_removed', version=version))
+        else:
+            warnings.append(issue)
+    entry = dict(file=path, count=len(data), sha256=sha256(raw).hexdigest(), source=source,
+                 zone_reference={**baseline, 'as_of': spec['reference_date'], 'leader_and_move_match': matches},
+                 warnings=warnings)
+    if known:
+        entry['known_differences'] = known
+    return entry
 
 
 def verify(conv, ref, index, pending, pairs, *, full):
@@ -239,7 +255,7 @@ def prepare(argv=None):
         e = season['modes'][mode]
         total += e['count']
         print(s, season['regulation'], mode, e['count'], e['source']['provider'], e['source']['as_of'],
-              'warnings', len(e['warnings']))
+              'warnings', len(e['warnings']), 'known differences', len(e.get('known_differences', [])))
     print(f'{len(pairs)} groups, {total} ranked records')
     if not args.check and not args.dry_run:
         pending[MANIFEST] = encoded(index)
