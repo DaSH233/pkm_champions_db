@@ -1,0 +1,434 @@
+dex_id	form_id	zh	en	ja	normal_icons
+0003	000				default:Champions_0003_Sprite.png
+0003	001	超级妙蛙花	Mega Venusaur	メガフシギバナ	default:Champions_0003M_Sprite.png
+0006	000				default:Champions_0006_Sprite.png
+0006	001	超级喷火龙Ｘ	Mega Charizard X	メガリザードンＸ	default:Champions_0006MX_Sprite.png
+0006	002	超级喷火龙Ｙ	Mega Charizard Y	メガリザードンＹ	default:Champions_0006MY_Sprite.png
+0009	000				default:Champions_0009_Sprite.png
+0009	001	超级水箭龟	Mega Blastoise	メガカメックス	default:Champions_0009M_Sprite.png
+0015	000				default:Champions_0015_Sprite.png
+0015	001	超级大针蜂	Mega Beedrill	メガスピアー	default:Champions_0015M_Sprite.png
+0018	000				default:Champions_0018_Sprite.png
+0018	001	超级大比鸟	Mega Pidgeot	メガピジョット	default:Champions_0018M_Sprite.png
+0024	000				default:Champions_0024_Sprite.png
+0025	000				default:Champions_0025_Sprite.png
+0026	000				default:Champions_0026_Sprite.png
+0026	001	阿罗拉的样子	Alolan Form	アローラのすがた	default:Champions_0026A_Sprite.png
+0026	002	超级雷丘Ｘ	Mega Raichu X	メガライチュウＸ	default:Champions_0026MX_Sprite.png
+0026	003	超级雷丘Ｙ	Mega Raichu Y	メガライチュウＹ	default:Champions_0026MY_Sprite.png
+0036	000				default:Champions_0036_Sprite.png
+0036	001	超级皮可西	Mega Clefable	メガピクシー	default:Champions_0036M_Sprite.png
+0038	000				default:Champions_0038_Sprite.png
+0038	001	阿罗拉的样子	Alolan Form	アローラのすがた	default:Champions_0038A_Sprite.png
+0040	000				default:Champions_0040_Sprite.png
+0045	000				default:Champions_0045_Sprite.png
+0053	000				default:Champions_0053_Sprite.png
+0053	001	阿罗拉的样子	Alolan Form	アローラのすがた	default:Champions_0053A_Sprite.png
+0059	000				default:Champions_0059_Sprite.png
+0059	001	洗翠的样子	Hisuian Form	ヒスイのすがた	default:Champions_0059H_Sprite.png
+0065	000				default:Champions_0065_Sprite.png
+0065	001	超级胡地	Mega Alakazam	メガフーディン	default:Champions_0065M_Sprite.png
+0068	000				default:Champions_0068_Sprite.png
+0071	000				default:Champions_0071_Sprite.png
+0071	001	超级大食花	Mega Victreebel	メガウツボット	default:Champions_0071M_Sprite.png
+0080	000				default:Champions_0080_Sprite.png
+0080	001	超级呆壳兽	Mega Slowbro	メガヤドラン	default:Champions_0080M_Sprite.png
+0080	002	伽勒尔的样子	Galarian Form	ガラルのすがた	default:Champions_0080G_Sprite.png
+0083	000				default:Champions_0083_Sprite.png
+0094	000				default:Champions_0094_Sprite.png
+0094	001	超级耿鬼	Mega Gengar	メガゲンガー	default:Champions_0094M_Sprite.png
+0115	000				default:Champions_0115_Sprite.png
+0115	001	超级袋兽	Mega Kangaskhan	メガガルーラ	default:Champions_0115M_Sprite.png
+0121	000				default:Champions_0121_Sprite.png
+0121	001	超级宝石海星	Mega Starmie	メガスターミー	default:Champions_0121M_Sprite.png
+0122	000				default:Champions_0122_Sprite.png
+0127	000				default:Champions_0127_Sprite.png
+0127	001	超级凯罗斯	Mega Pinsir	メガカイロス	default:Champions_0127M_Sprite.png
+0128	000				default:Champions_0128_Sprite.png
+0128	001	帕底亚的样子・斗战种	Paldean Form (Combat Breed)	パルデアのすがた・コンバットしゅ	default:Champions_0128PC_Sprite.png
+0128	002	帕底亚的样子・火炽种	Paldean Form (Blaze Breed)	パルデアのすがた・ブレイズしゅ	default:Champions_0128PB_Sprite.png
+0128	003	帕底亚的样子・水澜种	Paldean Form (Aqua Breed)	パルデアのすがた・ウォーターしゅ	default:Champions_0128PA_Sprite.png
+0130	000				default:Champions_0130_Sprite.png
+0130	001	超级暴鲤龙	Mega Gyarados	メガギャラドス	default:Champions_0130M_Sprite.png
+0132	000				default:Champions_0132_Sprite.png
+0134	000				default:Champions_0134_Sprite.png
+0135	000				default:Champions_0135_Sprite.png
+0136	000				default:Champions_0136_Sprite.png
+0142	000				default:Champions_0142_Sprite.png
+0142	001	超级化石翼龙	Mega Aerodactyl	メガプテラ	default:Champions_0142M_Sprite.png
+0143	000				default:Champions_0143_Sprite.png
+0149	000				default:Champions_0149_Sprite.png
+0149	001	超级快龙	Mega Dragonite	メガカイリュー	default:Champions_0149M_Sprite.png
+0154	000				default:Champions_0154_Sprite.png
+0154	001	超级大竺葵	Mega Meganium	メガメガニウム	default:Champions_0154M_Sprite.png
+0157	000				default:Champions_0157_Sprite.png
+0157	001	洗翠的样子	Hisuian Form	ヒスイのすがた	default:Champions_0157H_Sprite.png
+0160	000				default:Champions_0160_Sprite.png
+0160	001	超级大力鳄	Mega Feraligatr	メガオーダイル	default:Champions_0160M_Sprite.png
+0168	000				default:Champions_0168_Sprite.png
+0181	000				default:Champions_0181_Sprite.png
+0181	001	超级电龙	Mega Ampharos	メガデンリュウ	default:Champions_0181M_Sprite.png
+0184	000				default:Champions_0184_Sprite.png
+0186	000				default:Champions_0186_Sprite.png
+0196	000				default:Champions_0196_Sprite.png
+0197	000				default:Champions_0197_Sprite.png
+0199	000				default:Champions_0199_Sprite.png
+0199	001	伽勒尔的样子	Galarian Form	ガラルのすがた	default:Champions_0199G_Sprite.png
+0205	000				default:Champions_0205_Sprite.png
+0208	000				default:Champions_0208_Sprite.png
+0208	001	超级大钢蛇	Mega Steelix	メガハガネール	default:Champions_0208M_Sprite.png
+0211	000				default:Champions_0211_Sprite.png
+0212	000				default:Champions_0212_Sprite.png
+0212	001	超级巨钳螳螂	Mega Scizor	メガハッサム	default:Champions_0212M_Sprite.png
+0214	000				default:Champions_0214_Sprite.png
+0214	001	超级赫拉克罗斯	Mega Heracross	メガヘラクロス	default:Champions_0214M_Sprite.png
+0227	000				default:Champions_0227_Sprite.png
+0227	001	超级盔甲鸟	Mega Skarmory	メガエアームド	default:Champions_0227M_Sprite.png
+0229	000				default:Champions_0229_Sprite.png
+0229	001	超级黑鲁加	Mega Houndoom	メガヘルガー	default:Champions_0229M_Sprite.png
+0248	000				default:Champions_0248_Sprite.png
+0248	001	超级班基拉斯	Mega Tyranitar	メガバンギラス	default:Champions_0248M_Sprite.png
+0254	000				default:Champions_0254_Sprite.png
+0254	001	超级蜥蜴王	Mega Sceptile	メガジュカイン	default:Champions_0254M_Sprite.png
+0257	000				default:Champions_0257_Sprite.png
+0257	001	超级火焰鸡	Mega Blaziken	メガバシャーモ	default:Champions_0257M_Sprite.png
+0260	000				default:Champions_0260_Sprite.png
+0260	001	超级巨沼怪	Mega Swampert	メガラグラージ	default:Champions_0260M_Sprite.png
+0279	000				default:Champions_0279_Sprite.png
+0282	000				default:Champions_0282_Sprite.png
+0282	001	超级沙奈朵	Mega Gardevoir	メガサーナイト	default:Champions_0282M_Sprite.png
+0302	000				default:Champions_0302_Sprite.png
+0302	001	超级勾魂眼	Mega Sableye	メガヤミラミ	default:Champions_0302M_Sprite.png
+0303	000				default:Champions_0303_Sprite.png
+0303	001	超级大嘴娃	Mega Mawile	メガクチート	default:Champions_0303M_Sprite.png
+0306	000				default:Champions_0306_Sprite.png
+0306	001	超级波士可多拉	Mega Aggron	メガボスゴドラ	default:Champions_0306M_Sprite.png
+0308	000				default:Champions_0308_Sprite.png
+0308	001	超级恰雷姆	Mega Medicham	メガチャーレム	default:Champions_0308M_Sprite.png
+0310	000				default:Champions_0310_Sprite.png
+0310	001	超级雷电兽	Mega Manectric	メガライボルト	default:Champions_0310M_Sprite.png
+0317	000				default:Champions_0317_Sprite.png
+0319	000				default:Champions_0319_Sprite.png
+0319	001	超级巨牙鲨	Mega Sharpedo	メガサメハダー	default:Champions_0319M_Sprite.png
+0323	000				default:Champions_0323_Sprite.png
+0323	001	超级喷火驼	Mega Camerupt	メガバクーダ	default:Champions_0323M_Sprite.png
+0324	000				default:Champions_0324_Sprite.png
+0326	000				default:Champions_0326_Sprite.png
+0330	000				default:Champions_0330_Sprite.png
+0334	000				default:Champions_0334_Sprite.png
+0334	001	超级七夕青鸟	Mega Altaria	メガチルタリス	default:Champions_0334M_Sprite.png
+0335	000				default:Champions_0335_Sprite.png
+0336	000				default:Champions_0336_Sprite.png
+0350	000				default:Champions_0350_Sprite.png
+0351	000	飘浮泡泡的样子	Normal	ポワルンのすがた	default:Champions_0351_Sprite.png
+0351	001	太阳的样子	Sunny Form	たいようのすがた	default:Champions_0351S_Sprite.png
+0351	002	雨水的样子	Rainy Form	あまみずのすがた	default:Champions_0351R_Sprite.png
+0351	003	雪云的样子	Snowy Form	ゆきぐものすがた	default:Champions_0351H_Sprite.png
+0352	000				default:Champions_0352_Sprite.png
+0354	000				default:Champions_0354_Sprite.png
+0354	001	超级诅咒娃娃	Mega Banette	メガジュペッタ	default:Champions_0354M_Sprite.png
+0358	000				default:Champions_0358_Sprite.png
+0358	001	超级风铃铃	Mega Chimecho	メガチリーン	default:Champions_0358M_Sprite.png
+0359	000				default:Champions_0359_Sprite.png
+0359	001	超级阿勃梭鲁	Mega Absol	メガアブソル	default:Champions_0359M_Sprite.png
+0359	002	超级阿勃梭鲁Ｚ	Mega Absol Z	メガアブソルＺ	default:Champions_0359MZ_Sprite.png
+0362	000				default:Champions_0362_Sprite.png
+0362	001	超级冰鬼护	Mega Glalie	メガオニゴーリ	default:Champions_0362M_Sprite.png
+0373	000				default:Champions_0373_Sprite.png
+0373	001	超级暴飞龙	Mega Salamence	メガボーマンダ	default:Champions_0373M_Sprite.png
+0376	000				default:Champions_0376_Sprite.png
+0376	001	超级巨金怪	Mega Metagross	メガメタグロス	default:Champions_0376M_Sprite.png
+0377	000				default:Champions_0377_Sprite.png
+0378	000				default:Champions_0378_Sprite.png
+0379	000				default:Champions_0379_Sprite.png
+0380	000				default:Champions_0380_Sprite.png
+0380	001	超级拉帝亚斯	Mega Latias	メガラティアス	default:Champions_0380M_Sprite.png
+0381	000				default:Champions_0381_Sprite.png
+0381	001	超级拉帝欧斯	Mega Latios	メガラティオス	default:Champions_0381M_Sprite.png
+0389	000				default:Champions_0389_Sprite.png
+0392	000				default:Champions_0392_Sprite.png
+0395	000				default:Champions_0395_Sprite.png
+0398	000				default:Champions_0398_Sprite.png
+0398	001	超级姆克鹰	Mega Staraptor	メガムクホーク	default:Champions_0398M_Sprite.png
+0405	000				default:Champions_0405_Sprite.png
+0407	000				default:Champions_0407_Sprite.png
+0409	000				default:Champions_0409_Sprite.png
+0411	000				default:Champions_0411_Sprite.png
+0428	000				default:Champions_0428_Sprite.png
+0428	001	超级长耳兔	Mega Lopunny	メガミミロップ	default:Champions_0428M_Sprite.png
+0442	000				default:Champions_0442_Sprite.png
+0445	000				default:Champions_0445_Sprite.png
+0445	001	超级烈咬陆鲨	Mega Garchomp	メガガブリアス	default:Champions_0445M_Sprite.png
+0445	002	超级烈咬陆鲨Ｚ	Mega Garchomp Z	メガガブリアスＺ	default:Champions_0445MZ_Sprite.png
+0448	000				default:Champions_0448_Sprite.png
+0448	001	超级路卡利欧	Mega Lucario	メガルカリオ	default:Champions_0448M_Sprite.png
+0448	002	超级路卡利欧Ｚ	Mega Lucario Z	メガルカリオＺ	default:Champions_0448MZ_Sprite.png
+0450	000				default:Champions_0450_Sprite.png
+0454	000				default:Champions_0454_Sprite.png
+0460	000				default:Champions_0460_Sprite.png
+0460	001	超级暴雪王	Mega Abomasnow	メガユキノオー	default:Champions_0460M_Sprite.png
+0461	000				default:Champions_0461_Sprite.png
+0464	000				default:Champions_0464_Sprite.png
+0470	000				default:Champions_0470_Sprite.png
+0471	000				default:Champions_0471_Sprite.png
+0472	000				default:Champions_0472_Sprite.png
+0473	000				default:Champions_0473_Sprite.png
+0474	000				default:Champions_0474_Sprite.png
+0475	000				default:Champions_0475_Sprite.png
+0475	001	超级艾路雷朵	Mega Gallade	メガエルレイド	default:Champions_0475M_Sprite.png
+0478	000				default:Champions_0478_Sprite.png
+0478	001	超级雪妖女	Mega Froslass	メガユキメノコ	default:Champions_0478M_Sprite.png
+0479	000	洛托姆的样子	Rotom	ロトムのすがた	default:Champions_0479_Sprite.png
+0479	001	加热洛托姆	Heat Rotom	ヒートロトム	default:Champions_0479H_Sprite.png
+0479	002	清洗洛托姆	Wash Rotom	ウォッシュロトム	default:Champions_0479W_Sprite.png
+0479	003	结冰洛托姆	Frost Rotom	フロストロトム	default:Champions_0479F_Sprite.png
+0479	004	旋转洛托姆	Fan Rotom	スピンロトム	default:Champions_0479Fa_Sprite.png
+0479	005	切割洛托姆	Mow Rotom	カットロトム	default:Champions_0479M_Sprite.png
+0485	000				default:Champions_0485_Sprite.png
+0485	001	超级席多蓝恩	Mega Heatran	メガヒードラン	default:Champions_0485M_Sprite.png
+0486	000				default:Champions_0486_Sprite.png
+0497	000				default:Champions_0497_Sprite.png
+0500	000				default:Champions_0500_Sprite.png
+0500	001	超级炎武王	Mega Emboar	メガエンブオー	default:Champions_0500M_Sprite.png
+0503	000				default:Champions_0503_Sprite.png
+0503	001	洗翠的样子	Hisuian Form	ヒスイのすがた	default:Champions_0503H_Sprite.png
+0505	000				default:Champions_0505_Sprite.png
+0510	000				default:Champions_0510_Sprite.png
+0512	000				default:Champions_0512_Sprite.png
+0514	000				default:Champions_0514_Sprite.png
+0516	000				default:Champions_0516_Sprite.png
+0518	000				default:Champions_0518_Sprite.png
+0530	000				default:Champions_0530_Sprite.png
+0530	001	超级龙头地鼠	Mega Excadrill	メガドリュウズ	default:Champions_0530M_Sprite.png
+0531	000				default:Champions_0531_Sprite.png
+0531	001	超级差不多娃娃	Mega Audino	メガタブンネ	default:Champions_0531M_Sprite.png
+0534	000				default:Champions_0534_Sprite.png
+0545	000				default:Champions_0545_Sprite.png
+0545	001	超级蜈蚣王	Mega Scolipede	メガペンドラー	default:Champions_0545M_Sprite.png
+0547	000				default:Champions_0547_Sprite.png
+0553	000				default:Champions_0553_Sprite.png
+0560	000				default:Champions_0560_Sprite.png
+0560	001	超级头巾混混	Mega Scrafty	メガズルズキン	default:Champions_0560M_Sprite.png
+0563	000				default:Champions_0563_Sprite.png
+0569	000				default:Champions_0569_Sprite.png
+0571	000				default:Champions_0571_Sprite.png
+0571	001	洗翠的样子	Hisuian Form	ヒスイのすがた	default:Champions_0571H_Sprite.png
+0579	000				default:Champions_0579_Sprite.png
+0584	000				default:Champions_0584_Sprite.png
+0587	000				default:Champions_0587_Sprite.png
+0604	000				default:Champions_0604_Sprite.png
+0604	001	超级麻麻鳗鱼王	Mega Eelektross	メガシビルドン	default:Champions_0604M_Sprite.png
+0609	000				default:Champions_0609_Sprite.png
+0609	001	超级水晶灯火灵	Mega Chandelure	メガシャンデラ	default:Champions_0609M_Sprite.png
+0614	000				default:Champions_0614_Sprite.png
+0615	000				default:Champions_0615_Sprite.png
+0618	000				default:Champions_0618_Sprite.png
+0618	001	伽勒尔的样子	Galarian Form	ガラルのすがた	default:Champions_0618G_Sprite.png
+0623	000				default:Champions_0623_Sprite.png
+0623	001	超级泥偶巨人	Mega Golurk	メガゴルーグ	default:Champions_0623M_Sprite.png
+0635	000				default:Champions_0635_Sprite.png
+0637	000				default:Champions_0637_Sprite.png
+0638	000				default:Champions_0638_Sprite.png
+0639	000				default:Champions_0639_Sprite.png
+0640	000				default:Champions_0640_Sprite.png
+0652	000				default:Champions_0652_Sprite.png
+0652	001	超级布里卡隆	Mega Chesnaught	メガブリガロン	default:Champions_0652M_Sprite.png
+0655	000				default:Champions_0655_Sprite.png
+0655	001	超级妖火红狐	Mega Delphox	メガマフォクシー	default:Champions_0655M_Sprite.png
+0658	000				default:Champions_0658_Sprite.png
+0658	001	牵绊变身	Battle Bond	きずなへんげ	default:Champions_0658_Sprite.png
+0658	003	超级甲贺忍蛙	Mega Greninja	メガゲッコウガ	default:Champions_0658M_Sprite.png
+0660	000				default:Champions_0660_Sprite.png
+0663	000				default:Champions_0663_Sprite.png
+0666	000	冰雪花纹	Icy Snow Pattern	ひょうせつのもよう	default:Champions_0666Icy_Sprite.png
+0666	001	雪国花纹	Polar Pattern	ゆきぐにのもよう	default:Champions_0666Pol_Sprite.png
+0666	002	雪原花纹	Tundra Pattern	せつげんのもよう	default:Champions_0666Tun_Sprite.png
+0666	003	大陆花纹	Continental Pattern	たいりくのもよう	default:Champions_0666Con_Sprite.png
+0666	004	庭园花纹	Garden Pattern	ていえんのもよう	default:Champions_0666Gar_Sprite.png
+0666	005	高雅花纹	Elegant Pattern	みやびなもよう	default:Champions_0666Ele_Sprite.png
+0666	006	花园花纹	Meadow Pattern	はなぞののもよう	default:Champions_0666_Sprite.png
+0666	007	摩登花纹	Modern Pattern	モダンなもよう	default:Champions_0666Mod_Sprite.png
+0666	008	大海花纹	Marine Pattern	マリンのもよう	default:Champions_0666Mar_Sprite.png
+0666	009	群岛花纹	Archipelago Pattern	ぐんとうのもよう	default:Champions_0666Arc_Sprite.png
+0666	010	荒野花纹	High Plains Pattern	こうやのもよう	default:Champions_0666Hig_Sprite.png
+0666	011	沙尘花纹	Sandstorm Pattern	さじんのもよう	default:Champions_0666San_Sprite.png
+0666	012	大河花纹	River Pattern	たいがのもよう	default:Champions_0666Riv_Sprite.png
+0666	013	骤雨花纹	Monsoon Pattern	スコールのもよう	default:Champions_0666Mon_Sprite.png
+0666	014	热带草原花纹	Savanna Pattern	サバンナのもよう	default:Champions_0666Sav_Sprite.png
+0666	015	太阳花纹	Sun Pattern	たいようのもよう	default:Champions_0666Sun_Sprite.png
+0666	016	大洋花纹	Ocean Pattern	オーシャンのもよう	default:Champions_0666Oce_Sprite.png
+0666	017	热带雨林花纹	Jungle Pattern	ジャングルのもよう	default:Champions_0666Jun_Sprite.png
+0666	018	幻彩花纹	Fancy Pattern	ファンシーなもよう	default:Champions_0666Fan_Sprite.png
+0666	019	球球花纹	Poké Ball Pattern	ボールのもよう	default:Champions_0666Pok_Sprite.png
+0668	000				M:Champions_0668_Sprite.png,F:Champions_0668F_Sprite.png
+0668	001	超级火炎狮	Mega Pyroar	メガカエンジシ	default:Champions_0668M_Sprite.png
+0670	001	黄花	Yellow Flower	きいろのはな	-
+0670	002	橙花	Orange Flower	オレンジいろのはな	-
+0670	003	蓝花	Blue Flower	あおいはな	-
+0670	004	白花	White Flower	しろいはな	-
+0670	005	永恒之花	Eternal Flower	えいえんのはな	default:Champions_0670E_Sprite.png
+0670	006	超级花叶蒂	Mega Floette	メガフラエッテ	default:Champions_0670M_Sprite.png
+0671	000	红花	Red Flower	あかいはな	default:Champions_0671_Sprite.png
+0671	001	黄花	Yellow Flower	きいろのはな	default:Champions_0671Y_Sprite.png
+0671	002	橙花	Orange Flower	オレンジいろのはな	default:Champions_0671O_Sprite.png
+0671	003	蓝花	Blue Flower	あおいはな	default:Champions_0671B_Sprite.png
+0671	004	白花	White Flower	しろいはな	default:Champions_0671W_Sprite.png
+0673	000				default:Champions_0673_Sprite.png
+0675	000				default:Champions_0675_Sprite.png
+0676	000	野生的样子	Natural Form	やせいのすがた	default:Champions_0676_Sprite.png
+0676	001	心形造型	Heart Trim	ハートカット	default:Champions_0676He_Sprite.png
+0676	002	星形造型	Star Trim	スターカット	default:Champions_0676St_Sprite.png
+0676	003	菱形造型	Diamond Trim	ダイヤカット	default:Champions_0676Di_Sprite.png
+0676	004	淑女造型	Debutante Trim	レディカット	default:Champions_0676De_Sprite.png
+0676	005	贵妇造型	Matron Trim	マダムカット	default:Champions_0676Ma_Sprite.png
+0676	006	绅士造型	Dandy Trim	ジェントルカット	default:Champions_0676Da_Sprite.png
+0676	007	女王造型	La Reine Trim	クイーンカット	default:Champions_0676La_Sprite.png
+0676	008	歌舞伎造型	Kabuki Trim	カブキカット	default:Champions_0676Ka_Sprite.png
+0676	009	国王造型	Pharaoh Trim	キングダムカット	default:Champions_0676Ph_Sprite.png
+0678	000	雄性的样子	Male	オスのすがた	default:Champions_0678_Sprite.png
+0678	001	雌性的样子	Female	メスのすがた	default:Champions_0678F_Sprite.png
+0678	002	超级超能妙喵	Mega Meowstic	メガニャオニクス	default:Champions_0678M_Sprite.png
+0681	000	盾牌形态	Shield Forme	シールドフォルム	default:Champions_0681_Sprite.png
+0681	001	刀剑形态	Blade Forme	ブレードフォルム	default:Champions_0681B_Sprite.png
+0683	000				default:Champions_0683_Sprite.png
+0685	000				default:Champions_0685_Sprite.png
+0687	000				default:Champions_0687_Sprite.png
+0687	001	超级乌贼王	Mega Malamar	メガカラマネロ	default:Champions_0687M_Sprite.png
+0689	000				default:Champions_0689_Sprite.png
+0689	001	超级龟足巨铠	Mega Barbaracle	メガガメノデス	default:Champions_0689M_Sprite.png
+0691	000				default:Champions_0691_Sprite.png
+0691	001	超级毒藻龙	Mega Dragalge	メガドラミドロ	default:Champions_0691M_Sprite.png
+0693	000				default:Champions_0693_Sprite.png
+0695	000				default:Champions_0695_Sprite.png
+0697	000				default:Champions_0697_Sprite.png
+0699	000				default:Champions_0699_Sprite.png
+0700	000				default:Champions_0700_Sprite.png
+0701	000				default:Champions_0701_Sprite.png
+0701	001	超级摔角鹰人	Mega Hawlucha	メガルチャブル	default:Champions_0701M_Sprite.png
+0702	000				default:Champions_0702_Sprite.png
+0706	000				default:Champions_0706_Sprite.png
+0706	001	洗翠的样子	Hisuian Form	ヒスイのすがた	default:Champions_0706H_Sprite.png
+0707	000				default:Champions_0707_Sprite.png
+0709	000				default:Champions_0709_Sprite.png
+0711	000	中颗种	Medium Variety	ちゅうだましゅ	default:Champions_0711_Sprite.png
+0711	001	小颗种	Small Variety	こだましゅ	default:Champions_0711S_Sprite.png
+0711	002	大颗种	Large Variety	おおだましゅ	default:Champions_0711L_Sprite.png
+0711	003	巨颗种	Jumbo Variety	ギガだましゅ	default:Champions_0711J_Sprite.png
+0713	000				default:Champions_0713_Sprite.png
+0713	001	洗翠的样子	Hisuian Form	ヒスイのすがた	default:Champions_0713H_Sprite.png
+0715	000				default:Champions_0715_Sprite.png
+0724	000				default:Champions_0724_Sprite.png
+0724	001	洗翠的样子	Hisuian Form	ヒスイのすがた	default:Champions_0724H_Sprite.png
+0727	000				default:Champions_0727_Sprite.png
+0730	000				default:Champions_0730_Sprite.png
+0733	000				default:Champions_0733_Sprite.png
+0740	000				default:Champions_0740_Sprite.png
+0740	001	超级好胜毛蟹	Mega Crabominable	メガケケンカニ	default:Champions_0740M_Sprite.png
+0745	000	白昼的样子	Midday Form	まひるのすがた	default:Champions_0745_Sprite.png
+0745	001	黑夜的样子	Midnight Form	まよなかのすがた	default:Champions_0745Mn_Sprite.png
+0745	002	黄昏的样子	Dusk Form	たそがれのすがた	default:Champions_0745D_Sprite.png
+0748	000				default:Champions_0748_Sprite.png
+0750	000				default:Champions_0750_Sprite.png
+0752	000				default:Champions_0752_Sprite.png
+0758	000				default:Champions_0758_Sprite.png
+0763	000				default:Champions_0763_Sprite.png
+0765	000				default:Champions_0765_Sprite.png
+0766	000				default:Champions_0766_Sprite.png
+0768	000				default:Champions_0768_Sprite.png
+0768	001	超级具甲武者	Mega Golisopod	メガグソクムシャ	default:Champions_0768M_Sprite.png
+0778	000	化形的样子	Disguised Form	ばけたすがた	default:Champions_0778_Sprite.png
+0778	001	现形的样子	Busted Form	ばれたすがた	-
+0778	002				-
+0778	003				-
+0780	000				default:Champions_0780_Sprite.png
+0780	001	超级老翁龙	Mega Drampa	メガジジーロン	default:Champions_0780M_Sprite.png
+0784	000				default:Champions_0784_Sprite.png
+0812	000				default:Champions_0812_Sprite.png
+0815	000				default:Champions_0815_Sprite.png
+0818	000				default:Champions_0818_Sprite.png
+0823	000				default:Champions_0823_Sprite.png
+0828	000				default:Champions_0828_Sprite.png
+0841	000				default:Champions_0841_Sprite.png
+0842	000				default:Champions_0842_Sprite.png
+0844	000				default:Champions_0844_Sprite.png
+0849	000	高调的样子	Amped Form	ハイなすがた	default:Champions_0849_Sprite.png
+0849	001	低调的样子	Low Key Form	ローなすがた	default:Champions_0849L_Sprite.png
+0853	000				default:Champions_0853_Sprite.png
+0855	000	赝品形态	Phony Form	がんさくフォルム	default:Champions_0855_Sprite.png
+0855	001	真品形态	Antique Form	しんさくフォルム	default:Champions_0855_Sprite.png
+0858	000				default:Champions_0858_Sprite.png
+0861	000				default:Champions_0861_Sprite.png
+0863	000				default:Champions_0863_Sprite.png
+0865	000				default:Champions_0865_Sprite.png
+0866	000				default:Champions_0866_Sprite.png
+0867	000				default:Champions_0867_Sprite.png
+0869	000	奶香香草	Vanilla Cream	ミルキィバニラ	default:Champions_0869_Sprite.png
+0869	001	奶香红钻	Ruby Cream	ミルキィルビー	default:Champions_0869RC_Sprite.png
+0869	002	奶香抹茶	Matcha Cream	ミルキィまっちゃ	default:Champions_0869MaC_Sprite.png
+0869	003	奶香薄荷	Mint Cream	ミルキィミント	default:Champions_0869MiC_Sprite.png
+0869	004	奶香柠檬	Lemon Cream	ミルキィレモン	default:Champions_0869LC_Sprite.png
+0869	005	奶香雪盐	Salted Cream	ミルキィソルト	default:Champions_0869SC_Sprite.png
+0869	006	红钻综合	Ruby Swirl	ルビーミックス	default:Champions_0869RuS_Sprite.png
+0869	007	焦糖综合	Caramel Swirl	キャラメルミックス	default:Champions_0869CS_Sprite.png
+0869	008	三色综合	Rainbow Swirl	トリプルミックス	default:Champions_0869RaS_Sprite.png
+0870	000				default:Champions_0870_Sprite.png
+0870	001	超级列阵兵	Mega Falinks	メガタイレーツ	default:Champions_0870M_Sprite.png
+0871	000				default:Champions_0871_Sprite.png
+0876	000	雄性的样子	Male	オスのすがた	default:Champions_0876_Sprite.png
+0876	001	雌性的样子	Female	メスのすがた	default:Champions_0876F_Sprite.png
+0877	000	满腹花纹	Full Belly Mode	まんぷくもよう	default:Champions_0877_Sprite.png
+0877	001	空腹花纹	Hangry Mode	はらぺこもよう	default:Champions_0877H_Sprite.png
+0887	000				default:Champions_0887_Sprite.png
+0894	000				default:Champions_0894_Sprite.png
+0895	000				default:Champions_0895_Sprite.png
+0899	000				default:Champions_0899_Sprite.png
+0900	000				default:Champions_0900_Sprite.png
+0902	000	雄性的样子	Male	オスのすがた	default:Champions_0902_Sprite.png
+0902	001	雌性的样子	Female	メスのすがた	default:Champions_0902F_Sprite.png
+0903	000				default:Champions_0903_Sprite.png
+0904	000				default:Champions_0904_Sprite.png
+0908	000				default:Champions_0908_Sprite.png
+0911	000				default:Champions_0911_Sprite.png
+0914	000				default:Champions_0914_Sprite.png
+0923	000				default:Champions_0923_Sprite.png
+0925	000	三只家庭	Family of Three	３びきかぞく	default:Champions_0925T_Sprite.png
+0925	001	四只家庭	Family of Four	４ひきかぞく	default:Champions_0925_Sprite.png
+0930	000				default:Champions_0930_Sprite.png
+0931	000	绿羽毛	Green Plumage	グリーンフェザー	default:Champions_0931_Sprite.png
+0931	001	蓝羽毛	Blue Plumage	ブルーフェザー	default:Champions_0931B_Sprite.png
+0931	002	黄羽毛	Yellow Plumage	イエローフェザー	default:Champions_0931Y_Sprite.png
+0931	003	白羽毛	White Plumage	ホワイトフェザー	default:Champions_0931W_Sprite.png
+0934	000				default:Champions_0934_Sprite.png
+0936	000				default:Champions_0936_Sprite.png
+0937	000				default:Champions_0937_Sprite.png
+0939	000				default:Champions_0939_Sprite.png
+0943	000				default:Champions_0943_Sprite.png
+0945	000				default:Champions_0945_Sprite.png
+0952	000				default:Champions_0952_Sprite.png
+0952	001	超级狠辣椒	Mega Scovillain	メガスコヴィラン	default:Champions_0952M_Sprite.png
+0956	000				default:Champions_0956_Sprite.png
+0959	000				default:Champions_0959_Sprite.png
+0964	000	平凡形态	Zero Form	ナイーブフォルム	default:Champions_0964_Sprite.png
+0964	001	全能形态	Hero Form	マイティフォルム	default:Champions_0964H_Sprite.png
+0968	000				default:Champions_0968_Sprite.png
+0970	000				default:Champions_0970_Sprite.png
+0970	001	超级晶光花	Mega Glimmora	メガキラフロル	default:Champions_0970M_Sprite.png
+0972	000				default:Champions_0972_Sprite.png
+0973	000				default:Champions_0973_Sprite.png
+0977	000				default:Champions_0977_Sprite.png
+0978	000	上弓姿势	Curly Form	そったすがた	default:Champions_0978_Sprite.png
+0978	001	下垂姿势	Droopy Form	たれたすがた	default:Champions_0978D_Sprite.png
+0978	002	平挺姿势	Stretchy Form	のびたすがた	default:Champions_0978S_Sprite.png
+0978	003	超级米立龙	Mega Tatsugiri	メガシャリタツ	default:Champions_0978M_Sprite.png
+0978	004	超级米立龙	Mega Tatsugiri	メガシャリタツ	default:Champions_0978M_Sprite.png
+0978	005	超级米立龙	Mega Tatsugiri	メガシャリタツ	default:Champions_0978M_Sprite.png
+0979	000				default:Champions_0979_Sprite.png
+0981	000				default:Champions_0981_Sprite.png
+0983	000				default:Champions_0983_Sprite.png
+0998	000				default:Champions_0998_Sprite.png
+0998	001	超级戟脊龙	Mega Baxcalibur	メガセグレイブ	default:Champions_0998M_Sprite.png
+1000	000				default:Champions_1000_Sprite.png
+1013	000	凡作的样子	Unremarkable Form	ボンサクのすがた	default:Champions_1013_Sprite.png
+1013	001	杰作的样子	Masterpiece Form	ケッサクのすがた	default:Champions_1013_Sprite.png
+1018	000				default:Champions_1018_Sprite.png
+1019	000				default:Champions_1019_Sprite.png

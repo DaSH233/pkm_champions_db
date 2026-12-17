@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "game": {
+    "version": "1.3.1",
+    "build": 4119
+  },
+  "showdown": {
+    "repository": "smogon/pokemon-showdown",
+    "revision": "24c80eefdadc02bbcac1d3a3e69c9f89dad244f7",
+    "sha256": {
+      "profiles": "035481a6409119027c97e2dbc9728a753a7bd0f3805bab144a036946684845ea",
+      "learnsets": "5957558b56b19d692bcf36159a7d32e8b32614db179fe95b39d1eca18baa8458",
+      "changes": "b4562ec8bb250d52a24e937e3adb261417149e7fabba94b38412e2b201c65e10",
+      "bans": "f9c77b9ef0197a91c4c77706e6784b78aefadc58ce206df7f7f0db0d18195228"
+    },
+    "learnset_format": "gen9championsvgc2026regmd"
+  },
+  "seasons": {
+    "mc": {
+      "format": "M-C",
+      "open_team_sheet": false,
+      "max_turns": 120,
+      "mega": true,
+      "team_size": 6,
+      "level": 50,
+      "species_clause": true,
+      "item_clause": true
+    },
+    "md": {
+      "format": "M-D",
+      "open_team_sheet": false,
+      "max_turns": 120,
+      "mega": true,
+      "team_size": 6,
+      "level": 50,
+      "species_clause": true,
+      "item_clause": true
+    }
+  },
+  "files": {
+    "icons/pokemon/manifest.tsv": "be95d9e49531564d8920010e89351717d3ea5a0309983032e780bf576db1ce69",
+    "sources/abilities.tsv": "af0be1be6961269865103ec231851a2f5a0432ea7cfb815137bb87c97009519a",
+    "sources/ability_changes.json": "5f0b138ad56179c2358245efc4b1961b18f7d635488af4071404998b032de8c7",
+    "sources/held_items.json": "717ade7986a96c68b950bde9c1b68d45c496cd1debf825a1f9a0bae32ba71596",
+    "sources/identities.json": "0f80957f90feb57eaf8bc0610adc581522fb560305bc8549aefca6eedb6cf252",
+    "sources/moves.tsv": "3c9a720120cc996ac29951fa8c0b4c3757455fbe57e69e61a5843a9c19c335b1",
+    "sources/showdown.json": "284c05d3d24ed1e2383105bfe8f10dd0a947dcbbf7ed3e0c401fc060b5196564",
+    "sources/text.csv": "c9d897f55885a94e46a5e10253d489dc7921819dbe44e45636f69b37b31e44d6",
+    "tests/reference/abilities.tsv": "73fa6b4e6ccb1c77e677b032faa51b7bffeadabf82623f1ff403f52a56b40f44",
+    "tests/reference/cosmetic_forms.json": "ad29aa43a1b9c09683340448f6004eb8537a6fc5ad3789af89dc5afb45e7054c",
+    "tests/reference/form_labels.tsv": "41e740b60da438df49a633b534d520f87fb4b20c1f6f03a4200afa11483658be",
+    "tests/reference/items.tsv": "1ff84a29036c25f5510b007331c384150c8b680a46223c70c75e8f2bef7e7206",
+    "tests/reference/moves.tsv": "d97d190c8d8b9340ad2314abedd44569116dc8bfb9f1e9ab01698a3e64afca8e",
+    "tests/reference/names.tsv": "50ace9b4bead4f800523938dd625b6a1f8618f2a76de3c528789e1870f763a9d",
+    "tests/reference/profiles.tsv": "19f07ec82bb60ee0a533ca3c01021609ce7084c8763292c063cd400e23b56cd8",
+    "tests/reference/typechart.tsv": "c9f3a9c80daeb542e6b490f5d7fa7a6da6bf1bea61300329b0f0f50b5dc8b727",
+    "tests/reference/weights.tsv": "dbcc3962591d428e551e986eb8fdc34820347561becbe3f4976e58c331cc2a31"
+  },
+  "identity_baseline": "ae4b1d7fc53a63dd5d2192b8130c37348f32122403dddeb12d3d022795292335",
+  "default_season": "md",
+  "move_effects_sha256": "89582d8f97a3858842c26b8a2bdae8e5d7053149ae810553f9df7403a1611b7a",
+  "allow_sha256": {
+    "mc": "b22fcadd57323be95d1f0c51f72d7bcbc0a7adc7d992d562d6db31b6b1fc2706",
+    "md": "eb989e695cd129f4eb77f30db2bc85af318667ea24dd0d9f8146b13b04635262"
+  },
+  "native_bindings_sha256": "e95011998b47aca62b7a3bb122d130fee736fd08da9b2065aa6664064fc96b49"
+}

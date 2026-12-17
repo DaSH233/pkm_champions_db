@@ -1,0 +1,1782 @@
+[
+  {
+    "item_id": "149",
+    "section": "树果",
+    "icon_file": "Bag_樱子果_Champions_Sprite.png",
+    "name_zh": "樱子果",
+    "name_ja": "クラボのみ",
+    "name_en": "Cheri Berry",
+    "description": "可以治愈麻痹状态。 使用1次后就会在该次对战中消失。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "150",
+    "section": "树果",
+    "icon_file": "Bag_零余果_Champions_Sprite.png",
+    "name_zh": "零余果",
+    "name_ja": "カゴのみ",
+    "name_en": "Chesto Berry",
+    "description": "可以治愈睡眠状态。 使用1次后就会在该次对战中消失。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "151",
+    "section": "树果",
+    "icon_file": "Bag_桃桃果_Champions_Sprite.png",
+    "name_zh": "桃桃果",
+    "name_ja": "モモンのみ",
+    "name_en": "Pecha Berry",
+    "description": "可以治愈中毒、剧毒状态。 使用1次后就会在该次对战中消失。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "152",
+    "section": "树果",
+    "icon_file": "Bag_莓莓果_Champions_Sprite.png",
+    "name_zh": "莓莓果",
+    "name_ja": "チーゴのみ",
+    "name_en": "Rawst Berry",
+    "description": "可以治愈灼伤状态。 使用1次后就会在该次对战中消失。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "153",
+    "section": "树果",
+    "icon_file": "Bag_利木果_Champions_Sprite.png",
+    "name_zh": "利木果",
+    "name_ja": "ナナシのみ",
+    "name_en": "Aspear Berry",
+    "description": "可以治愈冰冻状态。 使用1次后就会在该次对战中消失。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "154",
+    "section": "树果",
+    "icon_file": "Bag_苹野果_Champions_Sprite.png",
+    "name_zh": "苹野果",
+    "name_ja": "ヒメリのみ",
+    "name_en": "Leppa Berry",
+    "description": "可以让PP变为0的招式回复10PP。 使用1次后就会在该次对战中消失。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "155",
+    "section": "树果",
+    "icon_file": "Bag_橙橙果_Champions_Sprite.png",
+    "name_zh": "橙橙果",
+    "name_ja": "オレンのみ",
+    "name_en": "Oran Berry",
+    "description": "剩余HP变为最大HP的1/2以下时， 可以回复10HP。 使用1次后就会在该次对战中消失。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "156",
+    "section": "树果",
+    "icon_file": "Bag_柿仔果_Champions_Sprite.png",
+    "name_zh": "柿仔果",
+    "name_ja": "キーのみ",
+    "name_en": "Persim Berry",
+    "description": "可以治愈混乱状态。 使用1次后就会在该次对战中消失。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "157",
+    "section": "树果",
+    "icon_file": "Bag_木子果_Champions_Sprite.png",
+    "name_zh": "木子果",
+    "name_ja": "ラムのみ",
+    "name_en": "Lum Berry",
+    "description": "可以治愈所有异常状态、混乱状态。 使用1次后就会在该次对战中消失。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "158",
+    "section": "树果",
+    "icon_file": "Bag_文柚果_Champions_Sprite.png",
+    "name_zh": "文柚果",
+    "name_ja": "オボンのみ",
+    "name_en": "Sitrus Berry",
+    "description": "剩余HP变为最大HP的1/2以下时， 可以回复最大HP的1/4。 使用1次后就会在该次对战中消失。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "184",
+    "section": "树果",
+    "icon_file": "Bag_巧可果_Champions_Sprite.png",
+    "name_zh": "巧可果",
+    "name_ja": "オッカのみ",
+    "name_en": "Occa Berry",
+    "description": "受到效果绝佳的火属性招式影响时， 伤害会减半。 使用1次后就会在该次对战中消失。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "185",
+    "section": "树果",
+    "icon_file": "Bag_千香果_Champions_Sprite.png",
+    "name_zh": "千香果",
+    "name_ja": "イトケのみ",
+    "name_en": "Passho Berry",
+    "description": "受到效果绝佳的水属性招式影响时， 伤害会减半。 使用1次后就会在该次对战中消失。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "186",
+    "section": "树果",
+    "icon_file": "Bag_烛木果_Champions_Sprite.png",
+    "name_zh": "烛木果",
+    "name_ja": "ソクノのみ",
+    "name_en": "Wacan Berry",
+    "description": "受到效果绝佳的电属性招式影响时， 伤害会减半。 使用1次后就会在该次对战中消失。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "187",
+    "section": "树果",
+    "icon_file": "Bag_罗子果_Champions_Sprite.png",
+    "name_zh": "罗子果",
+    "name_ja": "リンドのみ",
+    "name_en": "Rindo Berry",
+    "description": "受到效果绝佳的草属性招式影响时， 伤害会减半。 使用1次后就会在该次对战中消失。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "188",
+    "section": "树果",
+    "icon_file": "Bag_番荔果_Champions_Sprite.png",
+    "name_zh": "番荔果",
+    "name_ja": "ヤチェのみ",
+    "name_en": "Yache Berry",
+    "description": "受到效果绝佳的冰属性招式影响时， 伤害会减半。 使用1次后就会在该次对战中消失。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "189",
+    "section": "树果",
+    "icon_file": "Bag_莲蒲果_Champions_Sprite.png",
+    "name_zh": "莲蒲果",
+    "name_ja": "ヨプのみ",
+    "name_en": "Chople Berry",
+    "description": "受到效果绝佳的格斗属性招式影响时， 伤害会减半。 使用1次后就会在该次对战中消失。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "190",
+    "section": "树果",
+    "icon_file": "Bag_通通果_Champions_Sprite.png",
+    "name_zh": "通通果",
+    "name_ja": "ビアーのみ",
+    "name_en": "Kebia Berry",
+    "description": "受到效果绝佳的毒属性招式影响时， 伤害会减半。 使用1次后就会在该次对战中消失。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "191",
+    "section": "树果",
+    "icon_file": "Bag_腰木果_Champions_Sprite.png",
+    "name_zh": "腰木果",
+    "name_ja": "シュカのみ",
+    "name_en": "Shuca Berry",
+    "description": "受到效果绝佳的地面属性招式影响时， 伤害会减半。 使用1次后就会在该次对战中消失。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "192",
+    "section": "树果",
+    "icon_file": "Bag_棱瓜果_Champions_Sprite.png",
+    "name_zh": "棱瓜果",
+    "name_ja": "バコウのみ",
+    "name_en": "Coba Berry",
+    "description": "受到效果绝佳的飞行属性招式影响时， 伤害会减半。 使用1次后就会在该次对战中消失。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "193",
+    "section": "树果",
+    "icon_file": "Bag_福禄果_Champions_Sprite.png",
+    "name_zh": "福禄果",
+    "name_ja": "ウタンのみ",
+    "name_en": "Payapa Berry",
+    "description": "受到效果绝佳的超能力属性招式影响时， 伤害会减半。 使用1次后就会在该次对战中消失。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "194",
+    "section": "树果",
+    "icon_file": "Bag_扁樱果_Champions_Sprite.png",
+    "name_zh": "扁樱果",
+    "name_ja": "タンガのみ",
+    "name_en": "Tanga Berry",
+    "description": "受到效果绝佳的虫属性招式影响时， 伤害会减半。 使用1次后就会在该次对战中消失。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "195",
+    "section": "树果",
+    "icon_file": "Bag_草蚕果_Champions_Sprite.png",
+    "name_zh": "草蚕果",
+    "name_ja": "ヨロギのみ",
+    "name_en": "Charti Berry",
+    "description": "受到效果绝佳的岩石属性招式影响时， 伤害会减半。 使用1次后就会在该次对战中消失。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "196",
+    "section": "树果",
+    "icon_file": "Bag_佛柑果_Champions_Sprite.png",
+    "name_zh": "佛柑果",
+    "name_ja": "カシブのみ",
+    "name_en": "Kasib Berry",
+    "description": "受到效果绝佳的幽灵属性招式影响时， 伤害会减半。 使用1次后就会在该次对战中消失。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "197",
+    "section": "树果",
+    "icon_file": "Bag_莓榴果_Champions_Sprite.png",
+    "name_zh": "莓榴果",
+    "name_ja": "ハバンのみ",
+    "name_en": "Haban Berry",
+    "description": "受到效果绝佳的龙属性招式影响时， 伤害会减半。 使用1次后就会在该次对战中消失。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "198",
+    "section": "树果",
+    "icon_file": "Bag_刺耳果_Champions_Sprite.png",
+    "name_zh": "刺耳果",
+    "name_ja": "ナモのみ",
+    "name_en": "Colbur Berry",
+    "description": "受到效果绝佳的恶属性招式影响时， 伤害会减半。 使用1次后就会在该次对战中消失。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "199",
+    "section": "树果",
+    "icon_file": "Bag_霹霹果_Champions_Sprite.png",
+    "name_zh": "霹霹果",
+    "name_ja": "リリバのみ",
+    "name_en": "Babiri Berry",
+    "description": "受到效果绝佳的钢属性招式影响时， 伤害会减半。 使用1次后就会在该次对战中消失。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "200",
+    "section": "树果",
+    "icon_file": "Bag_灯浆果_Champions_Sprite.png",
+    "name_zh": "灯浆果",
+    "name_ja": "ホズのみ",
+    "name_en": "Chilan Berry",
+    "description": "受到一般属性招式影响时， 伤害会减半。 使用1次后就会在该次对战中消失。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "686",
+    "section": "树果",
+    "icon_file": "Bag_洛玫果_Champions_Sprite.png",
+    "name_zh": "洛玫果",
+    "name_ja": "ロゼルのみ",
+    "name_en": "Roseli Berry",
+    "description": "受到效果绝佳的妖精属性招式影响时， 伤害会减半。 使用1次后就会在该次对战中消失。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "234",
+    "section": "对战影响道具",
+    "icon_file": "Bag_吃剩的东西_Champions_Sprite.png",
+    "name_zh": "吃剩的东西",
+    "name_ja": "たべのこし",
+    "name_en": "Leftovers",
+    "description": "回合结束时， 会回复最大HP的1/16。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "236",
+    "section": "对战影响道具",
+    "icon_file": "Bag_电气球_Champions_Sprite.png",
+    "name_zh": "电气球",
+    "name_ja": "でんきだま",
+    "name_en": "Light Ball",
+    "description": "皮卡丘的 攻击和特攻会变为2倍。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "213",
+    "section": "对战影响道具",
+    "icon_file": "Bag_光粉_Champions_Sprite.png",
+    "name_zh": "光粉",
+    "name_ja": "ひかりのこな",
+    "name_en": "Bright Powder",
+    "description": "对手对自己使用的 招式的命中率会变为0.9倍。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "214",
+    "section": "对战影响道具",
+    "icon_file": "Bag_白色香草_Champions_Sprite.png",
+    "name_zh": "白色香草",
+    "name_ja": "しろいハーブ",
+    "name_en": "White Herb",
+    "description": "能力降低时，可以让能力复原。 使用1次后就会在该次对战中消失。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "217",
+    "section": "对战影响道具",
+    "icon_file": "Bag_先制之爪_Champions_Sprite.png",
+    "name_zh": "先制之爪",
+    "name_ja": "せんせいのツメ",
+    "name_en": "Quick Claw",
+    "description": "有20％的机率会在相同优先度的 招式中第一个行动。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "219",
+    "section": "对战影响道具",
+    "icon_file": "Bag_心灵香草_Champions_Sprite.png",
+    "name_zh": "心灵香草",
+    "name_ja": "メンタルハーブ",
+    "name_en": "Mental Herb",
+    "description": "可以治愈着迷、挑衅、无法连续、 招式封锁、回复封锁、再来一次状态。 使用1次后就会在该次对战中消失。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "221",
+    "section": "对战影响道具",
+    "icon_file": "Bag_王者之证_Champions_Sprite.png",
+    "name_zh": "王者之证",
+    "name_ja": "おうじゃのしるし",
+    "name_en": "King’s Rock",
+    "description": "用招式给予伤害时， 有10％的机率会让对手畏缩。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "230",
+    "section": "对战影响道具",
+    "icon_file": "Bag_气势头带_Champions_Sprite.png",
+    "name_zh": "气势头带",
+    "name_ja": "きあいのハチマキ",
+    "name_en": "Focus Band",
+    "description": "受到会导致昏厥的招式的伤害时， 有10％的机率会剩下1HP并撑过去。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "232",
+    "section": "对战影响道具",
+    "icon_file": "Bag_焦点镜_Champions_Sprite.png",
+    "name_zh": "焦点镜",
+    "name_ja": "ピントレンズ",
+    "name_en": "Scope Lens",
+    "description": "会变为易中要害+1。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "253",
+    "section": "对战影响道具",
+    "icon_file": "Bag_贝壳之铃_Champions_Sprite.png",
+    "name_zh": "贝壳之铃",
+    "name_ja": "かいがらのすず",
+    "name_en": "Shell Bell",
+    "description": "用招式给予伤害时， 会让自己的HP回复 该伤害的1/8。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "275",
+    "section": "对战影响道具",
+    "icon_file": "Bag_气势披带_Champions_Sprite.png",
+    "name_zh": "气势披带",
+    "name_ja": "きあいのタスキ",
+    "name_en": "Focus Sash",
+    "description": "HP全满时， 若受到会一击导致昏厥的招式的伤害， 则会剩下1HP并撑过去。 使用1次后就会在该次对战中消失。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "287",
+    "section": "对战影响道具",
+    "icon_file": "Bag_讲究围巾_Champions_Sprite.png",
+    "name_zh": "讲究围巾",
+    "name_ja": "こだわりスカーフ",
+    "name_en": "Choice Scarf",
+    "description": "速度会变为1.5倍， 但一旦使出招式，直到替换为止 就会变得只能使出该招式。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "265",
+    "section": "对战影响道具",
+    "icon_file": "Bag_广角镜_Champions_Sprite.png",
+    "name_zh": "广角镜",
+    "name_ja": "こうかくレンズ",
+    "name_en": "Wide Lens",
+    "description": "招式的命中率会变为1.1倍。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "266",
+    "section": "对战影响道具",
+    "icon_file": "Bag_力量头带_Champions_Sprite.png",
+    "name_zh": "力量头带",
+    "name_ja": "ちからのハチマキ",
+    "name_en": "Muscle Band",
+    "description": "物理招式的威力会变为1.1倍。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "267",
+    "section": "对战影响道具",
+    "icon_file": "Bag_博识眼镜_Champions_Sprite.png",
+    "name_zh": "博识眼镜",
+    "name_ja": "ものしりメガネ",
+    "name_en": "Wise Glasses",
+    "description": "特殊招式的威力会变为1.1倍。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "268",
+    "section": "对战影响道具",
+    "icon_file": "Bag_达人带_Champions_Sprite.png",
+    "name_zh": "达人带",
+    "name_ja": "たつじんのおび",
+    "name_en": "Expert Belt",
+    "description": "使出的招式为效果绝佳时， 威力会变为1.2倍。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "269",
+    "section": "对战影响道具",
+    "icon_file": "Bag_光之黏土_Champions_Sprite.png",
+    "name_zh": "光之黏土",
+    "name_ja": "ひかりのねんど",
+    "name_en": "Light Clay",
+    "description": "使出光墙、反射壁、极光幕时， 持续时间会延长3回合。 （合计8回合）",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "270",
+    "section": "对战影响道具",
+    "icon_file": "Bag_生命宝珠_Champions_Sprite.png",
+    "name_zh": "生命宝珠",
+    "name_ja": "いのちのたま",
+    "name_en": "Life Orb",
+    "description": "招式的威力会变为1.3倍， 但每当成功使出攻击时， 都会减少最大HP的1/10。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "276",
+    "section": "对战影响道具",
+    "icon_file": "Bag_对焦镜_Champions_Sprite.png",
+    "name_zh": "对焦镜",
+    "name_ja": "フォーカスレンズ",
+    "name_en": "Zoom Lens",
+    "description": "行动顺序比对手更晚时， 招式的命中率会变为1.2倍。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "277",
+    "section": "对战影响道具",
+    "icon_file": "Bag_节拍器_Champions_Sprite.png",
+    "name_zh": "节拍器",
+    "name_ja": "メトロノーム",
+    "name_en": "Metronome",
+    "description": "若连续使出相同招式，则威力会提高。 第2次提高为1.2倍，第3次提高为1.4倍， 最大会提高至2倍。停止后威力就会复原。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "278",
+    "section": "对战影响道具",
+    "icon_file": "Bag_黑色铁球_Champions_Sprite.png",
+    "name_zh": "黑色铁球",
+    "name_ja": "くろいてっきゅう",
+    "name_en": "Iron Ball",
+    "description": "速度会变为1/2。不在地面上的 宝可梦会变为在地面上， 且地面属性的招式、撒菱、 毒菱、黏黏网状态会生效。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "282",
+    "section": "对战影响道具",
+    "icon_file": "Bag_冰冷岩石_Champions_Sprite.png",
+    "name_zh": "冰冷岩石",
+    "name_ja": "つめたいいわ",
+    "name_en": "Icy Rock",
+    "description": "因招式或特性变为下雪状态时， 持续时间会延长3回合。 （合计8回合）",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "283",
+    "section": "对战影响道具",
+    "icon_file": "Bag_沙沙岩石_Champions_Sprite.png",
+    "name_zh": "沙沙岩石",
+    "name_ja": "さらさらいわ",
+    "name_en": "Smooth Rock",
+    "description": "因招式或特性变为沙暴状态时， 持续时间会延长3回合。 （合计8回合）",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "284",
+    "section": "对战影响道具",
+    "icon_file": "Bag_炽热岩石_Champions_Sprite.png",
+    "name_zh": "炽热岩石",
+    "name_ja": "あついいわ",
+    "name_en": "Heat Rock",
+    "description": "因招式或特性变为大晴天状态时， 持续时间会延长3回合。 （合计8回合）",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "285",
+    "section": "对战影响道具",
+    "icon_file": "Bag_潮湿岩石_Champions_Sprite.png",
+    "name_zh": "潮湿岩石",
+    "name_ja": "しめったいわ",
+    "name_en": "Damp Rock",
+    "description": "因招式或特性变为下雨状态时， 持续时间会延长3回合。 （合计8回合）",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "295",
+    "section": "对战影响道具",
+    "icon_file": "Bag_美丽空壳_Champions_Sprite.png",
+    "name_zh": "美丽空壳",
+    "name_ja": "きれいなぬけがら",
+    "name_en": "Shed Shell",
+    "description": "能无视妨碍替换的效果， 和同行队伍中的其他宝可梦进行替换。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "296",
+    "section": "对战影响道具",
+    "icon_file": "Bag_大根茎_Champions_Sprite.png",
+    "name_zh": "大根茎",
+    "name_ja": "おおきなねっこ",
+    "name_en": "Big Root",
+    "description": "吸取HP的招式的回复量 会变为1.3倍。扎根、吸取力量等的 回复量也会变为1.3倍。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "259",
+    "section": "对战影响道具",
+    "icon_file": "Bag_大葱_Champions_Sprite.png",
+    "name_zh": "大葱",
+    "name_ja": "ながねぎ",
+    "name_en": "Leek",
+    "description": "大葱鸭、葱游兵会变为易中要害+2。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "547",
+    "section": "对战影响道具",
+    "icon_file": "Bag_逃脱按键_Champions_Sprite.png",
+    "name_zh": "逃脱按键",
+    "name_ja": "だっしゅつボタン",
+    "name_en": "Eject Button",
+    "description": "因招式而受到伤害时，会回到同行队伍。 使用1次后就会在该次对战中消失。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "542",
+    "section": "对战影响道具",
+    "icon_file": "Bag_红牌_Champions_Sprite.png",
+    "name_zh": "红牌",
+    "name_ja": "レッドカード",
+    "name_en": "Red Card",
+    "description": "会让用招式对自己造成伤害的对手进行替换。 使用1次后就会在该次对战中消失。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "541",
+    "section": "对战影响道具",
+    "icon_file": "Bag_气球_Champions_Sprite.png",
+    "name_zh": "气球",
+    "name_ja": "ふうせん",
+    "name_en": "Air Balloon",
+    "description": "会变为不在地面上， 地面属性的招式、撒菱、毒菱、 黏黏网状态将无效。 受到招式的伤害后， 就会在该次对战中消失。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "540",
+    "section": "对战影响道具",
+    "icon_file": "Bag_凸凸头盔_Champions_Sprite.png",
+    "name_zh": "凸凸头盔",
+    "name_ja": "ゴツゴツメット",
+    "name_en": "Rocky Helmet",
+    "description": "受到接触类招式影响时， 会给予对手其最大HP的1/6的伤害。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "879",
+    "section": "对战影响道具",
+    "icon_file": "Bag_大地膜_Champions_Sprite.png",
+    "name_zh": "大地膜",
+    "name_ja": "グランドコート",
+    "name_en": "Terrain Extender",
+    "description": "因招式或特性展开场地时， 持续时间会延长3回合。 （合计8回合）",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "544",
+    "section": "对战影响道具",
+    "icon_file": "Bag_紧绑束带_Champions_Sprite.png",
+    "name_zh": "紧绑束带",
+    "name_ja": "しめつけバンド",
+    "name_en": "Binding Band",
+    "description": "束缚状态给予的伤害 不会是对手最大HP的1/8， 而是会变为对手最大HP的1/6。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "564",
+    "section": "对战影响道具",
+    "icon_file": "Bag_一般宝石_Champions_Sprite.png",
+    "name_zh": "一般宝石",
+    "name_ja": "ノーマルジュエル",
+    "name_en": "Normal Gem",
+    "description": "一般属性招式的威力会变为1.3倍。 使用1次后就会在该次对战中消失。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "884",
+    "section": "对战影响道具",
+    "icon_file": "Bag_青草种子_Champions_Sprite.png",
+    "name_zh": "青草种子",
+    "name_ja": "グラスシード",
+    "name_en": "Grassy Seed",
+    "description": "青草场地状态时， 防御会提高1阶。 使用1次后就会在该次对战中消失。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "883",
+    "section": "对战影响道具",
+    "icon_file": "Bag_薄雾种子_Champions_Sprite.png",
+    "name_zh": "薄雾种子",
+    "name_ja": "ミストシード",
+    "name_en": "Misty Seed",
+    "description": "薄雾场地状态时， 特防会提高1阶。 使用1次后就会在该次对战中消失。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "882",
+    "section": "对战影响道具",
+    "icon_file": "Bag_精神种子_Champions_Sprite.png",
+    "name_zh": "精神种子",
+    "name_ja": "サイコシード",
+    "name_en": "Psychic Seed",
+    "description": "精神场地状态时， 特防会提高1阶。 使用1次后就会在该次对战中消失。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "881",
+    "section": "对战影响道具",
+    "icon_file": "Bag_电气种子_Champions_Sprite.png",
+    "name_zh": "电气种子",
+    "name_ja": "エレキシード",
+    "name_en": "Electric Seed",
+    "description": "电气场地状态时， 防御会提高1阶。 使用1次后就会在该次对战中消失。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "1883",
+    "section": "对战影响道具",
+    "icon_file": "Bag_模仿香草_Champions_Sprite.png",
+    "name_zh": "模仿香草",
+    "name_ja": "ものまねハーブ",
+    "name_en": "Mirror Herb",
+    "description": "对手的能力提高时， 自己也会同样地提高能力。 使用1次后就会在该次对战中消失。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "220",
+    "section": "对战影响道具",
+    "icon_file": "Bag_讲究头带_Champions_Sprite.png",
+    "name_zh": "讲究头带",
+    "name_ja": "こだわりハチマキ",
+    "name_en": "Choice Band",
+    "description": "攻击会变为1.5倍， 但一旦使出招式，直到替换为止 就会变得只能使出该招式。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "297",
+    "section": "对战影响道具",
+    "icon_file": "Bag_讲究眼镜_Champions_Sprite.png",
+    "name_zh": "讲究眼镜",
+    "name_ja": "こだわりメガネ",
+    "name_en": "Choice Specs",
+    "description": "特攻会变为1.5倍， 但一旦使出招式，直到替换为止 就会变得只能使出该招式。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "846",
+    "section": "对战影响道具",
+    "icon_file": "Bag_胆怯球_Champions_Sprite.png",
+    "name_zh": "胆怯球",
+    "name_ja": "ビビリだま",
+    "name_en": "Adrenaline Orb",
+    "description": "受到威吓影响时， 速度会提高1阶。 使用1次后就会在该次对战中消失。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "639",
+    "section": "对战影响道具",
+    "icon_file": "Bag_弱点保险_Champions_Sprite.png",
+    "name_zh": "弱点保险",
+    "name_ja": "じゃくてんほけん",
+    "name_en": "Weakness Policy",
+    "description": "受到效果绝佳的招式影响时， 攻击、特攻会提高2阶。 使用1次后就会在该次对战中消失。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "640",
+    "section": "对战影响道具",
+    "icon_file": "Bag_突击背心_Champions_Sprite.png",
+    "name_zh": "突击背心",
+    "name_ja": "とつげきチョッキ",
+    "name_en": "Assault Vest",
+    "description": "特防会变为1.5倍， 但会变得无法使出变化招式。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "272",
+    "section": "对战影响道具",
+    "icon_file": "Bag_剧毒宝珠_Champions_Sprite.png",
+    "name_zh": "剧毒宝珠",
+    "name_ja": "どくどくだま",
+    "name_en": "Toxic Orb",
+    "description": "回合结束时，会陷入剧毒状态。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "273",
+    "section": "对战影响道具",
+    "icon_file": "Bag_火焰宝珠_Champions_Sprite.png",
+    "name_zh": "火焰宝珠",
+    "name_ja": "かえんだま",
+    "name_en": "Flame Orb",
+    "description": "回合结束时，会陷入灼伤状态。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "233",
+    "section": "属性增强道具",
+    "icon_file": "Bag_金属膜_Champions_Sprite.png",
+    "name_zh": "金属膜",
+    "name_ja": "メタルコート",
+    "name_en": "Metal Coat",
+    "description": "钢属性招式的威力会变为1.2倍。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "237",
+    "section": "属性增强道具",
+    "icon_file": "Bag_柔软沙子_Champions_Sprite.png",
+    "name_zh": "柔软沙子",
+    "name_ja": "やわらかいすな",
+    "name_en": "Soft Sand",
+    "description": "地面属性招式的威力会变为1.2倍。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "238",
+    "section": "属性增强道具",
+    "icon_file": "Bag_硬石头_Champions_Sprite.png",
+    "name_zh": "硬石头",
+    "name_ja": "かたいいし",
+    "name_en": "Hard Stone",
+    "description": "岩石属性招式的威力会变为1.2倍。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "239",
+    "section": "属性增强道具",
+    "icon_file": "Bag_奇迹种子_Champions_Sprite.png",
+    "name_zh": "奇迹种子",
+    "name_ja": "きせきのタネ",
+    "name_en": "Miracle Seed",
+    "description": "草属性招式的威力会变为1.2倍。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "240",
+    "section": "属性增强道具",
+    "icon_file": "Bag_黑色眼镜_Champions_Sprite.png",
+    "name_zh": "黑色眼镜",
+    "name_ja": "くろいメガネ",
+    "name_en": "Black Glasses",
+    "description": "恶属性招式的威力会变为1.2倍。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "241",
+    "section": "属性增强道具",
+    "icon_file": "Bag_黑带_Champions_Sprite.png",
+    "name_zh": "黑带",
+    "name_ja": "くろおび",
+    "name_en": "Black Belt",
+    "description": "格斗属性招式的威力会变为1.2倍。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "242",
+    "section": "属性增强道具",
+    "icon_file": "Bag_磁铁_Champions_Sprite.png",
+    "name_zh": "磁铁",
+    "name_ja": "じしゃく",
+    "name_en": "Magnet",
+    "description": "电属性招式的威力会变为1.2倍。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "243",
+    "section": "属性增强道具",
+    "icon_file": "Bag_神秘水滴_Champions_Sprite.png",
+    "name_zh": "神秘水滴",
+    "name_ja": "しんぴのしずく",
+    "name_en": "Mystic Water",
+    "description": "水属性招式的威力会变为1.2倍。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "244",
+    "section": "属性增强道具",
+    "icon_file": "Bag_锐利鸟嘴_Champions_Sprite.png",
+    "name_zh": "锐利鸟嘴",
+    "name_ja": "するどいくちばし",
+    "name_en": "Sharp Beak",
+    "description": "飞行属性招式的威力会变为1.2倍。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "222",
+    "section": "属性增强道具",
+    "icon_file": "Bag_银粉_Champions_Sprite.png",
+    "name_zh": "银粉",
+    "name_ja": "ぎんのこな",
+    "name_en": "Silver Powder",
+    "description": "虫属性招式的威力会变为1.2倍。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "245",
+    "section": "属性增强道具",
+    "icon_file": "Bag_毒针_Champions_Sprite.png",
+    "name_zh": "毒针",
+    "name_ja": "どくバリ",
+    "name_en": "Poison Barb",
+    "description": "毒属性招式的威力会变为1.2倍。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "246",
+    "section": "属性增强道具",
+    "icon_file": "Bag_不融冰_Champions_Sprite.png",
+    "name_zh": "不融冰",
+    "name_ja": "とけないこおり",
+    "name_en": "Never-Melt Ice",
+    "description": "冰属性招式的威力会变为1.2倍。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "247",
+    "section": "属性增强道具",
+    "icon_file": "Bag_咒术之符_Champions_Sprite.png",
+    "name_zh": "咒术之符",
+    "name_ja": "のろいのおふだ",
+    "name_en": "Spell Tag",
+    "description": "幽灵属性招式的威力会变为1.2倍。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "248",
+    "section": "属性增强道具",
+    "icon_file": "Bag_弯曲的汤匙_Champions_Sprite.png",
+    "name_zh": "弯曲的汤匙",
+    "name_ja": "まがったスプーン",
+    "name_en": "Twisted Spoon",
+    "description": "超能力属性招式的威力会变为1.2倍。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "249",
+    "section": "属性增强道具",
+    "icon_file": "Bag_木炭_Champions_Sprite.png",
+    "name_zh": "木炭",
+    "name_ja": "もくたん",
+    "name_en": "Charcoal",
+    "description": "火属性招式的威力会变为1.2倍。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "250",
+    "section": "属性增强道具",
+    "icon_file": "Bag_龙之牙_Champions_Sprite.png",
+    "name_zh": "龙之牙",
+    "name_ja": "りゅうのキバ",
+    "name_en": "Dragon Fang",
+    "description": "龙属性招式的威力会变为1.2倍。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "251",
+    "section": "属性增强道具",
+    "icon_file": "Bag_丝绸围巾_Champions_Sprite.png",
+    "name_zh": "丝绸围巾",
+    "name_ja": "シルクのスカーフ",
+    "name_en": "Silk Scarf",
+    "description": "一般属性招式的威力会变为1.2倍。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "2401",
+    "section": "属性增强道具",
+    "icon_file": "Bag_妖精之羽_Champions_Sprite.png",
+    "name_zh": "妖精之羽",
+    "name_ja": "ようせいのハネ",
+    "name_en": "Fairy Feather",
+    "description": "妖精属性招式的威力会变为1.2倍。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "656",
+    "section": "超级石",
+    "icon_file": "Bag_耿鬼进化石_Champions_Sprite.png",
+    "name_zh": "耿鬼进化石",
+    "name_ja": "ゲンガナイト",
+    "name_en": "Gengarite",
+    "description": "能让耿鬼进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "657",
+    "section": "超级石",
+    "icon_file": "Bag_沙奈朵进化石_Champions_Sprite.png",
+    "name_zh": "沙奈朵进化石",
+    "name_ja": "サーナイトナイト",
+    "name_en": "Gardevoirite",
+    "description": "能让沙奈朵进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "658",
+    "section": "超级石",
+    "icon_file": "Bag_电龙进化石_Champions_Sprite.png",
+    "name_zh": "电龙进化石",
+    "name_ja": "デンリュウナイト",
+    "name_en": "Ampharosite",
+    "description": "能让电龙进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "659",
+    "section": "超级石",
+    "icon_file": "Bag_妙蛙花进化石_Champions_Sprite.png",
+    "name_zh": "妙蛙花进化石",
+    "name_ja": "フシギバナイト",
+    "name_en": "Venusaurite",
+    "description": "能让妙蛙花进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "660",
+    "section": "超级石",
+    "icon_file": "Bag_喷火龙进化石Ｘ_Champions_Sprite.png",
+    "name_zh": "喷火龙进化石Ｘ",
+    "name_ja": "リザードナイトＸ",
+    "name_en": "Charizardite X",
+    "description": "能让喷火龙进行超级进化的持有物。 （超级喷火龙Ｘ）",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "661",
+    "section": "超级石",
+    "icon_file": "Bag_水箭龟进化石_Champions_Sprite.png",
+    "name_zh": "水箭龟进化石",
+    "name_ja": "カメックスナイト",
+    "name_en": "Blastoisinite",
+    "description": "能让水箭龟进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "665",
+    "section": "超级石",
+    "icon_file": "Bag_恰雷姆进化石_Champions_Sprite.png",
+    "name_zh": "恰雷姆进化石",
+    "name_ja": "チャーレムナイト",
+    "name_en": "Medichamite",
+    "description": "能让恰雷姆进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "666",
+    "section": "超级石",
+    "icon_file": "Bag_黑鲁加进化石_Champions_Sprite.png",
+    "name_zh": "黑鲁加进化石",
+    "name_ja": "ヘルガナイト",
+    "name_en": "Houndoominite",
+    "description": "能让黑鲁加进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "667",
+    "section": "超级石",
+    "icon_file": "Bag_波士可多拉进化石_Champions_Sprite.png",
+    "name_zh": "波士可多拉进化石",
+    "name_ja": "ボスゴドラナイト",
+    "name_en": "Aggronite",
+    "description": "能让波士可多拉进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "668",
+    "section": "超级石",
+    "icon_file": "Bag_诅咒娃娃进化石_Champions_Sprite.png",
+    "name_zh": "诅咒娃娃进化石",
+    "name_ja": "ジュペッタナイト",
+    "name_en": "Banettite",
+    "description": "能让诅咒娃娃进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "669",
+    "section": "超级石",
+    "icon_file": "Bag_班基拉斯进化石_Champions_Sprite.png",
+    "name_zh": "班基拉斯进化石",
+    "name_ja": "バンギラスナイト",
+    "name_en": "Tyranitarite",
+    "description": "能让班基拉斯进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "670",
+    "section": "超级石",
+    "icon_file": "Bag_巨钳螳螂进化石_Champions_Sprite.png",
+    "name_zh": "巨钳螳螂进化石",
+    "name_ja": "ハッサムナイト",
+    "name_en": "Scizorite",
+    "description": "能让巨钳螳螂进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "671",
+    "section": "超级石",
+    "icon_file": "Bag_凯罗斯进化石_Champions_Sprite.png",
+    "name_zh": "凯罗斯进化石",
+    "name_ja": "カイロスナイト",
+    "name_en": "Pinsirite",
+    "description": "能让凯罗斯进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "672",
+    "section": "超级石",
+    "icon_file": "Bag_化石翼龙进化石_Champions_Sprite.png",
+    "name_zh": "化石翼龙进化石",
+    "name_ja": "プテラナイト",
+    "name_en": "Aerodactylite",
+    "description": "能让化石翼龙进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "673",
+    "section": "超级石",
+    "icon_file": "Bag_路卡利欧进化石_Champions_Sprite.png",
+    "name_zh": "路卡利欧进化石",
+    "name_ja": "ルカリオナイト",
+    "name_en": "Lucarionite",
+    "description": "能让路卡利欧进行超级进化的持有物。 （超级路卡利欧）",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "674",
+    "section": "超级石",
+    "icon_file": "Bag_暴雪王进化石_Champions_Sprite.png",
+    "name_zh": "暴雪王进化石",
+    "name_ja": "ユキノオナイト",
+    "name_en": "Abomasite",
+    "description": "能让暴雪王进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "675",
+    "section": "超级石",
+    "icon_file": "Bag_袋兽进化石_Champions_Sprite.png",
+    "name_zh": "袋兽进化石",
+    "name_ja": "ガルーラナイト",
+    "name_en": "Kangaskhanite",
+    "description": "能让袋兽进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "676",
+    "section": "超级石",
+    "icon_file": "Bag_暴鲤龙进化石_Champions_Sprite.png",
+    "name_zh": "暴鲤龙进化石",
+    "name_ja": "ギャラドスナイト",
+    "name_en": "Gyaradosite",
+    "description": "能让暴鲤龙进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "677",
+    "section": "超级石",
+    "icon_file": "Bag_阿勃梭鲁进化石_Champions_Sprite.png",
+    "name_zh": "阿勃梭鲁进化石",
+    "name_ja": "アブソルナイト",
+    "name_en": "Absolite",
+    "description": "能让阿勃梭鲁进行超级进化的持有物。 （超级阿勃梭鲁）",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "678",
+    "section": "超级石",
+    "icon_file": "Bag_喷火龙进化石Ｙ_Champions_Sprite.png",
+    "name_zh": "喷火龙进化石Ｙ",
+    "name_ja": "リザードナイトＹ",
+    "name_en": "Charizardite Y",
+    "description": "能让喷火龙进行超级进化的持有物。 （超级喷火龙Ｙ）",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "679",
+    "section": "超级石",
+    "icon_file": "Bag_胡地进化石_Champions_Sprite.png",
+    "name_zh": "胡地进化石",
+    "name_ja": "フーディナイト",
+    "name_en": "Alakazite",
+    "description": "能让胡地进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "680",
+    "section": "超级石",
+    "icon_file": "Bag_赫拉克罗斯进化石_Champions_Sprite.png",
+    "name_zh": "赫拉克罗斯进化石",
+    "name_ja": "ヘラクロスナイト",
+    "name_en": "Heracronite",
+    "description": "能让赫拉克罗斯进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "682",
+    "section": "超级石",
+    "icon_file": "Bag_雷电兽进化石_Champions_Sprite.png",
+    "name_zh": "雷电兽进化石",
+    "name_ja": "ライボルトナイト",
+    "name_en": "Manectite",
+    "description": "能让雷电兽进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "683",
+    "section": "超级石",
+    "icon_file": "Bag_烈咬陆鲨进化石_Champions_Sprite.png",
+    "name_zh": "烈咬陆鲨进化石",
+    "name_ja": "ガブリアスナイト",
+    "name_en": "Garchompite",
+    "description": "能让烈咬陆鲨进行超级进化的持有物。 （超级烈咬陆鲨）",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "754",
+    "section": "超级石",
+    "icon_file": "Bag_勾魂眼进化石_Champions_Sprite.png",
+    "name_zh": "勾魂眼进化石",
+    "name_ja": "ヤミラミナイト",
+    "name_en": "Sablenite",
+    "description": "能让勾魂眼进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "755",
+    "section": "超级石",
+    "icon_file": "Bag_七夕青鸟进化石_Champions_Sprite.png",
+    "name_zh": "七夕青鸟进化石",
+    "name_ja": "チルタリスナイト",
+    "name_en": "Altarianite",
+    "description": "能让七夕青鸟进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "756",
+    "section": "超级石",
+    "icon_file": "Bag_艾路雷朵进化石_Champions_Sprite.png",
+    "name_zh": "艾路雷朵进化石",
+    "name_ja": "エルレイドナイト",
+    "name_en": "Galladite",
+    "description": "能让艾路雷朵进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "757",
+    "section": "超级石",
+    "icon_file": "Bag_差不多娃娃进化石_Champions_Sprite.png",
+    "name_zh": "差不多娃娃进化石",
+    "name_ja": "タブンネナイト",
+    "name_en": "Audinite",
+    "description": "能让差不多娃娃进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "759",
+    "section": "超级石",
+    "icon_file": "Bag_巨牙鲨进化石_Champions_Sprite.png",
+    "name_zh": "巨牙鲨进化石",
+    "name_ja": "サメハダナイト",
+    "name_en": "Sharpedonite",
+    "description": "能让巨牙鲨进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "760",
+    "section": "超级石",
+    "icon_file": "Bag_呆壳兽进化石_Champions_Sprite.png",
+    "name_zh": "呆壳兽进化石",
+    "name_ja": "ヤドランナイト",
+    "name_en": "Slowbronite",
+    "description": "能让呆壳兽进行超级进化的持有物。 对伽勒尔的样子没有效果。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "761",
+    "section": "超级石",
+    "icon_file": "Bag_大钢蛇进化石_Champions_Sprite.png",
+    "name_zh": "大钢蛇进化石",
+    "name_ja": "ハガネールナイト",
+    "name_en": "Steelixite",
+    "description": "能让大钢蛇进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "762",
+    "section": "超级石",
+    "icon_file": "Bag_大比鸟进化石_Champions_Sprite.png",
+    "name_zh": "大比鸟进化石",
+    "name_ja": "ピジョットナイト",
+    "name_en": "Pidgeotite",
+    "description": "能让大比鸟进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "763",
+    "section": "超级石",
+    "icon_file": "Bag_冰鬼护进化石_Champions_Sprite.png",
+    "name_zh": "冰鬼护进化石",
+    "name_ja": "オニゴーリナイト",
+    "name_en": "Glalitite",
+    "description": "能让冰鬼护进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "767",
+    "section": "超级石",
+    "icon_file": "Bag_喷火驼进化石_Champions_Sprite.png",
+    "name_zh": "喷火驼进化石",
+    "name_ja": "バクーダナイト",
+    "name_en": "Cameruptite",
+    "description": "能让喷火驼进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "768",
+    "section": "超级石",
+    "icon_file": "Bag_长耳兔进化石_Champions_Sprite.png",
+    "name_zh": "长耳兔进化石",
+    "name_ja": "ミミロップナイト",
+    "name_en": "Lopunnite",
+    "description": "能让长耳兔进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "770",
+    "section": "超级石",
+    "icon_file": "Bag_大针蜂进化石_Champions_Sprite.png",
+    "name_zh": "大针蜂进化石",
+    "name_ja": "スピアナイト",
+    "name_en": "Beedrillite",
+    "description": "能让大针蜂进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "2559",
+    "section": "超级石",
+    "icon_file": "Bag_皮可西进化石_Champions_Sprite.png",
+    "name_zh": "皮可西进化石",
+    "name_ja": "ピクシナイト",
+    "name_en": "Clefablite",
+    "description": "能让皮可西进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "2560",
+    "section": "超级石",
+    "icon_file": "Bag_大食花进化石_Champions_Sprite.png",
+    "name_zh": "大食花进化石",
+    "name_ja": "ウツボットナイト",
+    "name_en": "Victreebelite",
+    "description": "能让大食花进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "2561",
+    "section": "超级石",
+    "icon_file": "Bag_宝石海星进化石_Champions_Sprite.png",
+    "name_zh": "宝石海星进化石",
+    "name_ja": "スターミナイト",
+    "name_en": "Starminite",
+    "description": "能让宝石海星进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "2562",
+    "section": "超级石",
+    "icon_file": "Bag_快龙进化石_Champions_Sprite.png",
+    "name_zh": "快龙进化石",
+    "name_ja": "カイリュナイト",
+    "name_en": "Dragoninite",
+    "description": "能让快龙进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "2563",
+    "section": "超级石",
+    "icon_file": "Bag_大竺葵进化石_Champions_Sprite.png",
+    "name_zh": "大竺葵进化石",
+    "name_ja": "メガニウムナイト",
+    "name_en": "Meganiumite",
+    "description": "能让大竺葵进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "2564",
+    "section": "超级石",
+    "icon_file": "Bag_大力鳄进化石_Champions_Sprite.png",
+    "name_zh": "大力鳄进化石",
+    "name_ja": "オーダイルナイト",
+    "name_en": "Feraligite",
+    "description": "能让大力鳄进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "2565",
+    "section": "超级石",
+    "icon_file": "Bag_盔甲鸟进化石_Champions_Sprite.png",
+    "name_zh": "盔甲鸟进化石",
+    "name_ja": "エアームドナイト",
+    "name_en": "Skarmorite",
+    "description": "能让盔甲鸟进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "2566",
+    "section": "超级石",
+    "icon_file": "Bag_雪妖女进化石_Champions_Sprite.png",
+    "name_zh": "雪妖女进化石",
+    "name_ja": "ユキメノコナイト",
+    "name_en": "Froslassite",
+    "description": "能让雪妖女进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "2569",
+    "section": "超级石",
+    "icon_file": "Bag_炎武王进化石_Champions_Sprite.png",
+    "name_zh": "炎武王进化石",
+    "name_ja": "エンブオナイト",
+    "name_en": "Emboarite",
+    "description": "能让炎武王进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "2570",
+    "section": "超级石",
+    "icon_file": "Bag_龙头地鼠进化石_Champions_Sprite.png",
+    "name_zh": "龙头地鼠进化石",
+    "name_ja": "ドリュウズナイト",
+    "name_en": "Excadrite",
+    "description": "能让龙头地鼠进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "2574",
+    "section": "超级石",
+    "icon_file": "Bag_水晶灯火灵进化石_Champions_Sprite.png",
+    "name_zh": "水晶灯火灵进化石",
+    "name_ja": "シャンデラナイト",
+    "name_en": "Chandelurite",
+    "description": "能让水晶灯火灵进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "2575",
+    "section": "超级石",
+    "icon_file": "Bag_布里卡隆进化石_Champions_Sprite.png",
+    "name_zh": "布里卡隆进化石",
+    "name_ja": "ブリガロナイト",
+    "name_en": "Chesnaughtite",
+    "description": "能让布里卡隆进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "2576",
+    "section": "超级石",
+    "icon_file": "Bag_妖火红狐进化石_Champions_Sprite.png",
+    "name_zh": "妖火红狐进化石",
+    "name_ja": "マフォクシナイト",
+    "name_en": "Delphoxite",
+    "description": "能让妖火红狐进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "2577",
+    "section": "超级石",
+    "icon_file": "Bag_甲贺忍蛙进化石_Champions_Sprite.png",
+    "name_zh": "甲贺忍蛙进化石",
+    "name_ja": "ゲッコウガナイト",
+    "name_en": "Greninjite",
+    "description": "能让甲贺忍蛙进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "2579",
+    "section": "超级石",
+    "icon_file": "Bag_花叶蒂进化石_Champions_Sprite.png",
+    "name_zh": "花叶蒂进化石",
+    "name_ja": "フラエッテナイト",
+    "name_en": "Floettite",
+    "description": "能让花叶蒂（永恒之花）进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "2583",
+    "section": "超级石",
+    "icon_file": "Bag_摔角鹰人进化石_Champions_Sprite.png",
+    "name_zh": "摔角鹰人进化石",
+    "name_ja": "ルチャブルナイト",
+    "name_en": "Hawluchanite",
+    "description": "能让摔角鹰人进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "2585",
+    "section": "超级石",
+    "icon_file": "Bag_老翁龙进化石_Champions_Sprite.png",
+    "name_zh": "老翁龙进化石",
+    "name_ja": "ジジーロナイト",
+    "name_en": "Drampanite",
+    "description": "能让老翁龙进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "2637",
+    "section": "超级石",
+    "icon_file": "Bag_风铃铃进化石_Champions_Sprite.png",
+    "name_zh": "风铃铃进化石",
+    "name_ja": "チリーンナイト",
+    "name_en": "Chimechite",
+    "description": "能让风铃铃进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "2642",
+    "section": "超级石",
+    "icon_file": "Bag_泥偶巨人进化石_Champions_Sprite.png",
+    "name_zh": "泥偶巨人进化石",
+    "name_ja": "ゴルーグナイト",
+    "name_en": "Golurkite",
+    "description": "能让泥偶巨人进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "2643",
+    "section": "超级石",
+    "icon_file": "Bag_超能妙喵进化石_Champions_Sprite.png",
+    "name_zh": "超能妙喵进化石",
+    "name_ja": "ニャオニクスナイト",
+    "name_en": "Meowsticite",
+    "description": "能让超能妙喵进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "2644",
+    "section": "超级石",
+    "icon_file": "Bag_好胜毛蟹进化石_Champions_Sprite.png",
+    "name_zh": "好胜毛蟹进化石",
+    "name_ja": "ケケンカニナイト",
+    "name_en": "Crabominite",
+    "description": "能让好胜毛蟹进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "2647",
+    "section": "超级石",
+    "icon_file": "Bag_狠辣椒进化石_Champions_Sprite.png",
+    "name_zh": "狠辣椒进化石",
+    "name_ja": "スコヴィラナイト",
+    "name_en": "Scovillainite",
+    "description": "能让狠辣椒进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "2650",
+    "section": "超级石",
+    "icon_file": "Bag_晶光花进化石_Champions_Sprite.png",
+    "name_zh": "晶光花进化石",
+    "name_ja": "キラフロルナイト",
+    "name_en": "Glimmoranite",
+    "description": "能让晶光花进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "664",
+    "section": "超级石",
+    "icon_file": "Bag_火焰鸡进化石_Champions_Sprite.png",
+    "name_zh": "火焰鸡进化石",
+    "name_ja": "バシャーモナイト",
+    "name_en": "Blazikenite",
+    "description": "能让火焰鸡进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "681",
+    "section": "超级石",
+    "icon_file": "Bag_大嘴娃进化石_Champions_Sprite.png",
+    "name_zh": "大嘴娃进化石",
+    "name_ja": "クチートナイト",
+    "name_en": "Mawilite",
+    "description": "能让大嘴娃进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "752",
+    "section": "超级石",
+    "icon_file": "Bag_巨沼怪进化石_Champions_Sprite.png",
+    "name_zh": "巨沼怪进化石",
+    "name_ja": "ラグラージナイト",
+    "name_en": "Swampertite",
+    "description": "能让巨沼怪进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "753",
+    "section": "超级石",
+    "icon_file": "Bag_蜥蜴王进化石_Champions_Sprite.png",
+    "name_zh": "蜥蜴王进化石",
+    "name_ja": "ジュカインナイト",
+    "name_en": "Sceptilite",
+    "description": "能让蜥蜴王进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "758",
+    "section": "超级石",
+    "icon_file": "Bag_巨金怪进化石_Champions_Sprite.png",
+    "name_zh": "巨金怪进化石",
+    "name_ja": "メタグロスナイト",
+    "name_en": "Metagrossite",
+    "description": "能让巨金怪进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "2571",
+    "section": "超级石",
+    "icon_file": "Bag_蜈蚣王进化石_Champions_Sprite.png",
+    "name_zh": "蜈蚣王进化石",
+    "name_ja": "ペンドラナイト",
+    "name_en": "Scolipite",
+    "description": "能让蜈蚣王进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "2572",
+    "section": "超级石",
+    "icon_file": "Bag_头巾混混进化石_Champions_Sprite.png",
+    "name_zh": "头巾混混进化石",
+    "name_ja": "ズルズキナイト",
+    "name_en": "Scraftinite",
+    "description": "能让头巾混混进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "2573",
+    "section": "超级石",
+    "icon_file": "Bag_麻麻鳗鱼王进化石_Champions_Sprite.png",
+    "name_zh": "麻麻鳗鱼王进化石",
+    "name_ja": "シビルドナイト",
+    "name_en": "Eelektrossite",
+    "description": "能让麻麻鳗鱼王进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "2578",
+    "section": "超级石",
+    "icon_file": "Bag_火炎狮进化石_Champions_Sprite.png",
+    "name_zh": "火炎狮进化石",
+    "name_ja": "カエンジシナイト",
+    "name_en": "Pyroarite",
+    "description": "能让火炎狮进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "2580",
+    "section": "超级石",
+    "icon_file": "Bag_乌贼王进化石_Champions_Sprite.png",
+    "name_zh": "乌贼王进化石",
+    "name_ja": "カラマネナイト",
+    "name_en": "Malamarite",
+    "description": "能让乌贼王进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "2581",
+    "section": "超级石",
+    "icon_file": "Bag_龟足巨铠进化石_Champions_Sprite.png",
+    "name_zh": "龟足巨铠进化石",
+    "name_ja": "ガメノデスナイト",
+    "name_en": "Barbaracite",
+    "description": "能让龟足巨铠进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "2582",
+    "section": "超级石",
+    "icon_file": "Bag_毒藻龙进化石_Champions_Sprite.png",
+    "name_zh": "毒藻龙进化石",
+    "name_ja": "ドラミドナイト",
+    "name_en": "Dragalgite",
+    "description": "能让毒藻龙进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "2587",
+    "section": "超级石",
+    "icon_file": "Bag_列阵兵进化石_Champions_Sprite.png",
+    "name_zh": "列阵兵进化石",
+    "name_ja": "タイレーツナイト",
+    "name_en": "Falinksite",
+    "description": "能让列阵兵进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "2635",
+    "section": "超级石",
+    "icon_file": "Bag_雷丘进化石Ｘ_Champions_Sprite.png",
+    "name_zh": "雷丘进化石Ｘ",
+    "name_ja": "ライチュウナイトＸ",
+    "name_en": "Raichunite X",
+    "description": "能让雷丘进行超级进化的持有物。 对阿罗拉的样子没有效果。 （超级雷丘Ｘ）",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "2636",
+    "section": "超级石",
+    "icon_file": "Bag_雷丘进化石Ｙ_Champions_Sprite.png",
+    "name_zh": "雷丘进化石Ｙ",
+    "name_ja": "ライチュウナイトＹ",
+    "name_en": "Raichunite Y",
+    "description": "能让雷丘进行超级进化的持有物。 对阿罗拉的样子没有效果。 （超级雷丘Ｙ）",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "2639",
+    "section": "超级石",
+    "icon_file": "Bag_姆克鹰进化石_Champions_Sprite.png",
+    "name_zh": "姆克鹰进化石",
+    "name_ja": "ムクホークナイト",
+    "name_en": "Staraptite",
+    "description": "能让姆克鹰进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "2638",
+    "section": "超级石",
+    "icon_file": "Bag_阿勃梭鲁进化石Ｚ_Champions_Sprite.png",
+    "name_zh": "阿勃梭鲁进化石Ｚ",
+    "name_ja": "アブソルナイトＺ",
+    "name_en": "Absolite Z",
+    "description": "能让阿勃梭鲁进行超级进化的持有物。 （超级阿勃梭鲁Ｚ）",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "769",
+    "section": "超级石",
+    "icon_file": "Bag_暴飞龙进化石_Champions_Sprite.png",
+    "name_zh": "暴飞龙进化石",
+    "name_ja": "ボーマンダナイト",
+    "name_en": "Salamencite",
+    "description": "能让暴飞龙进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "2640",
+    "section": "超级石",
+    "icon_file": "Bag_烈咬陆鲨进化石Ｚ_Champions_Sprite.png",
+    "name_zh": "烈咬陆鲨进化石Ｚ",
+    "name_ja": "ガブリアスナイトＺ",
+    "name_en": "Garchompite Z",
+    "description": "能让烈咬陆鲨进行超级进化的持有物。 （超级烈咬陆鲨Ｚ）",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "2641",
+    "section": "超级石",
+    "icon_file": "Bag_路卡利欧进化石Ｚ_Champions_Sprite.png",
+    "name_zh": "路卡利欧进化石Ｚ",
+    "name_ja": "ルカリオナイトＺ",
+    "name_en": "Lucarionite Z",
+    "description": "能让路卡利欧进行超级进化的持有物。 （超级路卡利欧Ｚ）",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "2645",
+    "section": "超级石",
+    "icon_file": "Bag_具甲武者进化石_Champions_Sprite.png",
+    "name_zh": "具甲武者进化石",
+    "name_ja": "グソクムシャナイト",
+    "name_en": "Golisopite",
+    "description": "能让具甲武者进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "2648",
+    "section": "超级石",
+    "icon_file": "Bag_戟脊龙进化石_Champions_Sprite.png",
+    "name_zh": "戟脊龙进化石",
+    "name_ja": "セグレイブナイト",
+    "name_en": "Baxcalibrite",
+    "description": "能让戟脊龙进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "684",
+    "section": "超级石",
+    "icon_file": "Bag_拉帝亚斯进化石_Champions_Sprite.png",
+    "name_zh": "拉帝亚斯进化石",
+    "name_ja": "ラティアスナイト",
+    "name_en": "Latiasite",
+    "description": "能让拉帝亚斯进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "685",
+    "section": "超级石",
+    "icon_file": "Bag_拉帝欧斯进化石_Champions_Sprite.png",
+    "name_zh": "拉帝欧斯进化石",
+    "name_ja": "ラティオスナイト",
+    "name_en": "Latiosite",
+    "description": "能让拉帝欧斯进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "2567",
+    "section": "超级石",
+    "icon_file": "Bag_席多蓝恩进化石_Champions_Sprite.png",
+    "name_zh": "席多蓝恩进化石",
+    "name_ja": "ヒードラナイト",
+    "name_en": "Heatranite",
+    "description": "能让席多蓝恩进行超级进化的持有物。",
+    "in_text_export": "✔"
+  },
+  {
+    "item_id": "2649",
+    "section": "超级石",
+    "icon_file": "Bag_米立龙进化石_Champions_Sprite.png",
+    "name_zh": "米立龙进化石",
+    "name_ja": "シャリタツナイト",
+    "name_en": "Tatsugirinite",
+    "description": "能让米立龙进行超级进化的持有物。",
+    "in_text_export": "✔"
+  }
+]

@@ -2,27 +2,69 @@
   "format": "M-D",
   "definitions": [
     {
-      "kind": "move", "name": "Solar Pulse", "validate_as": "Dragon Pulse",
-      "element": "Fire", "category": "special", "power": 90, "accuracy": 100, "pp": 10
+      "kind": "move",
+      "name": "Solar Pulse",
+      "power": 90,
+      "accuracy": 100,
+      "base_pp": 10,
+      "id": "lab.solar_pulse",
+      "validate_as_id": 406,
+      "type_id": 9,
+      "category_id": 2
     },
-    {"kind": "ability", "name": "Ember Guard", "validate_as": "Multiscale"},
-    {"kind": "item", "name": "Dawn Charm", "validate_as": "Focus Sash"}
+    {
+      "kind": "ability",
+      "name": "Ember Guard",
+      "id": "lab.ember_guard",
+      "validate_as_id": "136"
+    },
+    {
+      "kind": "item",
+      "name": "Dawn Charm",
+      "id": "lab.dawn_charm",
+      "validate_as_id": "275"
+    }
   ],
   "effects": [
     {
-      "kind": "move", "name": "Solar Pulse", "trigger": "after_hit", "chance": 30,
-      "actions": [{"type": "apply_status", "status": "burn"}]
+      "kind": "move",
+      "trigger": "after_hit",
+      "chance": 30,
+      "actions": [
+        {
+          "type": "apply_status",
+          "status": "burn"
+        }
+      ],
+      "id": "lab.solar_pulse"
     },
     {
-      "kind": "ability", "name": "Ember Guard", "trigger": "before_damage",
+      "kind": "ability",
+      "trigger": "before_damage",
       "when": "return hp == max_hp",
-      "actions": [{"type": "multiply_damage", "percent": 70}]
+      "actions": [
+        {
+          "type": "multiply_damage",
+          "percent": 70
+        }
+      ],
+      "id": "lab.ember_guard"
     },
     {
-      "kind": "item", "name": "Dawn Charm", "trigger": "turn_end",
+      "kind": "item",
+      "trigger": "turn_end",
       "when": "return hp < max_hp",
-      "actions": [{"type": "heal", "percent": 10}]
+      "actions": [
+        {
+          "type": "heal",
+          "percent": 10
+        }
+      ],
+      "id": "lab.dawn_charm"
     }
   ],
-  "damage_formula": {"lua": "lab_damage"}
+  "damage_formula": {
+    "lua": "lab_damage"
+  },
+  "extends": "md"
 }

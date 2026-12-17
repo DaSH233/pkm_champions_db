@@ -1,0 +1,361 @@
+{
+  "schema": 3,
+  "sources": {
+    "vgcpastes": {
+      "url": "https://raw.githubusercontent.com/PizzaTimeJoshua/munchstats/teams-data/app/",
+      "sha256": {
+        "ma": "484472e292f4135c9edee82eba121c4492f9787c2df1846cd4e51afb743acbab",
+        "mb": "9c79346a3822998c3a077f7e93cdafe8ed09cc5ada8bf90cec550401544dfb0c",
+        "mc": "fe5ffc47376c15a654d0a039ab5de24413bc5acaba5545aa7078ea6a1dcdff58",
+        "md": "77e7315fe7d3b126f05f49c975bafb8b56799000ab5be6478a28e4ad001a9df4"
+      }
+    },
+    "battleteamtrace": {
+      "url": "https://battleteamtrace.goriwaku.com/p/threats",
+      "sha256": "4cdb4efead50372b1c63a0ce0ebe51a9f6f40f12d0d7fba2594c26f8f3e2ff80"
+    },
+    "pokemonchamp": {
+      "url": "https://www.pokemonchamp.club/teams/",
+      "sha256": "c90df0310330714a9843c7af6455a0d9f0b43076849583b6dde1346f2062f8ee",
+      "total": 398,
+      "unverified": {
+        "mb": [
+          "1",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "16",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9"
+        ]
+      }
+    }
+  },
+  "seasons": {
+    "ma": {
+      "format": "M-A",
+      "modes": {
+        "doubles": {
+          "rule": null,
+          "file": "teams/doubles/ma.json",
+          "count": 989,
+          "sources": {
+            "vgcpastes": {
+              "total": 1104,
+              "added": 890,
+              "excluded": {
+                "ability": 32,
+                "duplicate": 7,
+                "learnset": 1,
+                "missing_moves": 14,
+                "nature": 53,
+                "non_champions": 18,
+                "sp": 89
+              }
+            },
+            "battleteamtrace": {
+              "total": 154,
+              "added": 99,
+              "excluded": {
+                "ability": 2,
+                "cross_source": 48,
+                "duplicate": 3,
+                "missing_moves": 2
+              }
+            }
+          },
+          "sha256": "ef2b2d9b8ed040e39f7821588c0148733fe1ab34fcec470c654f40685eed2a21"
+        },
+        "singles": {
+          "rule": null,
+          "file": "teams/singles/ma.json",
+          "count": 439,
+          "sources": {
+            "battleteamtrace": {
+              "total": 496,
+              "added": 439,
+              "excluded": {
+                "ability": 10,
+                "duplicate": 6,
+                "learnset": 31,
+                "missing_moves": 10
+              }
+            }
+          },
+          "sha256": "c0fad099bc0d8e0a35607c67979a835d73090e377f417e0d7995b8727358d254"
+        }
+      }
+    },
+    "mb": {
+      "format": "M-B",
+      "modes": {
+        "doubles": {
+          "rule": null,
+          "file": "teams/doubles/mb.json",
+          "count": 852,
+          "sources": {
+            "vgcpastes": {
+              "total": 863,
+              "added": 729,
+              "excluded": {
+                "ability": 19,
+                "duplicate": 17,
+                "learnset": 1,
+                "missing_moves": 14,
+                "nature": 5,
+                "non_champions": 3,
+                "sp": 75
+              }
+            },
+            "battleteamtrace": {
+              "total": 181,
+              "added": 95,
+              "excluded": {
+                "ability": 5,
+                "cross_source": 76,
+                "duplicate": 3,
+                "learnset": 1,
+                "nature": 1
+              }
+            },
+            "pokemonchamp": {
+              "total": 37,
+              "added": 28,
+              "excluded": {
+                "ambiguous_form": 1,
+                "cross_source": 6,
+                "learnset": 1,
+                "sp": 1
+              },
+              "rejected": {
+                "231": "ambiguous_form",
+                "3164": "learnset",
+                "3211": "sp"
+              }
+            }
+          },
+          "sha256": "594e5f424d84fcead802bfbf17f063d8ae92e2c4480347dcfe9ec3e3a9e601c9"
+        },
+        "singles": {
+          "rule": null,
+          "file": "teams/singles/mb.json",
+          "count": 645,
+          "sources": {
+            "battleteamtrace": {
+              "total": 729,
+              "added": 634,
+              "excluded": {
+                "ability": 23,
+                "duplicate": 27,
+                "item_clause": 1,
+                "learnset": 32,
+                "missing_moves": 11,
+                "nature": 1
+              }
+            },
+            "pokemonchamp": {
+              "total": 11,
+              "added": 11,
+              "excluded": {}
+            }
+          },
+          "sha256": "00a893852d0054f531a51b2bf365426f038005be40048cf3e2ad60f434e337ea"
+        }
+      }
+    },
+    "mc": {
+      "format": "M-C",
+      "modes": {
+        "doubles": {
+          "rule": "mc",
+          "file": "teams/doubles/mc.json",
+          "count": 965,
+          "sources": {
+            "vgcpastes": {
+              "total": 1037,
+              "added": 729,
+              "excluded": {
+                "ability": 34,
+                "duplicate": 16,
+                "item_clause": 1,
+                "learnset": 2,
+                "missing_moves": 1,
+                "nature": 4,
+                "non_champions": 7,
+                "sp": 243
+              }
+            },
+            "battleteamtrace": {
+              "total": 276,
+              "added": 131,
+              "excluded": {
+                "ability": 7,
+                "cross_source": 128,
+                "duplicate": 6,
+                "learnset": 1,
+                "missing_moves": 1,
+                "nature": 1,
+                "size": 1
+              }
+            },
+            "pokemonchamp": {
+              "total": 174,
+              "added": 105,
+              "excluded": {
+                "ability": 2,
+                "ambiguous_form": 4,
+                "cross_source": 55,
+                "learnset": 6,
+                "moves": 2
+              },
+              "rejected": {
+                "3642": "learnset",
+                "3651": "learnset",
+                "3663": "ambiguous_form",
+                "3678": "ambiguous_form",
+                "4061": "moves",
+                "4199": "learnset",
+                "4459": "ability",
+                "4464": "ambiguous_form",
+                "4488": "ability",
+                "4621": "moves",
+                "4622": "learnset",
+                "4793": "ambiguous_form",
+                "4799": "learnset",
+                "4812": "learnset"
+              }
+            }
+          },
+          "sha256": "372ad354bf6232c767cd6ad71561dbc5362691357f245edc36156b75281e34c6"
+        },
+        "singles": {
+          "rule": "mc",
+          "file": "teams/singles/mc.json",
+          "count": 654,
+          "sources": {
+            "battleteamtrace": {
+              "total": 689,
+              "added": 619,
+              "excluded": {
+                "ability": 23,
+                "duplicate": 23,
+                "missing_moves": 20,
+                "missing_sets": 1,
+                "size": 3
+              }
+            },
+            "pokemonchamp": {
+              "total": 49,
+              "added": 35,
+              "excluded": {
+                "ability": 5,
+                "cross_source": 1,
+                "moves": 3,
+                "sp": 5
+              },
+              "rejected": {
+                "4028": "moves",
+                "4380": "sp",
+                "4465": "ability",
+                "4466": "ability",
+                "4470": "ability",
+                "4480": "sp",
+                "4486": "moves",
+                "4487": "moves",
+                "4490": "sp",
+                "4499": "sp",
+                "4500": "ability",
+                "4704": "sp",
+                "4769": "ability"
+              }
+            }
+          },
+          "sha256": "5659738cb408998a22221ddfba00a55e0b90215e8804958befc7d8eaa83f7d3b"
+        }
+      }
+    },
+    "md": {
+      "format": "M-D",
+      "modes": {
+        "doubles": {
+          "rule": "md",
+          "file": "teams/doubles/md.json",
+          "count": 282,
+          "sources": {
+            "vgcpastes": {
+              "total": 269,
+              "added": 258,
+              "excluded": {
+                "ability": 7,
+                "duplicate": 2,
+                "missing_moves": 1,
+                "sp": 1
+              }
+            },
+            "pokemonchamp": {
+              "total": 73,
+              "added": 24,
+              "excluded": {
+                "ability": 4,
+                "ambiguous_form": 1,
+                "cross_source": 41,
+                "learnset": 2,
+                "moves": 1
+              },
+              "rejected": {
+                "4857": "ability",
+                "4905": "ability",
+                "5108": "moves",
+                "5252": "learnset",
+                "5253": "ability",
+                "5479": "learnset",
+                "5493": "ambiguous_form",
+                "5513": "ability"
+              }
+            }
+          },
+          "sha256": "39e2e16398b31b6656f1753967593498fd1212decb81362ebfd5682e44d5dcf5"
+        },
+        "singles": {
+          "rule": "md",
+          "file": "teams/singles/md.json",
+          "count": 26,
+          "sources": {
+            "pokemonchamp": {
+              "total": 39,
+              "added": 26,
+              "excluded": {
+                "ability": 11,
+                "moves": 2
+              },
+              "rejected": {
+                "4873": "ability",
+                "4928": "ability",
+                "5110": "moves",
+                "5125": "moves",
+                "5172": "ability",
+                "5298": "ability",
+                "5305": "ability",
+                "5348": "ability",
+                "5349": "ability",
+                "5386": "ability",
+                "5390": "ability",
+                "5436": "ability",
+                "5516": "ability"
+              }
+            }
+          },
+          "sha256": "d6f7c87ccd71e8c1745a13558c3485769929a5602595c349740f4b9f67b1b211"
+        }
+      }
+    }
+  }
+}

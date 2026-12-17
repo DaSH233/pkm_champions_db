@@ -3,10 +3,13 @@ import csv
 from hashlib import sha256
 import json
 from pathlib import Path
+import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 REF = ROOT / 'tests/reference'
+sys.path.insert(0, str(ROOT))
+from scripts import catalog
 
 
 def rows(path):
@@ -34,69 +37,89 @@ def name(text):
 
 class Accuracy(unittest.TestCase):
     def test_form_keys_and_weights(self):
-        actual = indexed(rows(ROOT / 'pokemon/forms.csv'), 'id', 'form_id')
+        dex = load('pokemon/dex.json')
+        mapping = load('pokemon/game_to_battle.json')
+        profiles = load('battle/forms.json')
+        actual = {(k, f): profiles.get(mapping[k + ':' + f])
+                  for k, species in dex.items() for f in species['forms']}
         reference = indexed(rows(REF / 'weights.tsv'), 'dex_id', 'form_id')
         self.assertEqual(actual.keys(), reference.keys())
-        self.assertEqual(len(actual), 433)
+        self.assertEqual(len(actual), len(mapping))
         missing = set()
         for key, expected in reference.items():
-            weight = expected['weight_sch']
-            if weight == '-':
-                weight = ''
+            raw = expected['weight_sch']
+            weight = None if raw == '-' else int(raw.removesuffix('kg').replace('.', ''))
+            if weight is None:
                 missing.add(key)
-            self.assertEqual(actual[key]['weight_sch'], weight,
+            self.assertEqual(actual[key].get('weight_hg') if actual[key] else None, weight,
                              f"{key}, game weight index {expected['weight_index']}")
-        self.assertEqual(missing, {('670', f'{n:03}') for n in range(1, 5)} |
-                         {('778', '002'), ('778', '003')})
-        self.assertEqual(actual['479', '003']['form_sch'], '结冰洛托姆')
+        self.assertEqual(missing, {('0670', f'{n:03}') for n in range(1, 5)} |
+                         {('0778', '002'), ('0778', '003')})
+        self.assertEqual(dex['0479']['forms']['003']['labels']['zh'], '结冰洛托姆')
 
     def test_ability_ids_and_references(self):
-        abilities = indexed(rows(ROOT / 'battle/abilities.tsv'), 'id')
+        abilities = indexed(load('battle/abilities.json'), 'ability_id')
         self.assertEqual(abilities['076',]['name_en'], 'Air Lock')
         self.assertEqual(abilities['076',]['name_zh'], '气闸')
-        self.assertEqual(len(abilities), 318)
         for (key,) in abilities:
             self.assertRegex(key, r'^[0-9]{3}$')
-        actual = {k: r['name_zh'] for k, r in abilities.items() if r['in_text_export'] == '✔'}
+        actual = {k: r['name_zh'] for k, r in abilities.items() if r['in_text_export'] is True}
         reference = indexed(rows(REF / 'abilities.tsv'), 'id')
         self.assertEqual(actual, {k: r['name_zh'] for k, r in reference.items()})
-        for species in load('pokemon/dex.json').values():
-            for profile in [species['base_profile']] + [f['profile'] for f in species['forms'] if 'profile' in f]:
-                self.assertTrue(profile['abilities'])
-                self.assertFalse(set(profile['abilities']) - set(actual.values()), species['en'])
+        for form in load('battle/forms.json').values():
+            if form['status'] == 'unavailable':
+                self.assertEqual(set(form), {'status'})
+                continue
+            for ability in form['ability_ids'].values():
+                self.assertIn((ability,), actual)
 
     def test_species_and_form_profiles(self):
         dex = load('pokemon/dex.json')
-        names = indexed(rows(ROOT / 'pokemon/names.csv'), 'id')
-        self.assertEqual(set(dex), {k.zfill(4) for k, in names})
-        expected = indexed(rows(REF / 'profiles.tsv'), 'number', 'form')
+        names = indexed(rows(REF / 'names.tsv'), 'dex_id')
+        labels = indexed(rows(REF / 'form_labels.tsv'), 'dex_id', 'form_id')
+        self.assertEqual(set(dex), {k for k, in names})
+        expected = indexed(rows(REF / 'profiles.tsv'), 'dex_id', 'form_id')
+        mapping = load('pokemon/game_to_battle.json')
+        profiles = load('battle/forms.json')
         found = set()
         for number, species in dex.items():
-            self.assertEqual(number, species['number'])
-            base = names[f'{int(number):03}',]
-            for code, col in [('zh', 'name_sch'), ('ja', 'name_jpn'), ('en', 'name_usa')]:
-                self.assertEqual(name(species[code]), name(base[col]), number)
-            for form in species['forms']:
-                key = (number, form['form'])
-                self.assertNotIn(key, found)
+            self.assertEqual(number, species['dex_id'])
+            for lang in ('zh', 'ja', 'en'):
+                self.assertEqual(name(species['names'][lang]), name(names[number,][lang]), number)
+            for fid, form in species['forms'].items():
+                key = (number, fid)
+                self.assertEqual(form['form_id'], fid)
+                label = labels.pop(key)
+                self.assertEqual(form['labels'], {lang: label[lang] for lang in ('zh', 'en', 'ja')})
+                battle = mapping[number + ':' + fid]
+                if battle is None:
+                    self.assertEqual(form['status'], 'unconfirmed')
+                    continue
+                if profiles[battle]['status'] == 'unavailable':
+                    self.assertNotIn(key, expected)
+                    continue
                 found.add(key)
-                profile = form.get('profile', species['base_profile'])
-                for field in ('types', 'stats'):
-                    self.assertEqual(profile[field], list(map(int, expected[key][field].split(','))), key)
-                if form['normal_icon'] == 'Champions_0479F_Sprite.png':
-                    self.assertEqual(key, ('0479', '结冰洛托姆'))
+                for field in ('type_ids', 'stats'):
+                    self.assertEqual(profiles[battle][field], list(map(int, expected[key][field].split(','))), key)
+        self.assertFalse(labels)
         self.assertEqual(found, expected.keys())
 
     def test_move_parameters(self):
-        moves = indexed(rows(ROOT / 'battle/moves.tsv'), 'id')
-        reference = indexed(rows(REF / 'moves.tsv'), 'id')
+        moves = indexed(load('battle/moves.json'), 'move_id')
+        reference = indexed([dict(r, id=int(r['id'])) for r in rows(REF / 'moves.tsv')], 'id')
         self.assertEqual(moves.keys(), reference.keys())
+        lookup = load('battle/types.json')
         for key, fields in reference.items():
-            for field, value in fields.items():
-                self.assertEqual(name(moves[key][field]), value, f'{key}: {field}')
+            move = moves[key]
+            self.assertEqual(name(move['name_en']), fields['name_en'])
+            self.assertEqual(lookup['types'][str(move['type_id'])]['zh'], fields['type'])
+            self.assertEqual(lookup['categories'][str(move['category_id'])]['zh'], fields['category'])
+            self.assertEqual(move['max_pp'], int(fields['pp']))
+            self.assertEqual(move['power'], None if fields['power'] == '—' else int(fields['power']))
+            self.assertEqual(move['accuracy'], None if fields['accuracy'] == '—' else int(fields['accuracy'].rstrip('%')))
 
     def test_item_icon_mapping(self):
-        items = indexed(load('battle/held_items.json'), 'id')
+        items = indexed(load('battle/held_items.json'), 'item_id')
         reference = indexed(rows(REF / 'items.tsv'), 'id')
         self.assertEqual(items.keys(), reference.keys())
         icons = ROOT / 'icons/items'
@@ -111,17 +134,26 @@ class Accuracy(unittest.TestCase):
         icon_dir = ROOT / 'icons/pokemon'
         index = indexed(rows(icon_dir / 'manifest.tsv'), 'kind', 'filename')
         referenced = set()
+        labels = indexed(rows(REF / 'form_labels.tsv'), 'dex_id', 'form_id')
         for number, species in load('pokemon/dex.json').items():
-            for form in species['forms']:
-                for kind in ('normal', 'shiny'):
-                    filename = form[kind + '_icon']
-                    self.assertTrue(filename.startswith(f'Champions_{number}'), filename)
-                    referenced.add((kind, filename))
+            for fid, form in species['forms'].items():
+                icons = labels[number, fid]['normal_icons']
+                expected = dict(v.split(':', 1) for v in icons.split(',') if v != '-')
+                self.assertEqual(expected.keys(), form['appearances'].keys())
+                for variant, appearance in form['appearances'].items():
+                    normal = appearance['normal_icon']
+                    self.assertEqual(normal, expected[variant])
+                    self.assertTrue(normal.startswith(f'Champions_{number}'), normal)
+                    self.assertEqual(appearance['shiny_icon'], normal.replace('_Sprite', '_s_Sprite'))
+                    for kind in ('normal', 'shiny'):
+                        referenced.add((kind, appearance[kind + '_icon']))
         self.assertEqual(referenced, index.keys())
         self.assertEqual(referenced, {(p.parent.name, p.name) for p in icon_dir.glob('*/*.png')})
 
     def test_type_matchups(self):
-        chart = load('battle/typechart.json')
+        types = load('battle/types.json')['types']
+        chart = {types[a]['en']: {types[b]['en']: v for b, v in row.items()}
+                 for a, row in load('battle/typechart.json').items()}
         expected = rows(REF / 'typechart.tsv')
         self.assertEqual(len(expected), 18)
         self.assertEqual(set(chart), {r['attack'] for r in expected} | {'stellar'})
@@ -134,26 +166,20 @@ class Accuracy(unittest.TestCase):
                 self.assertEqual(actual.get(defense, 1), float(value), f'{attack} -> {defense}')
 
     def test_battle_text_export(self):
-        path = ROOT / 'battle/text.csv'
-        text = rows(path)
+        path = ROOT / 'sources/text.csv'
+        text = load('battle/text.json')
+        self.assertEqual(len(text), len(rows(path)))
+        for original, value in zip(rows(path), text):
+            self.assertEqual(value['original_text'], original['original_text'])
+            self.assertEqual(value['text_infos'], json.loads(original['text_infos_json']))
         for column in ('index', 'label_name', 'label_hash'):
             indexed(text, 'dataset', column)
         # Raw Android export, independent of the package file manifest.
         self.assertEqual(sha256(path.read_bytes().replace(b'\r\n', b'\n')).hexdigest(),
-                         'c9d897f55885a94e46a5e10253d489dc7921819dbe44e45636f69b37b31e44d6')
+                         load('sources.lock.json')['files']['sources/text.csv'])
 
     def test_manifest_counts(self):
-        dex = load('pokemon/dex.json')
-        counts = dict(species=len(dex), forms=sum(len(row['forms']) for row in dex.values()),
-                      names=len(rows(ROOT / 'pokemon/names.csv')),
-                      form_labels_and_weights=len(rows(ROOT / 'pokemon/forms.csv')),
-                      moves=len(rows(ROOT / 'battle/moves.tsv')),
-                      abilities=len(rows(ROOT / 'battle/abilities.tsv')),
-                      held_items=len(load('battle/held_items.json')),
-                      battle_text=len(rows(ROOT / 'battle/text.csv')),
-                      pokemon_icons=len(list((ROOT / 'icons/pokemon').glob('*/*.png'))),
-                      item_icons=len(list((ROOT / 'icons/items').glob('*.png'))))
-        self.assertEqual(counts, load('manifest.json')['counts'])
+        self.assertEqual(catalog.counts(), load('manifest.json')['counts'])
 
 
 if __name__ == '__main__':

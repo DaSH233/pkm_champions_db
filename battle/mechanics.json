@@ -1,0 +1,116 @@
+{
+  "stats": {
+    "sp_per_stat": 32,
+    "sp_total": 66,
+    "fixed_iv": 31,
+    "max_moves": 4
+  },
+  "damage": {
+    "spread_q12": 3072,
+    "stab_q12": 6144,
+    "crit_numerator": 3,
+    "crit_denominator": 2,
+    "crit_denominators": [
+      24,
+      8,
+      2,
+      1
+    ],
+    "roll_min": 85,
+    "roll_max": 100,
+    "screens_doubles_q12": 2732,
+    "screens_singles_q12": 2048,
+    "hit_distribution": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      4,
+      4,
+      4,
+      5,
+      5,
+      5
+    ]
+  },
+  "status": {
+    "burn_divisor": 16,
+    "burn_attack_q12": 2048,
+    "poison_divisor": 8,
+    "toxic_divisor": 16,
+    "toxic_step": 1,
+    "toxic_max": 15,
+    "paralysis_speed_percent": 50,
+    "paralysis_chance": [
+      1,
+      8
+    ],
+    "sleep_checks": [
+      2,
+      3,
+      3
+    ],
+    "freeze_checks": 3,
+    "thaw_chance": [
+      1,
+      4
+    ],
+    "confusion_min_checks": 2,
+    "confusion_max_checks": 5,
+    "axe_kick_min_checks": 3,
+    "confusion_chance": [
+      33,
+      100
+    ],
+    "confusion_power": 40
+  },
+  "weather": {
+    "weather_turns": 5,
+    "weather_extended_turns": 8,
+    "sand_divisor": 16,
+    "weather_boost_q12": 6144,
+    "weather_weaken_q12": 2048,
+    "sand_sp_def_q12": 6144,
+    "snow_def_q12": 6144
+  },
+  "terrain": {
+    "terrain_turns": 5,
+    "terrain_extended_turns": 8,
+    "grassy_heal_divisor": 16,
+    "electric_boost_q12": 5325,
+    "psychic_boost_q12": 5325,
+    "grassy_boost_q12": 5325,
+    "grassy_weaken_q12": 2048,
+    "misty_dragon_q12": 2048
+  },
+  "conditions": {
+    "protect_factor": 3,
+    "protect_max_stage": 6,
+    "salt_cure_divisor": 16,
+    "salt_cure_weak_divisor": 8,
+    "salt_cure_weak_types": [
+      10,
+      8
+    ],
+    "screen_turns": 5,
+    "screen_extended_turns": 8,
+    "tailwind_turns": 4,
+    "tailwind_speed_q12": 8192,
+    "room_turns": 5,
+    "binding_divisor": 8,
+    "binding_min_turns": 4,
+    "binding_max_turns": 5,
+    "locked_min_turns": 2,
+    "locked_max_turns": 3
+  }
+}

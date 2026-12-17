@@ -1,0 +1,185 @@
+{
+  "source": "https://www.pokemon-zone.com/champions/ranked-seasons/",
+  "seasons": {
+    "m01": {
+      "regulation": "ma",
+      "start": "2026-04-08",
+      "reference_date": "2026-05-13",
+      "count": 213,
+      "modes": {
+        "singles": {
+          "url": "https://www.pokemon-zone.com/champions/ranked-seasons/ssn1_rs177501629259kmzbny/",
+          "first": "Garchomp",
+          "move": "Earthquake",
+          "pct": 99
+        },
+        "doubles": {
+          "url": "https://www.pokemon-zone.com/champions/ranked-seasons/ssn1_rd177501714634kytugu/",
+          "first": "Sneasler",
+          "move": "Close Combat",
+          "pct": 99.4
+        }
+      }
+    },
+    "m02": {
+      "regulation": "ma",
+      "start": "2026-05-13",
+      "reference_date": "2026-06-17",
+      "count": 213,
+      "modes": {
+        "singles": {
+          "url": "https://www.pokemon-zone.com/champions/ranked-seasons/ssn2_rs177820831298wwjdmj/",
+          "first": "Garchomp",
+          "move": "Earthquake",
+          "pct": 99.2
+        },
+        "doubles": {
+          "url": "https://www.pokemon-zone.com/champions/ranked-seasons/ssn2_rd177820853861ddsfrl/",
+          "first": "Basculegion",
+          "move": "Last Respects",
+          "pct": 99.8
+        }
+      }
+    },
+    "m03": {
+      "regulation": "mb",
+      "start": "2026-06-17",
+      "reference_date": "2026-07-08",
+      "count": 235,
+      "modes": {
+        "singles": {
+          "url": "https://www.pokemon-zone.com/champions/ranked-seasons/ssn3_rs178066986988lmoqpm/",
+          "first": "Garchomp",
+          "move": "Earthquake",
+          "pct": 99.4
+        },
+        "doubles": {
+          "url": "https://www.pokemon-zone.com/champions/ranked-seasons/ssn3_rd178067007232hvldwg/",
+          "first": "Garchomp",
+          "move": "Dragon Claw",
+          "pct": 88.3
+        }
+      }
+    },
+    "m04": {
+      "regulation": "mb",
+      "start": "2026-07-08",
+      "reference_date": "2026-08-05",
+      "count": 235,
+      "modes": {
+        "singles": {
+          "url": "https://www.pokemon-zone.com/champions/ranked-seasons/ssn4_rs178289804983hadfbv/",
+          "first": "Garchomp",
+          "move": "Earthquake",
+          "pct": 99.3
+        },
+        "doubles": {
+          "url": "https://www.pokemon-zone.com/champions/ranked-seasons/ssn4_rd178289865727xkrgpg/",
+          "first": "Garchomp",
+          "move": "Dragon Claw",
+          "pct": 82.6
+        }
+      }
+    },
+    "m05": {
+      "regulation": "mb",
+      "start": "2026-08-05",
+      "reference_date": "2026-09-09",
+      "count": 235,
+      "modes": {
+        "singles": {
+          "url": "https://www.pokemon-zone.com/champions/ranked-seasons/ssn5_rs178402365238qpefxb/",
+          "first": "Garchomp",
+          "move": "Earthquake",
+          "pct": 99.2
+        },
+        "doubles": {
+          "url": "https://www.pokemon-zone.com/champions/ranked-seasons/ssn5_rd178402410092ajspur/",
+          "first": "Kingambit",
+          "move": "Sucker Punch",
+          "pct": 99
+        }
+      }
+    },
+    "m06": {
+      "regulation": "mc",
+      "start": "2026-09-09",
+      "reference_date": "2026-10-07",
+      "count": 262,
+      "modes": {
+        "singles": {
+          "url": "https://www.pokemon-zone.com/champions/ranked-seasons/ssn6_rs178713870219xeaaio/",
+          "first": "Garchomp",
+          "move": "Earthquake",
+          "pct": 69.3
+        },
+        "doubles": {
+          "url": "https://www.pokemon-zone.com/champions/ranked-seasons/ssn6_rd178713989559pruusy/",
+          "first": "Rillaboom",
+          "move": "Grassy Glide",
+          "pct": 97.3
+        }
+      }
+    },
+    "m07": {
+      "regulation": "mc",
+      "start": "2026-10-07",
+      "reference_date": "2026-11-04",
+      "count": 262,
+      "modes": {
+        "singles": {
+          "url": "https://www.pokemon-zone.com/champions/ranked-seasons/ssn7_rs178955680104qaiodg/",
+          "first": "Garchomp",
+          "move": "Earthquake",
+          "pct": 66.3
+        },
+        "doubles": {
+          "url": "https://www.pokemon-zone.com/champions/ranked-seasons/ssn7_rd178955699247abqova/",
+          "first": "Sneasler",
+          "move": "Close Combat",
+          "pct": 99.1
+        }
+      }
+    },
+    "m08": {
+      "regulation": "mc",
+      "start": "2026-11-04",
+      "reference_date": "2026-12-02",
+      "count": 262,
+      "modes": {
+        "singles": {
+          "url": "https://www.pokemon-zone.com/champions/ranked-seasons/ssn8_rs179091661073gghbfx/",
+          "first": "Garchomp",
+          "move": "Earthquake",
+          "pct": 75.2
+        },
+        "doubles": {
+          "url": "https://www.pokemon-zone.com/champions/ranked-seasons/ssn8_rd179116827354ytedny/",
+          "first": "Sneasler",
+          "move": "Close Combat",
+          "pct": 99.2
+        }
+      }
+    },
+    "m09": {
+      "regulation": "md",
+      "start": "2026-12-02",
+      "reference_date": "2026-12-14",
+      "count": 288,
+      "modes": {
+        "singles": {
+          "url": "https://www.pokemon-zone.com/champions/ranked-seasons/singles/",
+          "first": "Primarina",
+          "move": "Moonblast",
+          "pct": 99.1
+        },
+        "doubles": {
+          "url": "https://www.pokemon-zone.com/champions/ranked-seasons/doubles/",
+          "first": "Rillaboom",
+          "move": "Grassy Glide",
+          "pct": 98.1
+        }
+      }
+    }
+  }
+}

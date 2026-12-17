@@ -1,4 +1,4 @@
-section	id	name_zh	name_ja	name_en	description	common_count	hidden_count	in_text_export
+section	ability_id	name_zh	name_ja	name_en	description	common_count	hidden_count	in_text_export
 第三世代引入特性	001	恶臭	あくしゅう	Stench	用招式给予伤害时， 有10%的机率会让对手畏缩。	6	3	✔
 第三世代引入特性	002	降雨	あめふらし	Drizzle	自出场时起，在5回合内 会变为下雨状态。	2	1	✔
 第三世代引入特性	003	加速	かそく	Speed Boost	回合结束时，速度会提高1阶。 在替换出场的回合，速度不会提高。	4	10	✔

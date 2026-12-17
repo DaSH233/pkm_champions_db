@@ -1,0 +1,7 @@
+Teams by their respective creators. Data sources include the VGCPastes Repository.
+https://docs.google.com/spreadsheets/d/1axlwmzPA49rYkqXh7zHvAtSP-TKbM0ijGYBPRflLSWw/
+Parsed team packs from MunchStats: https://github.com/PizzaTimeJoshua/munchstats/tree/teams-data/app
+VGCPastes originals: https://pokepast.es/{paste}
+BattleTeamTrace: https://battleteamtrace.goriwaku.com/p/threats (public lineups by regulation)
+口袋训练家图鉴: https://www.pokemonchamp.club/teams/{id}/ (public high-ranked team listings)
+Source IDs are retained for matching teams. Filtered counts do not measure ladder usage.

@@ -1,0 +1,46 @@
+{
+  "status_immunity": {
+    "brn": [9], "par": [12], "frz": [14], "psn": [3, 8], "tox": [3, 8], "slp": []
+  },
+  "type_rules": {
+    "powder_immune": [11],
+    "toxic_always_hits": [3],
+    "toxic_spikes_absorb": [3],
+    "prankster_immune": [16],
+    "escape_trapping": [7],
+    "leech_seed_immune": [11],
+    "thaw_on_hit": [9],
+    "stealth_rock_type": 5
+  },
+  "weather": {
+    "sun": {"boost": 9, "weaken": 10, "ball": 9, "extend": "284", "prevent": ["frz"]},
+    "rain": {"boost": 10, "weaken": 9, "ball": 10, "extend": "285", "always_hit": [87, 542]},
+    "sand": {"immune": [5, 4, 8], "sp_def": 5, "ball": 5, "extend": "283"},
+    "snow": {"defense": 14, "ball": 14, "extend": "282", "always_hit": [59]}
+  },
+  "terrain": {
+    "electric": {"boost": 12, "pulse": 12, "prevent": ["slp"], "block_yawn": true},
+    "grassy": {"boost": 11, "pulse": 11, "weaken_moves": [89, 523]},
+    "psychic": {"boost": 13, "pulse": 13, "block_priority": true},
+    "misty": {"weaken": 15, "pulse": 17, "prevent": ["brn", "par", "frz", "psn", "tox", "slp"], "block_confusion": true},
+    "extend": "879"
+  },
+  "screen_extender": "269",
+  "fling": {"273": "brn", "236": "par", "245": "psn", "272": "tox", "221": "flinch"},
+  "berry_cures": {
+    "149": ["par"], "150": ["slp"], "151": ["psn", "tox"], "152": ["brn"],
+    "153": ["frz"], "156": ["confusion"], "157": ["brn", "par", "frz", "psn", "tox", "slp", "confusion"]
+  },
+  "mental_herb": ["attract", "taunt", "encore", "torment", "disable", "heal_block"],
+  "move_rules": {
+    "always_crit": "willCrit",
+    "target_attack": "overrideOffensivePokemon",
+    "offensive_defense": "overrideOffensiveStat",
+    "defensive_defense": "overrideDefensiveStat",
+    "ignore_defensive": "ignoreDefensive",
+    "ignore_evasion": "ignoreEvasion",
+    "ignore_burn": [263],
+    "check_status_immunity": [86],
+    "ignore_type_immunity": [165]
+  }
+}

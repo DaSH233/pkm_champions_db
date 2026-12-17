@@ -1,0 +1,5 @@
+{
+  "format": "M-D",
+  "extends": "md",
+  "mega": false
+}

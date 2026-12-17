@@ -12,7 +12,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import download
-from scripts import rules
+from scripts import rules, catalog as db, changes, derive, team_pool, export_protocol
 
 DIST = ROOT / "dist"
 
@@ -30,14 +30,34 @@ def read(name):
     return raw if path.suffix in (".png", ".webp") else raw.replace(b"\r\n", b"\n")
 
 
+def refresh_core(version):
+    """Refresh only core and icon digests after reviewing changes to the source tables."""
+    lock = derive.generate(write=True)
+    meta = load("manifest.json")
+    meta["game_build"] = "{version} ({build})".format(**lock["game"])
+    meta["sources_sha256"] = db.digest(lock)
+    sources = {}
+    for folder in ("pokemon", "battle", "icons"):
+        for p in sorted((ROOT / folder).rglob("*")):
+            key = p.relative_to(ROOT).as_posix()
+            if (p.is_file() and p.suffix != ".md" and not key.startswith("battle/rules/")
+                    and key not in rules.mechanics.RESOURCES):
+                sources[key] = sha256(read(key)).hexdigest()
+    meta.update(schema=7, version=download.version(version), counts=db.counts(), files=dict(sorted(sources.items())))
+    (ROOT / "manifest.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+
+
 def sources():
     data = load("manifest.json")
     catalog = load("battle/rules/manifest.json")
     config = load("release.json")
-    if data["schema"] != 2 or rules.build(catalog["version"]) != catalog:
+    lock = derive.generate()
+    if (data["schema"] != 7 or rules.build(catalog["version"]) != catalog
+            or data["game_build"] != "{version} ({build})".format(**lock["game"])
+            or data["sources_sha256"] != db.digest(lock)):
         raise ValueError("Stale manifest or incompatible rules")
     versions = dict(core=data["version"], icons=config["icons"],
-                    rules=catalog["version"], full=config["bundle"])
+                    rules=catalog["version"], teams=config["teams"], full=config["bundle"])
     parts = {k: {} for k in versions}
     checks = dict(data["files"])
     rule_files = {"battle/rules/" + k: v for k, v in catalog["files"].items()}
@@ -63,13 +83,20 @@ def sources():
     if actual != expected or not all(parts[k] for k in ("core", "icons", "rules")):
         raise ValueError(f"Check package contents: {actual ^ expected}")
     parts["rules"]["battle/rules/manifest.json"] = read("battle/rules/manifest.json")
-    parts["full"] = {**parts["core"], **parts["icons"], **parts["rules"],
+    parts["teams"].update(team_pool.verified_files())
+    parts["teams"]["teams/NOTICE.txt"] = read("teams/NOTICE.txt")
+    parts["full"] = {**parts["teams"], **parts["core"], **parts["icons"], **parts["rules"],
                      "manifest.json": read("manifest.json")}
     return versions, parts
 
 
-def build(dest):
+def build(dest, previous=None):
     versions, parts = sources()
+    dest.mkdir(parents=True, exist_ok=True)
+    changes.report(dest, parts["full"], versions["full"], previous)
+    (dest / "reports").mkdir(exist_ok=True)
+    (dest / "reports/coverage.json").write_bytes(download.encoded(rules.coverage()))
+    (dest / "reports/parameters.md").write_bytes(export_protocol.manual().encode())
     index = {"schema": 3, "bundle": versions["full"], "packages": {}}
     for name, files in parts.items():
         ver = versions[name]
@@ -84,7 +111,7 @@ def build(dest):
                 z.writestr(info, raw, compress_type=ZIP_DEFLATED, compresslevel=6)
         entry = dict(version=ver, url=download.url(name, ver), bytes=path.stat().st_size,
                      sha256=sha256(path.read_bytes()).hexdigest())
-        if name == "rules":
+        if name in ("rules", "teams"):
             entry["requires_core"] = versions["core"]
         index["packages"][name] = entry
         (folder / "manifest.json").write_bytes(download.encoded({
@@ -126,8 +153,9 @@ def publish(index, tag):
             print("Reusing", ref)
             continue
         if ref in tags:
-            paths = {"core": ["pokemon", "battle/*.tsv", "battle/*.csv", "battle/held_items.json"],
-                     "icons": ["icons"], "rules": ["battle/rules", "battle/typechart.json"],
+            paths = {"core": ["pokemon", "battle", ":(exclude)battle/rules",
+                              *[":(exclude)" + r for r in rules.mechanics.RESOURCES]],
+                     "icons": ["icons"], "teams": ["teams", "sources/vgcpastes", "sources/battleteamtrace.json.gz", "sources/pokemonchamp.json.gz"], "rules": ["battle/rules", *rules.mechanics.RESOURCES],
                      "full": ["."]}[name]
             if run("git", "diff", "--name-only", ref, "HEAD", "--", *paths):
                 raise ValueError(f"{ref} points to different data")
@@ -144,8 +172,14 @@ def publish(index, tag):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--publish", metavar="BUNDLE_TAG")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--publish", metavar="BUNDLE_TAG")
+    mode.add_argument("--refresh-core", metavar="VERSION")
+    parser.add_argument('--previous', type=Path, help='Compare against this earlier complete bundle')
     args = parser.parse_args()
-    index = build(DIST)
+    if args.refresh_core:
+        refresh_core(args.refresh_core)
+        sys.exit(0)
+    index = build(DIST, args.previous)
     if args.publish:
         publish(index, args.publish)

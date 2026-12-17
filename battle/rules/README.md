@@ -1,28 +1,43 @@
-# 双打规则包
+# 单双打共用赛季规则 3.0.0
 
-基础数据由根目录 manifest.json 锁定，战斗规则及参考属性表由本目录 manifest.json 独立锁定。文件摘要均为 SHA-256，计算前将 CRLF 转成 LF。rules-v1.0.3 对应基础数据 1.3.1-r4，三套预设的结算规则保持不变。
+规则清单使用 schema 4、capability 6，依赖 core 1.3.1-r10。默认包由 manifest.json 的 default 指定。各赛季使用独立的白名单。下面的数量按战斗键和唯一编号统计。
 
-| 包名 | 作用 |
-|---|---|
-| md | M-D 闭表，六选四，允许超级进化，回合上限 120 |
-| mc | M-C 闭表，六选四，允许超级进化，回合上限 120 |
-| lab | M-D 上的实验配置，含 Solar Pulse、Ember Guard、Dawn Charm 和低 HP 基础伤害加成 |
+| 基础包 | 赛季 | 可登记形态 | 招式 | 特性 | 道具 | 超级进化 |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| md | M-D | 289 | 520 | 213 | 178 | 允许 |
+| mc | M-C | 263 | 510 | 202 | 166 | 允许 |
 
-mc 和 md 选择引擎已有赛季。lab 是自定义实验，使用新名称需要对应的队伍。引擎不会根据描述文本自动生成效果。battle/typechart.json 以攻击属性为行、防御属性为列，省略倍率 1，含 18 个常规属性和 stellar 占位行，仅供特征计算和检查，实际结算由模拟器处理。
+两套基础包均为闭表、等级 50、登记六只，物种和道具不可重复，最多 120 回合。规则包不再保存 bring。引擎按对战模式决定选出数量、场上位置、目标与结算。预设 no_mega 继承 md 并关闭超级进化，lab 继承 md 并增加三项实验定义和低 HP 伤害加成。
 
-在本库根目录用 Python 3.10+ 及 [pkm-battle-engine 0.2.0](https://github.com/DaSH233/pkm_battle_engine/releases/tag/v0.2.0) 加载规则。
+[参数协议](../parameter_protocol.json) 约束各规则共享的数值。修改方法见[维护说明](../../RELEASING.md#参数协议与效果维护)。协议文件随规则打包，校验器只从本地源码加载。
 
-```python
-from pkm_battle_engine import BattleRules
-rules = BattleRules.parse({"rule_pack": "lab"}, db_dir=".")
-print(rules.snapshot()["sha256"])
-```
+[战斗关系](../interactions.json) 按属性、招式和道具编号关联结算规则，各赛季共用。超级进化形态取自 [形态变化表](../../pokemon/form_changes.json) 中的 mega 目标。赛季的 `mega` 控制能否发动，组队资格仍只看可登记白名单。
 
-新增包使用扁平 JSON 文件，显式填写 format，不能嵌套 rule_pack。用 {"lua":"lab_damage"} 引用同目录脚本。每个脚本至少由一个包引用。[字段及限制](https://github.com/DaSH233/pkm_battle_engine/blob/v0.2.0/docs/battle-rules.md)由模拟器维护。
+## 组队准入
 
-```sh
-python3 scripts/rules.py
-python3 scripts/rules.py --compile
-```
+基础包的 `allow` 必须包含四组编号。新增资料默认不可参赛，须逐个赛季明确加入。空数组表示该组不放行任何编号。道具列表为空时仍可不携带道具。
 
-第一条仅依赖标准库，第二条还会用指定 SDK 解析所有规则并验证快照。修改后用 python3 scripts/rules.py --write 新版本号 --compile 重建清单并复核。规则文件、脚本和清单一同提交。
+| 字段 | 编号类型 | 示例 |
+| --- | --- | --- |
+| forms | 完整战斗键字符串 | `"0658:000"` |
+| moves | 招式整数 | `157` |
+| abilities | 三位特性字符串 | `"001"` |
+| items | 道具字符串 | `"149"` |
+
+1. 输入原始游戏键时只查一次 pokemon/game_to_battle.json。缺少映射应报错，值为 null 时拒绝登记。共用战斗数据的外观共用准入资格。
+2. 检查 battle/eligibility.json。无法参赛的普通花叶蒂和只能在战斗中变身的形态不能直接登记。
+3. 检查四组白名单、该形态的学习表和可用特性，再检查整队限制。M-C 放行普通甲贺忍蛙 0658:000，未放行牵绊变身 0658:001。没有按全国编号放行整个物种的通配符。
+
+`mega` 是单独的布尔开关。开启时仍须满足形态和道具等条件，每方每场最多一次。关闭后可携带白名单中的超级石，不能选择或执行超级进化。白名单约束登记时的形态。
+
+## 形态与效果
+
+战斗中才出现的 94 个形态不进入 forms 白名单。全部 96 条变化由 pokemon/form_changes.json 提供，超级石或特性引用同一条关系。效果表覆盖 228 个实际使用的特性，含变身后取得的特性。具体参数与执行边界见 [SCHEMA.md](../../SCHEMA.md)。
+
+## 预设与校验
+
+预设只允许继承一层，沿用基础赛季的白名单、队伍规模、等级和重复限制。实验定义在包内使用带命名空间的 id，validate_as_id 引用用于准入的正式编号。效果以 id 引用定义，name 仅供显示。实验招式的 base_pp 是基础 PP。
+
+在仓库根目录运行 `python3 -B scripts/rules.py` 检查基础包依赖、规则引用、属性表、机制参数、招式效果和 Lua 脚本摘要。该命令不执行 Lua。来源锁逐赛季记录白名单摘要。上游原始限制仅供来源核对。更新流程见 [RELEASING.md](../../RELEASING.md)。
+
+每套规则最多 32 个自定义定义和 128 个处理器，同一对象同一事件只能注册一次。招式支持 after_hit，特性和道具支持 on_switch_in、turn_end、before_damage、on_attack。chance 取整数 0–100。伤害事件只能对自身使用一次 multiply_damage，倍率为 1–400 的整数百分数。其他事件可包含 1–8 个动作，支持 apply_status、change_stat、heal。能力等级变化为非零的 −6 到 6，回复为 1–100 的整数百分数。清单与规则检查不执行 Lua，运行时行为由引擎验证。

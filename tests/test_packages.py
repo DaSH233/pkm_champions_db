@@ -1,5 +1,6 @@
 from hashlib import sha256
 import json
+import re
 from pathlib import Path
 import tempfile
 import unittest
@@ -44,8 +45,43 @@ class Packages(unittest.TestCase):
         self.assertNotIn("数据说明", readme)
         self.assertNotIn("versions.json", readme)
         self.assertNotIn("download.py", readme)
+        public, _, preview = readme.partition("## 本地预览 ")
+        if preview:
+            self.assertEqual(preview.splitlines()[0], self.index["bundle"])
         for name, entry in self.index["packages"].items():
-            self.assertIn(f"[{name}.zip · {entry['version']}]({entry['url']})", readme)
+            link = re.search(rf"\[{name}\.zip · ([^]]+)\]\(([^)]+)\)", public)
+            if name == "teams" and preview:
+                self.assertIsNone(link)  # first local preview, no public release yet
+            else:
+                self.assertIsNotNone(link)
+                self.assertEqual(link[2], download.url(name, download.version(link[1])))
+            if preview:
+                self.assertIn(f"[{name}.zip · {entry['version']}](dist/{name}/{name}.zip)", preview)
+                self.assertTrue((self.dist / name / (name + ".zip")).is_file())
+            else:
+                self.assertEqual(link[2], entry["url"])
+
+    def test_teams_is_optional_and_independently_pinned(self):
+        version = self.index['packages']['teams']['version']
+        download.pin(self.lock, ['teams@'+version])
+        root = download.sync(self.lock,self.cache)
+        for name in ['manifest.json', 'NOTICE.txt']:
+            self.assertEqual((root/'teams'/name).read_bytes(), release.read('teams/'+name))
+        for mode in ('singles', 'doubles'):
+            for reg in ('ma', 'mb', 'mc', 'md'):
+                path = f'teams/{mode}/{reg}.json'
+                self.assertEqual((root/path).read_bytes(), release.read(path))
+                self.assertFalse((root/f'teams/{reg}.json').exists())
+        self.assertFalse((root/'teams/templates.json').exists())
+        self.assertFalse((root/'battle').exists())
+        download.pin(self.lock, ['core','rules'])
+        self.assertFalse((download.sync(self.lock,self.cache)/'teams').exists())
+        download.pin(self.lock, ['core','rules','teams'])
+        self.assertTrue((download.sync(self.lock,self.cache)/'teams/doubles/md.json').exists())
+        lock = json.loads(self.lock.read_bytes())
+        lock['packages']['teams']['requires_core']='2.0.0'
+        with self.assertRaises(ValueError):
+            download.validate(lock)
 
     def test_round_trip(self):
         download.pin(self.lock, ["core", "rules"], self.index["bundle"])
@@ -54,6 +90,27 @@ class Packages(unittest.TestCase):
         self.assertTrue((root / "battle/rules/lab_damage.lua").exists())
         self.assertEqual((root / "pokemon/dex.json").read_bytes(), release.read("pokemon/dex.json"))
         self.assertEqual(len(self.calls), 3)
+        dex = json.loads((root / "pokemon/dex.json").read_bytes())
+        mapping = json.loads((root / "pokemon/game_to_battle.json").read_bytes())
+        self.assertNotIn("battle_form_id", dex["0670"]["forms"]["005"])
+        self.assertEqual(set(mapping), {n+":"+f for n, s in dex.items() for f in s["forms"]})
+        for name in ("moves.json", "abilities.json", "text.json"):
+            self.assertTrue((root / "battle" / name).is_file())
+        self.assertFalse((root / "sources").exists())
+        self.assertIsNone(mapping["0778:002"])
+        profiles = json.loads((root / "battle/forms.json").read_bytes())
+        self.assertEqual(profiles["0359:002"]["stats"][-1], 151)
+        self.assertEqual(mapping["0670:001"], "0670:000")
+        self.assertEqual(mapping["0670:005"], "0670:001")
+        self.assertEqual(profiles["0670:000"], {"status": "unavailable"})
+        self.assertEqual(profiles["0670:001"]["status"], "selectable")
+        self.assertEqual(profiles["0670:002"]["status"], "battle_only")
+        self.assertEqual(mapping["0676:007"], "0676:000")
+        self.assertIn("0676:000", profiles)
+        self.assertNotIn("0676:007", profiles)
+        self.assertFalse((root / "pokemon/forms.csv").exists())
+        self.assertIn("0727:000", json.loads((root / "battle/learnsets.json").read_bytes()))
+        self.assertEqual(json.loads((root / "battle/rules/manifest.json").read_bytes())["schema"], 4)
         original = self.lock.read_bytes()
         download.pin(self.lock, ["core"])
         self.assertFalse((download.sync(self.lock, self.cache) / "battle/rules").exists())

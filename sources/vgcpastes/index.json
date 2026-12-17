@@ -1,0 +1,50 @@
+{
+  "api_version": 1,
+  "kind": "teams",
+  "repos": [
+    {
+      "bytes": 233766,
+      "file": "champions-ma.json.gz",
+      "format": "gen9championsvgc2026regma",
+      "id": "champions-ma",
+      "name": "Champions M-A",
+      "reg": "ma",
+      "revision": "484472e292f4135c",
+      "teams": 1104,
+      "with_sets": 1104
+    },
+    {
+      "bytes": 184127,
+      "file": "champions-mb.json.gz",
+      "format": "gen9championsvgc2026regmb",
+      "id": "champions-mb",
+      "name": "Champions M-B",
+      "reg": "mb",
+      "revision": "9c79346a3822998c",
+      "teams": 863,
+      "with_sets": 863
+    },
+    {
+      "bytes": 205073,
+      "file": "champions-mc.json.gz",
+      "format": "gen9championsvgc2026regmc",
+      "id": "champions-mc",
+      "name": "Champions M-C",
+      "reg": "mc",
+      "revision": "fe5ffc47376c15a6",
+      "teams": 1037,
+      "with_sets": 1037
+    },
+    {
+      "bytes": 62560,
+      "file": "champions-md.json.gz",
+      "format": "gen9championsvgc2026regmd",
+      "id": "champions-md",
+      "name": "Champions M-D",
+      "reg": "md",
+      "revision": "77e7315fe7d3b126",
+      "teams": 269,
+      "with_sets": 269
+    }
+  ]
+}

@@ -1,13 +1,19 @@
 {
-  "schema": 2,
+  "schema": 7,
   "repository": "https://github.com/DaSH233/pkm_champions_db.git",
-  "version": "1.3.1-r4",
+  "version": "1.3.1-r10",
   "game_build": "1.3.1 (4119)",
   "counts": {
     "species": 254,
-    "forms": 425,
-    "names": 254,
-    "form_labels_and_weights": 433,
+    "forms": 433,
+    "battle_forms": 384,
+    "cosmetic_aliases": 47,
+    "selectable": 289,
+    "battle_only": 94,
+    "unconfirmed": 2,
+    "unavailable": 4,
+    "form_changes": 96,
+    "learnable_pairs": 17538,
     "moves": 835,
     "abilities": 318,
     "held_items": 178,
@@ -16,10 +22,15 @@
     "item_icons": 178
   },
   "files": {
-    "battle/abilities.tsv": "2334db897a554af8d06850271fc2ac300194e921a8c4c7244cc997b5fe5e986e",
-    "battle/held_items.json": "e1e9dbf406c106c2f54af31692bf97e017f01d5700eda6e114c01a0b238ce6b5",
-    "battle/moves.tsv": "f2ce144c89bf130418dd8847caff121a45633e52f1ebc886171fa6de3b7c8d5a",
-    "battle/text.csv": "c9d897f55885a94e46a5e10253d489dc7921819dbe44e45636f69b37b31e44d6",
+    "battle/NOTICE.txt": "b2002a9fd52ba8db3783a05fbdebfb09c34fd09513b90f6b390a2c0dfbc93ed0",
+    "battle/abilities.json": "f7958805af1d42f421f92f0ad2846bb83baee15069e8e97909a36ccc8f4b0b2b",
+    "battle/eligibility.json": "e51fadec781fdf50e81ee25efda1b75e69212ab2a2f56f56b3e9efffee5b017a",
+    "battle/forms.json": "364a8450e49941111e15b53afe8eacb53f78d2c228dfd6448df994b7c82dda32",
+    "battle/held_items.json": "7f50c63693f915b72a93581481f4d73b7bf5022e4bc4c2b2d01a37c6035a3648",
+    "battle/learnsets.json": "82507237ccf44218336a63a1a885d18d9c3b32c6a15ef752efd08157f0c15c8c",
+    "battle/moves.json": "a764621c31831e7593f0b7eed74f96f692ee7c5930fe32311b00cf636d92aa94",
+    "battle/text.json": "8ecd958162dbed92a800aa37c9c0da3fd9f8c25e28e299b9c88e0a7f63fd0f5e",
+    "battle/types.json": "74bf6bdf7ec5ef42edc3eebac0f5df685c412dbe6f9e59fa78e575cf551a55c7",
     "icons/items/149.png": "949f8cb36532f09ff97ca41f97db3104abc16c209496181fea38839d79c5ce00",
     "icons/items/150.png": "6620e6507a3bc28c08f5f264e5b461cad0db9dce647d3cab0a4f5421e36abafd",
     "icons/items/151.png": "9efb16dc703ef654ce0532329613d51150dcc3c9a77f0101f33d54b15a00028a",
@@ -1045,9 +1056,9 @@
     "icons/pokemon/shiny/Champions_1019_s_Sprite.png": "d1d84d45d17d34a27a783ec4927d23006806f090f2b5ea62bb5c0ac82432ab55",
     "icons/types/MST_SV.webp": "297fb3bb87bccb451ce3595f8f7654fd4da902dcaa95a0d22de47d5219fd009b",
     "icons/types/SOURCE.txt": "10303c404201658746813c27bac9063e862b4a7884c8f31eb836aa00ce14d1c8",
-    "pokemon/base_form_aliases.json": "e550b20f091fa291537a78fcc74b8bfa90c9c4b51922a6bc3635dcfb1ba90a9d",
-    "pokemon/dex.json": "0015857b229f821c69b6dd2f3e6511ed6011acba960cace463d8a033c2c7d899",
-    "pokemon/forms.csv": "4229e8262926e197af3167362c079c419b63e224ef7cf67bb4a5955a488a61ff",
-    "pokemon/names.csv": "f9837020d147df3537d98f691a17002f810a32e9258618250364cbc7943af5bc"
-  }
+    "pokemon/dex.json": "fd709f623c2d1149995bc35147783557cabaec12ae2bbad6339c00ac6851efa5",
+    "pokemon/form_changes.json": "cd14c87a59f897fc0aee4ff1eb04a7c5a501946ceec57ba44a4c9c3f33479173",
+    "pokemon/game_to_battle.json": "e532dc84ac8c8a4eb6763db564fa4083df294b8b5406d82773adb75f6b96b65c"
+  },
+  "sources_sha256": "5654c4f9f9375d2ba125d3983dcf833cdb578e777ff2fa61057ffd3b7763ac96"
 }

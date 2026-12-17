@@ -2,8 +2,13 @@
 import argparse
 from hashlib import sha256
 import json
-from pathlib import Path
 import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts.catalog import unique, counts, load, digest
+from scripts import mechanics
 
 ROOT = Path(__file__).resolve().parents[1]
 RULES = ROOT/'battle/rules'
@@ -11,17 +16,8 @@ MANIFEST = RULES/'manifest.json'
 NAME = re.compile(r'[a-zA-Z0-9_-]{1,64}\.(json|lua)')
 
 
-def unique(pairs):
-    result = {}
-    for k, v in pairs:
-        if k in result:
-            raise ValueError(f'Duplicate key {k}')
-        result[k] = v
-    return result
-
-
 def read(path):
-    if path.resolve() != path or not path.is_file() or path.stat().st_size > 262144:
+    if path.resolve() != path or not path.is_file() or path.stat().st_size > 1048576:
         raise ValueError(f'Invalid rule file {path.name}')
     return path.read_bytes().replace(b'\r\n', b'\n')
 
@@ -38,6 +34,40 @@ def references(value):
         else:
             for item in value.values():
                 yield from references(item)
+
+
+def binding_digest():
+    # Order, priority, numeric parameters and flags can change independently.
+    # New callbacks and passive mechanisms need explicit review on both sides.
+    data = {}
+    for group in ('abilities', 'items'):
+        data[group] = {
+            n: [row['native'], [[h['event'],h['prefix'],h.get('via_start',False)] for h in row['handlers']]]
+            for n,row in load(f'battle/effects/{group}.json').items()
+        }
+    return digest(data)
+
+
+def protocol():
+    return mechanics.Protocol(load(mechanics.PROTOCOL_FILE))
+
+
+def validator_hash():
+    return sha256(read(ROOT/'scripts/mechanics.py')).hexdigest()
+
+
+def coverage():
+    abilities = load('battle/effects/abilities.json')
+    items = load('battle/effects/items.json')
+    params = load('battle/effects/move_parameters.json')
+    moves = load('battle/effects/moves.json')
+    changes = load('pokemon/form_changes.json')
+    core = {m['move_id']:m for m in load('battle/moves.json') if m['available']}
+    protocol().validate_catalog(load('battle/mechanics.json'), abilities, items, params,
+                                load('battle/forms.json'), [r['item_id'] for r in load('battle/held_items.json')],
+                                core, changes)
+    interactions = mechanics.validate_interactions(load(mechanics.INTERACTIONS), core, items, moves)
+    return mechanics.effect_coverage(abilities, items, params, moves, changes, core, interactions)
 
 
 def build(version):
@@ -59,24 +89,37 @@ def build(version):
         elif not text.strip() or len(text.strip().encode()) > 1024:
             raise ValueError(f'Invalid script size {p.name}')
         files[p.name] = sha256(raw).hexdigest()
-    if not {'md.json', 'mc.json', 'lab.json'} <= set(files):
+    lock = load('sources.lock.json')
+    if not {k+'.json' for k in lock['seasons']} <= set(files):
         raise ValueError('Missing required presets')
     if scripts != {k for k in files if k.endswith('.lua')}:
         raise ValueError('Missing or unused Lua file')
     chart = read(ROOT/'battle/typechart.json')
     rows = json.loads(chart, object_pairs_hook=unique)
-    if len(rows) != 19 or not all(isinstance(v, dict) and set(v) <= set(rows)
+    if set(rows) != set(map(str, range(19))) or not all(isinstance(v, dict) and set(v) <= set(rows)
                                  and all(type(x) in (int, float) and x in (0, 0.5, 2) for x in v.values())
                                  for v in rows.values()):
         raise ValueError('Unexpected type chart')
-    return dict(schema=1, version=version, database=json.loads(read(ROOT/'manifest.json'))['version'],
-                sdk='pkm-battle-engine/0.2.0', files=files, resources={'battle/typechart.json': sha256(chart).hexdigest()})
+    core = json.loads(read(ROOT/'manifest.json'), object_pairs_hook=unique)
+    if core['schema'] != 7 or core['counts'] != counts():
+        raise ValueError('Core schema or counts mismatch')
+    resources = {k: sha256(read(ROOT/k)).hexdigest() for k in mechanics.RESOURCES}
+    coverage()
+    if binding_digest() != lock['native_bindings_sha256']:
+        raise ValueError('Review changed ability or item callbacks against the engine')
+    mechanics.validate_moves(load('battle/effects/moves.json'), {
+        m['move_id']: m for m in load('battle/moves.json') if m['available']})
+    if resources['battle/effects/moves.json'] != lock['move_effects_sha256']:
+        raise ValueError('Review the move export against the pinned Showdown source first')
+    return dict(schema=4, version=version, database=core['version'], default=lock['default_season'],
+                capability=protocol().capability, validator_sha256=validator_hash(),
+                showdown=lock['showdown']['revision'],
+                files=files, resources=resources)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--write', metavar='VERSION', help='Recompute the manifest for an explicit rules version')
-    parser.add_argument('--compile', action='store_true', help='Load all packs using the installed pkm-battle-engine SDK')
     args = parser.parse_args()
     if args.write:
         meta = build(args.write)
@@ -86,16 +129,6 @@ def main():
     meta = json.loads(read(MANIFEST), object_pairs_hook=unique)
     if meta != build(meta['version']):
         raise ValueError('Rules manifest does not match the catalog')
-    if args.compile:
-        from pkm_battle_engine import BattleRules, __version__
-        if meta['sdk'] != 'pkm-battle-engine/' + __version__:
-            raise ValueError('SDK version mismatch')
-        for name in meta['files']:
-            if name.endswith('.json'):
-                rules = BattleRules.parse({'rule_pack': name[:-5]}, db_dir=ROOT)
-                if BattleRules.parse(rules.snapshot()['config']) != rules:
-                    raise ValueError(f'Non-reproducible pack {name}')
-                print(name, rules.snapshot()['sha256'])
     print('Rules', meta['version'], 'OK')
 
 
