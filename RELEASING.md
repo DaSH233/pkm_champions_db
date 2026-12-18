@@ -74,7 +74,7 @@ git push origin refs/tags/bundle-v1.0.0
 
 ## 数据核验
 
-运行 `python3 -B tests/test_accuracy.py -v` 可以单独检查游戏数据。推送、拉取请求与发布标签均会运行这组测试。发布任务必须等待检查通过。核验只使用标准库，参考文件保存在 `tests/reference/`，不随数据包分发。更新游戏版本时单独审阅来源和差异，不能把待检查的表直接复制为参考值。
+运行 `python3 -B tests/test_accuracy.py -v` 可以单独检查游戏数据。普通 main 推送与拉取请求只检查规则、README 下载链接和版本约定。推送 bundle-v 标签或手动运行工作流时才执行完整测试和发布预检。手动运行不会发布。发布任务必须等待检查通过。核验只使用标准库，参考文件保存在 `tests/reference/`，不随数据包分发。更新游戏版本时单独审阅来源和差异，不能把待检查的表直接复制为参考值。
 
 - `weights.tsv` 保留 Android 1.3.1 的形态键、原始体重索引和重量。图鉴按四位全国编号和三位形态编号组织。须先将 ZKN_WEIGHT 的[游戏内部编号](https://bulbapedia.bulbagarden.net/wiki/List_of_Pok%C3%A9mon_by_index_number_in_Generation_IX)映射到全国编号，再以全国编号、形态编号匹配 ZKN_FORM。参考表中 `-` 代表无体重来源。427 项有值的体重均与对应形态的 Showdown 记录核对。
 - `abilities.tsv` 使用同版游戏文本中的 230 个特性编号和简中名称。所有特性 ID 均为唯一的三位数字字符串。气闸沿用 [PokéAPI 的 76 号](https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/abilities.csv)。
