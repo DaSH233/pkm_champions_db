@@ -94,16 +94,17 @@ class Packages(unittest.TestCase):
         self.assertIn(f"({download.BASE})", readme)
         self.assertIn(f"**DB {self.index['bundle']}**", readme)
         self.assertNotIn("数据说明", readme)
-        self.assertNotIn("versions.json", readme)
-        self.assertNotIn("download.py", readme)
-        # Before publication the table identifies assets without linking to missing URLs.
-        rows = re.findall(r"^\| [^|]+ \| [^|]+ \| `([^`]+)` · `([^`]+\.zip)` \|$", readme, re.M)
-        urls = [f"{download.BASE}/download/{tag}/{filename}" for tag, filename in rows]
-        self.assertCountEqual(urls, [entry["url"] for entry in self.index["packages"].values()])
-        for _, filename in rows:
-            self.assertTrue((self.dist / Path(filename).stem / filename).is_file())
-        for url in re.findall(rf"\]\(({re.escape(download.BASE)}/download/[^)]+)\)", readme):
-            self.assertIn(url, urls)
+        self.assertIn(f"({download.BASE}/latest/download/full.zip)", readme)
+        rows = re.findall(r"^\| [^|]+ \| [^|]+ \| \[([a-z]+)\.zip · ([^\]]+)\]\(([^)]+)\) \|$", readme, re.M)
+        packages = self.index["packages"]
+        self.assertCountEqual([name for name, _, _ in rows], packages.keys())
+        for name, version, url in rows:
+            self.assertEqual(version, packages[name]["version"])
+            self.assertEqual(url, packages[name]["url"])
+            self.assertTrue((self.dist / name / (name + ".zip")).is_file())
+        bundle = packages["full"]["url"].rsplit("/", 1)[0]
+        for filename in ("versions.json", "download.py"):
+            self.assertIn(f"({bundle}/{filename})", readme)
 
     def test_teams_is_optional_and_independently_pinned(self):
         version = self.index['packages']['teams']['version']
