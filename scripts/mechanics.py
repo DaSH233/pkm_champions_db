@@ -169,9 +169,9 @@ class Protocol:
         return result
 
 
-FIELDS = set(('move_id power_mode accuracy_mode base_pp priority target flags crit_ratio multi_hit drain recoil heal '
+FIELDS = set(('move_id base_pp priority target flags crit_ratio multi_hit drain recoil heal '
               'status volatile_status boosts self_boosts self_volatile secondary_effects self_switch force_switch '
-              'ohko self_destruct side_condition slot_condition weather terrain pseudo_weather native').split())
+              'ohko self_destruct side_condition slot_condition weather terrain pseudo_weather').split())
 STATS = 'atk def spa spd spe accuracy evasion'.split()
 TARGETS = ('normal adjacentFoe adjacentAlly adjacentAllyOrSelf any allAdjacentFoes allAdjacent self allies '
            'allySide foeSide all randomNormal allyTeam scripted').split()
@@ -179,8 +179,6 @@ FLAGS = ('allyanim bypasssub bite bullet cantusetwice charge contact dance defro
          'failinstruct failmefirst failmimic futuremove gravity heal metronome minimize mirror mustpressure noassist '
          'nonsky noparentalbond nosketch nosleeptalk pledgecombo powder protect pulse punch recharge reflectable '
          'slicing snatch sound wind').split()
-POWER = set(('ohko weight relative_weight speed_ratio retaliation level half_hp remaining_hp party '
-             'stockpile hp_difference held_item target_hp user_hp').split())
 
 
 def validate_action(r, n):
@@ -191,7 +189,6 @@ def validate_action(r, n):
             require(isinstance(boosts, list) and boosts and all(
                 isinstance(b, list) and len(b) == 2 and b[0] in STATS and integer(b[1], -6, 6) for b in boosts)
                 and len({b[0] for b in boosts}) == len(boosts), (n, field))
-    require(isinstance(r['native'], list) and all(re.fullmatch('[A-Za-z0-9]+', x) for x in r['native']), n)
     for field in ('volatile_status', 'self_volatile', 'weather', 'terrain', 'pseudo_weather', 'slot_condition', 'side_condition'):
         if r.get(field) is not None:
             require(re.fullmatch('[a-zA-Z0-9]+', r[field]), (n, field))
@@ -207,9 +204,6 @@ def validate_moves(rows, moves):
         require(integer(m['type_id'],0,17) and integer(m['category_id'],0,2)
                 and (m['accuracy'] is None or integer(m['accuracy'],1,100))
                 and (m['power'] is None or integer(m['power'])), (n, 'core fields'))
-        modes = {'fixed'} if m['power'] is not None else {'none'} if m['category_id'] == 0 else POWER
-        require(row['power_mode'] in modes and row['accuracy_mode'] == (
-            'always_hit' if m['accuracy'] is None else 'check'), (n, 'mode'))
         require(integer(row['base_pp']) and integer(m['max_pp']) and integer(row['priority'], -7, 7)
                 and integer(row['crit_ratio'], 0, 4) and row['target'] in TARGETS, n)
         require(isinstance(row['flags'], list) and set(row['flags']) <= set(FLAGS)
@@ -226,7 +220,7 @@ def validate_moves(rows, moves):
         require(isinstance(row['secondary_effects'], list) and len(row['secondary_effects']) <= 7,
                 (n, 'secondary capacity'))
         for effect in row['secondary_effects']:
-            require(effect.keys() == {'chance','status','volatile_status','boosts','self_boosts','native'}
+            require(effect.keys() == {'chance','status','volatile_status','boosts','self_boosts'}
                     and integer(effect['chance'], 0, 100), n)
             validate_action(effect, n)
     require(moves.keys() == index.keys(), 'move coverage')
@@ -238,29 +232,20 @@ def validate_bindings(abilities, items, parameters, forms, item_ids, moves, tran
     require(abilities.keys() == ids and items.keys() == set(map(str, item_ids)), 'effect coverage')
     require(all(int(n) in moves for n in parameters), 'unavailable move parameters')
     for kind, entries in [('abilities', abilities), ('items', items)]:
-        fields = ('flags suppress_weather' if kind == 'abilities' else
-                  'is_berry is_choice is_gem ignore_klutz fling_power boosts')
+        required = {'params'} if kind == 'abilities' else {'params', 'fling_power', 'boosts'}
         for n, r in entries.items():
-            require(r.keys() == set(('native handlers params '+fields).split())
-                    and re.fullmatch('[a-z0-9]+',r['native']) and isinstance(r['params'],dict)
-                    and isinstance(r['handlers'],list), (kind,n))
-            for h in r['handlers']:
-                require({'event','prefix'} <= h.keys() <=
-                        {'event','prefix','priority','order','sub_order','via_start'}
-                        and re.fullmatch('[A-Z][a-zA-Z0-9]+',h['event'])
-                        and h['prefix'] in ('On','Source','Ally','Foe','Any')
-                        and integer(h.get('priority',0),-128,127)
-                        and all(integer(h.get(k,0),0) for k in ('order','sub_order'))
-                        and ('via_start' not in h or h['via_start'] is True), (kind,n,h))
-            if kind == 'abilities':
-                require(type(r['suppress_weather']) is bool and isinstance(r['flags'],list)
-                        and len(set(r['flags'])) == len(r['flags'])
-                        and set(r['flags']) <= {'FAIL_ROLE_PLAY','NO_RECEIVER','NO_ENTRAIN','NO_TRACE',
-                            'FAIL_SKILL_SWAP','CANT_SUPPRESS','BREAKABLE','NO_TRANSFORM'}, (kind,n,'flags'))
-            else:
+            timing = r.get('timing', {})
+            require(required <= r.keys() <= required | {'timing'} and isinstance(r['params'], dict)
+                    and isinstance(timing, dict), (kind, n))
+            for event, values in timing.items():
+                require(re.fullmatch(r'(On|Source|Ally|Foe|Any)\.[A-Z][a-zA-Z0-9]+', event)
+                        and isinstance(values, dict) and values
+                        and values.keys() <= {'priority','order','sub_order'}
+                        and integer(values.get('priority',0),-128,127)
+                        and all(integer(values.get(k,0),0) for k in ('order','sub_order')), (kind,n,event))
+            if kind == 'items':
                 stages = r['boosts']
-                require(all(type(r[k]) is bool for k in ('is_berry','is_choice','is_gem','ignore_klutz'))
-                        and (r['fling_power'] is None or integer(r['fling_power']))
+                require((r['fling_power'] is None or integer(r['fling_power']))
                         and (stages is None or isinstance(stages,list) and len(stages)==7
                              and all(integer(v,-6,6) for v in stages)), (kind,n,'metadata'))
     weather = set(abilities['059']['params'].values())
@@ -276,8 +261,7 @@ def validate_bindings(abilities, items, parameters, forms, item_ids, moves, tran
             require(str(edge['item_id']) in items, 'unbound Mega Stone')
         else:
             require(edge['trigger']=='ability' and edge['ability_id'] in forms[source]['ability_ids'].values()
-                    and abilities[f"{edge['ability_id']:03}"]['native'] in
-                    ('forecast','stancechange','disguise','hungerswitch','zerotohero'), 'unknown form handler')
+                    and f"{edge['ability_id']:03}" in abilities, 'unknown ability')
     require({b for _, b in seen} == {k for k,v in forms.items() if v['status']=='battle_only'},
             'missing battle-only target')
 
@@ -337,10 +321,9 @@ def effect_coverage(abilities, items, parameters, moves, transitions, core, inte
     report = {'abilities':{}, 'items':{}, 'moves':{}}
     for kind, entries in [('abilities',abilities),('items',items)]:
         for key, row in entries.items():
-            metadata = {k:v for k,v in row.items() if k not in ('params','native','handlers')}
-            report[kind][key] = dict(metadata=metadata, native=row['native'], events=row['handlers'],
-                                     parameters=row['params'], shared=shared_fields(kind, key, row, interactions),
-                                     mode='event' if row['handlers'] else 'passive')
+            metadata = {k:v for k,v in row.items() if k not in ('params','timing')}
+            report[kind][key] = dict(metadata=metadata, timing=row.get('timing', {}),
+                                     parameters=row['params'], shared=shared_fields(kind, key, row, interactions))
     for edge in transitions:
         entry = (report['items'][str(edge['item_id'])] if edge['trigger']=='mega'
                  else report['abilities'][f"{edge['ability_id']:03}"])
@@ -349,15 +332,17 @@ def effect_coverage(abilities, items, parameters, moves, transitions, core, inte
         key = str(m['move_id'])
         fields = ('type_id', 'category_id', 'max_pp', 'power', 'accuracy')
         base = {f: core[m['move_id']][f] for f in fields}
-        native = m['native'] + ['secondary:'+v for s in m['secondary_effects'] for v in s['native']]
         report['moves'][key] = dict(core=base, effect=m, shared=shared_fields('moves', key, m, interactions),
-                                    mode='native' if native or key in parameters else 'standard',
-                                    native=native, power_mode=m['power_mode'], parameters=parameters.get(key,{}),
+                                    parameters=parameters.get(key,{}),
                                     secondary_count=len(m['secondary_effects']))
     return report
 
 
-def validate_interactions(data, moves, items, effects):
+def berry_ids(held_items):
+    return {str(r['item_id']) for r in held_items if r['section'] == '树果'}
+
+
+def validate_interactions(data, moves, items, berries):
     """Only compile typed references into the locked core. No free-form code or names."""
     statuses = {'brn','par','frz','psn','tox','slp'}
 
@@ -378,7 +363,7 @@ def validate_interactions(data, moves, items, effects):
         return isinstance(v, str) and v in statuses
 
     def extender(v):
-        return type(v) is int and str(v) in items and not items[str(v)]['is_berry']
+        return type(v) is int and str(v) in items and str(v) not in berries
 
     keys(data, 'status_immunity type_rules weather terrain screen_extender fling berry_cures mental_herb move_rules')
     keys(data['status_immunity'], 'brn par frz psn tox slp')
@@ -421,32 +406,23 @@ def validate_interactions(data, moves, items, effects):
     require(extender(data['terrain']['extend']) and extender(data['screen_extender']), 'extender')
     require(isinstance(data['fling'], dict), 'fling')
     for key, effect in data['fling'].items():
-        require(key in items and items[key]['fling_power'] and not items[key]['is_berry']
+        require(key in items and items[key]['fling_power'] and key not in berries
                 and (status(effect) or effect == 'flinch'), ('fling',key))
     # These seven items have native Update/Eat handlers. New handlers require explicit support.
     keys(data['berry_cures'], '149 150 151 152 153 156 157')
     for key, cures in data['berry_cures'].items():
-        require(key in items and items[key]['is_berry'], key)
+        require(key in items and key in berries, key)
         members(cures, lambda x: status(x) or x == 'confusion', ('cures',key), False)
     members(data['mental_herb'], lambda x: x in ('attract','taunt','encore','torment','disable','heal_block'),
             'mental_herb', False)
     rules = data['move_rules']
-    keys(rules, 'always_crit target_attack offensive_defense defensive_defense ignore_defensive ignore_evasion '
-         'ignore_burn check_status_immunity ignore_type_immunity')
-    resolved = {}
-    markers = {
-        'always_crit': 'willCrit', 'target_attack': 'overrideOffensivePokemon',
-        'offensive_defense': 'overrideOffensiveStat', 'defensive_defense': 'overrideDefensiveStat',
-        'ignore_defensive': 'ignoreDefensive', 'ignore_evasion': 'ignoreEvasion',
-    }
-    for name, source in rules.items():
-        if isinstance(source, str):
-            require(source == markers.get(name), name)
-            ids = [r['move_id'] for r in effects if source in r['native']]
-        else:
-            ids = source
-        resolved[name] = ids
+    # Omission inherits the engine's native move set. An empty list clears it.
+    required = {'ignore_burn', 'check_status_immunity', 'ignore_type_immunity'}
+    optional = {'always_crit', 'target_attack', 'offensive_defense', 'defensive_defense',
+                'ignore_defensive', 'ignore_evasion'}
+    require(isinstance(rules, dict) and required <= rules.keys() <= required | optional, 'move_rules')
+    for name, ids in rules.items():
         members(ids, move, name)
         require(all((moves[n]['category_id'] == 0) == (name == 'check_status_immunity') for n in ids), name)
-    require(not set(resolved['ignore_type_immunity']).intersection(resolved['check_status_immunity']), 'immunity')
-    return dict(data, move_rules=resolved)
+    require(not set(rules['ignore_type_immunity']).intersection(rules['check_status_immunity']), 'immunity')
+    return data

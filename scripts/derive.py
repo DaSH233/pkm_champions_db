@@ -58,10 +58,15 @@ def inputs(refresh=False):
     return lock, source
 
 
+def initial_bundle(records):
+    # The immutable ID snapshot predates the public version reset.
+    return '1.0.0' if records['version'] == '2.3.0' else records['version']
+
+
 def history(data):
     """Replay reviewed deltas, keeping retired IDs permanently reserved."""
     mapping, retired = data['mapping'].copy(), set()
-    version = data['version']
+    version = initial_bundle(data)
     for step in data['migrations']:
         require(re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', step['version']) and
                 tuple(map(int, step['version'].split('.'))) > tuple(map(int, version.split('.')))
@@ -160,7 +165,7 @@ def generate(write=False, refresh=False):
     expected, _ = history(records)
     if expected != mapping:
         raise ValueError(f'Unreviewed ID changes: {delta(expected, mapping)}')
-    version = records['migrations'][-1]['version'] if records['migrations'] else records['version']
+    version = records['migrations'][-1]['version'] if records['migrations'] else initial_bundle(records)
     require(tuple(map(int, version.split('.'))) <= tuple(map(int, load('release.json')['bundle'].split('.'))),
             'ID history newer than bundle')
     forms = load('battle/forms.json')

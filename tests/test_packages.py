@@ -19,6 +19,56 @@ class Packages(unittest.TestCase):
         cls.dist = Path(cls.tmp.name) / "dist"
         cls.index = release.build(cls.dist)
 
+    def test_first_release_ignores_cached_preview(self):
+        with tempfile.TemporaryDirectory() as temp:
+            dest = Path(temp)
+            reports = dest / "reports"
+            reports.mkdir()
+            (reports / "previous.zip").write_bytes(b"stale preview")
+            current = json.loads((self.dist / "full/versions.json").read_bytes())
+            for name, entry in current["packages"].items():
+                if name != "core":
+                    entry["version"] = "1.0.0"
+            current["bundle"] = "1.0.0"
+            release.changes.report(dest, release.sources()[1]["full"], "1.0.0", initial=True)
+            self.assertTrue(release.release_notes.generate(release.ROOT, dest, None, current))
+            self.assertIsNone(json.loads((reports / "changes.json").read_bytes())["previous_bundle"])
+            self.assertNotIn("→", (reports / "release.md").read_text(encoding="utf8"))
+            current["packages"]["rules"]["version"] = "1.0.1"
+            with self.assertRaisesRegex(ValueError, "initial modules"):
+                release.release_notes.generate(release.ROOT, dest, None, current)
+
+    def test_bundle_last_with_serialized_index(self):
+        index = json.loads((self.dist / "full/versions.json").read_bytes())
+        tag = "bundle-v" + index["bundle"]
+        created = []
+        with tempfile.TemporaryDirectory() as temp:
+            dist = Path(temp)
+            (dist / "reports").mkdir()
+            (dist / "reports/release.md").write_text("Release notes", encoding="utf8")
+
+            def commands(*args):
+                if args[:2] == ("git", "tag"):
+                    return tag
+                if args[:2] == ("git", "diff"):
+                    return ""
+                if args[:2] == ("git", "rev-parse"):
+                    return "head"
+                if args[:2] == ("gh", "api"):
+                    return "[[]]"
+                self.assertEqual(args[:3], ("gh", "release", "create"))
+                self.assertEqual(args[-2], "--notes-file")
+                self.assertIn("Release notes", Path(args[-1]).read_text(encoding="utf8"))
+                created.append(args[3])
+                if args[3] == tag:
+                    self.assertIn(str(dist / "reports/changes.json"), args)
+                return args[3]
+
+            with patch.object(release, "run", commands), patch.object(release, "DIST", dist):
+                release.publish(index, tag)
+            self.assertEqual(created[-1], tag)
+            self.assertEqual(len(created), len(index["packages"]))
+
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
@@ -41,22 +91,19 @@ class Packages(unittest.TestCase):
 
     def test_readme_links(self):
         readme = (release.ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertIn(f"({download.BASE}/latest/download/full.zip)", readme)
+        self.assertIn(f"({download.BASE})", readme)
+        self.assertIn(f"**DB {self.index['bundle']}**", readme)
         self.assertNotIn("数据说明", readme)
         self.assertNotIn("versions.json", readme)
         self.assertNotIn("download.py", readme)
-        public, _, preview = readme.partition("## 本地预览 ")
-        if preview:
-            self.assertEqual(preview.splitlines()[0], self.index["bundle"])
-        for name, entry in self.index["packages"].items():
-            link = re.search(rf"\[{name}\.zip · ([^]]+)\]\(([^)]+)\)", public)
-            self.assertIsNotNone(link)
-            self.assertEqual(link[2], download.url(name, download.version(link[1])))
-            if preview:
-                self.assertIn(f"[{name}.zip · {entry['version']}](dist/{name}/{name}.zip)", preview)
-                self.assertTrue((self.dist / name / (name + ".zip")).is_file())
-            else:
-                self.assertEqual(link[2], entry["url"])
+        # Before publication the table identifies assets without linking to missing URLs.
+        rows = re.findall(r"^\| [^|]+ \| [^|]+ \| `([^`]+)` · `([^`]+\.zip)` \|$", readme, re.M)
+        urls = [f"{download.BASE}/download/{tag}/{filename}" for tag, filename in rows]
+        self.assertCountEqual(urls, [entry["url"] for entry in self.index["packages"].values()])
+        for _, filename in rows:
+            self.assertTrue((self.dist / Path(filename).stem / filename).is_file())
+        for url in re.findall(rf"\]\(({re.escape(download.BASE)}/download/[^)]+)\)", readme):
+            self.assertIn(url, urls)
 
     def test_teams_is_optional_and_independently_pinned(self):
         version = self.index['packages']['teams']['version']

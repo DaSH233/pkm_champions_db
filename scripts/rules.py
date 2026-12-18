@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts.catalog import unique, counts, load, digest
+from scripts.catalog import unique, counts, load
 from scripts import mechanics
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,18 +36,6 @@ def references(value):
                 yield from references(item)
 
 
-def binding_digest():
-    # Order, priority, numeric parameters and flags can change independently.
-    # New callbacks and passive mechanisms need explicit review on both sides.
-    data = {}
-    for group in ('abilities', 'items'):
-        data[group] = {
-            n: [row['native'], [[h['event'],h['prefix'],h.get('via_start',False)] for h in row['handlers']]]
-            for n,row in load(f'battle/effects/{group}.json').items()
-        }
-    return digest(data)
-
-
 def protocol():
     return mechanics.Protocol(load(mechanics.PROTOCOL_FILE))
 
@@ -63,10 +51,12 @@ def coverage():
     moves = load('battle/effects/moves.json')
     changes = load('pokemon/form_changes.json')
     core = {m['move_id']:m for m in load('battle/moves.json') if m['battle_supported']}
+    held = load('battle/held_items.json')
+    mechanics.validate_moves(moves, core)
     protocol().validate_catalog(load('battle/mechanics.json'), abilities, items, params,
-                                load('battle/forms.json'), [r['item_id'] for r in load('battle/held_items.json')],
+                                load('battle/forms.json'), [r['item_id'] for r in held],
                                 core, changes)
-    interactions = mechanics.validate_interactions(load(mechanics.INTERACTIONS), core, items, moves)
+    interactions = mechanics.validate_interactions(load(mechanics.INTERACTIONS), core, items, mechanics.berry_ids(held))
     return mechanics.effect_coverage(abilities, items, params, moves, changes, core, interactions)
 
 
@@ -105,10 +95,6 @@ def build(version):
         raise ValueError('Core schema or counts mismatch')
     resources = {k: sha256(read(ROOT/k)).hexdigest() for k in mechanics.RESOURCES}
     coverage()
-    if binding_digest() != lock['native_bindings_sha256']:
-        raise ValueError('Review changed ability or item callbacks against the engine')
-    mechanics.validate_moves(load('battle/effects/moves.json'), {
-        m['move_id']: m for m in load('battle/moves.json') if m['battle_supported']})
     if resources['battle/effects/moves.json'] != lock['move_effects_sha256']:
         raise ValueError('Review the move export against the pinned Showdown source first')
     return dict(schema=5, version=version, database=core['version'], default=lock['default_season'],

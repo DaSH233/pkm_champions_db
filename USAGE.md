@@ -1,12 +1,22 @@
 # Champions DB 使用指南
 
-这份指南面向图鉴、配队工具和模拟器开发者，示例按组合包 4.0.0 编写。只运行已安装的对战引擎时，SDK 已包含它构建时锁定的数据，无需再下载本库。
+这份指南面向图鉴、配队工具和模拟器开发者，示例按组合包 1.0.0 编写。只运行已安装的对战引擎时，SDK 已包含它构建时锁定的数据，无需再下载本库。
 
-从旧版本升级时，字段变化见 [迁移说明](SCHEMA.md)。
+首次发布前可直接使用仓库中的数据。已有旧版锁文件时，请在新版发布后重新锁定，核对摘要并使用新的解压目录。旧版本的字段变化见[历史迁移说明](SCHEMA.md#历史迁移说明)。
+
+## 本地使用
+
+在仓库根目录直接运行[查询示例](#从游戏形态查询战斗数据)，或用 Python 3.10 及以上版本生成与发行包相同结构的文件。
+
+```sh
+python3 -B scripts/release.py
+```
+
+完整包在 `dist/full/full.zip`，模块包在 `dist/<模块名>/<模块名>.zip`。版本索引和 SHA-256 见 `dist/full/versions.json`。本地打包不会上传文件。下方下载命令访问 GitHub，需等对应版本发布后再执行。
 
 ## 选择下载方式
 
-- **先试用**。从 [README 下载表](README.md#固定版本下载)选择 `full.zip`。解压后保留目录结构，在包含 `pokemon/` 和 `battle/` 的目录运行下面的 Python 示例。
+- **先试用**。按 [README 下载表](README.md#固定版本下载)在对应的 Bundle 发布页下载 `full.zip`。解压后保留目录结构，在包含 `pokemon/` 和 `battle/` 的目录运行下面的 Python 示例。
 - **按需接入**。图鉴查询用 `core`，展示图片再加 `icons`。查询组队限制加 `rules`，抽取实战队伍再加 `teams`。将所选模块解压到同一个新目录。`full` 已包含四个模块，应单独使用。
 - **固定项目版本**。将仓库里的 [download.py](download.py) 放入调用方项目，用 Python 3.10+ 运行。脚本只依赖标准库。下载器和 [抽队脚本](scripts/sample_team.py) 不在数据 ZIP 内。
 
@@ -15,7 +25,7 @@
 下面的命令在存放 `download.py` 的目录执行。示例锁定组合包中的基础资料、规则和队伍，不下载图片。
 
 ```sh
-python3 download.py lock core rules teams --bundle 4.0.0
+python3 download.py lock core rules teams --bundle 1.0.0
 python3 download.py sync
 python3 download.py verify
 ```
@@ -38,13 +48,13 @@ print(root)
 
 ```sh
 # 各模块使用明确版本，适合复现已知组合
-python3 download.py lock core@1.3.1-r11 rules@4.0.0 teams@4.0.0
+python3 download.py lock core@1.3.1-r11 rules@1.0.0 teams@1.0.0
 
 # 解析当前最新组合，保留三个模块
 python3 download.py lock core rules teams
 
 # 切换到含图片的完整包
-python3 download.py lock full --bundle 4.0.0
+python3 download.py lock full --bundle 1.0.0
 ```
 
 规则和队伍各自声明 `requires_core`，版本冲突时应一起调整。`sync` 和 `verify` 都不会自动升级。若缓存被修改，可用 `sync --cache .champions-new` 在新目录重新校验下载，后续 `verify` 也要指定同一目录。
@@ -108,7 +118,7 @@ print([moves[i] for i in legal_ids[:5]])
 
 ## 抽取完整队伍
 
-队伍按赛季、单打和双打分池。下面从 `teams` 包读取 M-D 双打池，保留完整六人配置和成员顺序。
+队伍包包含 M-A 至 M-D 的单打和双打队伍，当前规则包提供 M-C、M-D 两个赛季。以下示例同时使用 `core` 的性格表和 `teams` 的队伍数据，从 `teams` 包读取 M-D 双打池，保留完整六人配置和成员顺序。
 
 ```python
 import random

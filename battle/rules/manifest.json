@@ -1,10 +1,10 @@
 {
   "schema": 5,
-  "version": "4.0.0",
+  "version": "1.0.0",
   "database": "1.3.1-r11",
   "default": "md",
-  "capability": 6,
-  "validator_sha256": "f3c9ad60e011a921cd37451d27082b7ae84b5464bc3db27f9d0b28d9af470a89",
+  "capability": 8,
+  "validator_sha256": "236308b94e8c020f7f4f366e80fe24412bcc5a609e2d60db29355e7d6f9bc707",
   "showdown": "24c80eefdadc02bbcac1d3a3e69c9f89dad244f7",
   "files": {
     "lab.json": "d38b487d7be384f845f9032462645cb74cda7ffe926764f470dbd9e4804850b7",
@@ -16,11 +16,11 @@
   "resources": {
     "battle/typechart.json": "9a2972aec302a896d521efb2265312aa216b7efcd22ce62495543e05977e4210",
     "battle/mechanics.json": "3a457109050939198e551f5c72a69c0f87b76872a6f2f2e157b3843b482c5790",
-    "battle/effects/moves.json": "89582d8f97a3858842c26b8a2bdae8e5d7053149ae810553f9df7403a1611b7a",
-    "battle/effects/abilities.json": "e7280017ac63df189da47a4003b5abc1329c5b7944a001182cc56ee5e83887be",
-    "battle/effects/items.json": "49623e7eac6edd2dc47836d1f5b9ab044776b693fbfb5c487ca7e098a91b20de",
+    "battle/effects/moves.json": "9b257c006e5255a03fead29ffa3c5c1789ad97fef8a169b5cdce0eadc55230bd",
+    "battle/effects/abilities.json": "6f4336fe6573aaf449fc40bdc50fcb4e5f2ac2dae03626df3fdcbe6dc18a5fef",
+    "battle/effects/items.json": "8f7550fad55bb93192a9d7efee71d0bc2c298a20be59af70585af449a1cdc769",
     "battle/effects/move_parameters.json": "ef456749ee62762a429f891b62bb8add3e82220af522a5354a516ca89efd3333",
-    "battle/parameter_protocol.json": "d99dd24c5d4541b24839ce63d528d4e22002bd4432d0b73161d4f6a011f6e8ef",
-    "battle/interactions.json": "94eb893dbe18763152efcbc53f3fce5829215e8b470f6a5503cdac858c482d36"
+    "battle/parameter_protocol.json": "5d586ec60abe4272834ca57046f842d24fdb23731f2a2ab6403437b8cfe22808",
+    "battle/interactions.json": "a350c043a05d6794d51eb33c43e4f797cf4d8a29a280da2c4f549f78e119bbd6"
   }
 }

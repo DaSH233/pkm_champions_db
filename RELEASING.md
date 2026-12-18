@@ -4,7 +4,7 @@
 
 `sources.lock.json` 记录游戏版本及构建号、Showdown 提交和四类语义摘要、正式赛季参数、编号基准摘要、来源与参考文件的 SHA-256。常规校验和打包离线执行，不会替你接受数据变更。来源文件在 `sources/`，独立参考表在 `tests/reference/`。只要来源有变化，先审阅再刷新清单。
 
-1. 在旧版 DB 上对比新资料。形态表使用下文的 `check_forms.py`。以下三条命令分别用于候选资料目录、Showdown 导出、完整包，任选相应输入。输出 JSON，退出码 0 表示无差异，1 表示发现差异。目录内识别 `moves.tsv`、`abilities.tsv`、`held_items.json`、`text.csv`、`showdown.json` 及 `battle/rules/*.json` 预设。目录模式只核对已提供的表，每张表应提供全量记录。完整包模式覆盖 schema 6 和 7，可检查整表删除、图片摘要、规则脚本和形态关系。
+1. 在旧版 DB 上对比新资料。形态表使用下文的 `check_forms.py`。以下三条命令分别用于候选资料目录、Showdown 导出、完整包，任选相应输入。输出 JSON，退出码 0 表示无差异，1 表示发现差异。目录内识别 `moves.tsv`、`abilities.tsv`、`held_items.json`、`text.csv`、`showdown.json` 及 `battle/rules/*.json` 预设。目录模式只核对已提供的表，每张表应提供全量记录。完整包模式覆盖 schema 6、7 和 8，可检查整表删除、图片摘要、规则脚本和形态关系。
 
 ```sh
 python3 -B scripts/changes.py /tmp/new-inputs
@@ -13,10 +13,10 @@ python3 -B scripts/changes.py /tmp/new-full.zip
 ```
 
 2. 复核差异。Showdown 的 `SPLIT_REVIEW` 表示共用战斗编号的形态在参数、学习表、禁表或变化路径上可能需要拆分。若出现不同学习表，生成器会拒绝合并。特性、招式和道具效果可对比数据表中的描述、参数和规则，实际机制另行验证。更新来源锁中的游戏版本、构建号和来源提交，按需更新 `sources/`、独立参考表、图鉴、映射、战斗形态和规则。只有确认该赛季约束改变时才调整锁中的 seasons。Showdown 指定提交的实际导出放在 `sources/showdown.json`。
-3. 先设定 `release.json` 中的新 bundle。只有原始键映射变化时才执行下面的编号记录命令，示例版本请换成目标 bundle。脚本按版本追加变更及原因。2.3.0 是初始编号基准。记录中每个原始键的二元数组依次为旧值、新值，`-` 表示该键不存在，null 表示资料未确认。同一批次内原始键换号可保留战斗键。失去全部原始键的战斗编号永久保留，不得在后续版本重新分配。
+3. 先设定 `release.json` 中的新 bundle。只有原始键映射变化时才执行下面的编号记录命令，示例版本请换成目标 bundle。脚本按版本追加变更及原因。原始编号快照保留来源版本 2.3.0，在新发布序列中对应 1.0.0。记录中每个原始键的二元数组依次为旧值、新值，`-` 表示该键不存在，null 表示资料未确认。同一批次内原始键换号可保留战斗键。失去全部原始键的战斗编号永久保留，不得在后续版本重新分配。
 
 ```sh
-python3 -B scripts/derive.py --record-ids 2.6.0 --reason "游戏调整原始形态编号"
+python3 -B scripts/derive.py --record-ids 1.1.0 --reason "游戏调整原始形态编号"
 ```
 
 4. 仅在复核完来源变更后运行 `python3 -B scripts/derive.py --review-sources`。该操作核对指定提交、编号历史、正式规则、共用数据和展开后的来源，更新文件摘要及派生表。查看来源锁差异并核对独立参考值。常规检查运行 `python3 -B scripts/derive.py`，从已锁定输入重建使用 `--write`。后续按版本约定刷新清单再测试、打包。不要直接改派生表。
@@ -35,14 +35,14 @@ python3 -B scripts/derive.py --record-ids 2.6.0 --reason "游戏调整原始形�
 | 模块 | 版本来源 | 发行标签 |
 | --- | --- | --- |
 | core | 根目录 `manifest.json` 中的 `version` | `v1.3.1-r11` |
-| icons | `release.json` 中的 `icons` | `icons-v1.0.1` |
-| rules | `battle/rules/manifest.json` 中的 `version` | `rules-v4.0.0` |
-| teams | `release.json` 中的 `teams` | `teams-v4.0.0` |
-| full | `release.json` 中的 `bundle` | `bundle-v4.0.0` |
+| icons | `release.json` 中的 `icons` | `icons-v1.0.0` |
+| rules | `battle/rules/manifest.json` 中的 `version` | `rules-v1.0.0` |
+| teams | `release.json` 中的 `teams` | `teams-v1.0.0` |
+| full | `release.json` 中的 `bundle` | `bundle-v1.0.0` |
 
 1. 修改基础表或图标时更新根清单中的文件摘要和数量。文本按 UTF-8 读取，CRLF 转 LF 后计算 SHA-256。使用 `python3 -B scripts/release.py --refresh-core 1.3.1-r11` 根据已复核的文件更新根清单。只有基础表更新才增加 core 版本，只有图片或图片来源索引更新才增加 icons 版本。
-2. 规则、属性表或依赖的 core 版本改变时，在仓库根目录运行 `python3 scripts/rules.py --write 4.0.0`，把示例版本换成新的规则版本。打包前会核对依赖和规则清单。
-3. 确认 `release.json` 中的 bundle 已递增。本地预览在 README 中列出 dist 路径，保留已发布的下载地址。公开发布前移除预览段并将下载表更新到新版本。顶部的 latest 链接会随发布自动切换。运行以下命令检查内容和生成本地预览。不要提交 `dist/`。
+2. 规则、属性表或依赖的 core 版本改变时，在仓库根目录运行 `python3 scripts/rules.py --write 1.0.0`，把示例版本换成新的规则版本。打包前会核对依赖和规则清单。
+3. 首版使用 1.0.0，后续发布递增 `release.json` 中的 bundle。同步更新 README 的标签与文件表，以及对应版本的[更新日志](#正式版本与更新日志)。运行以下命令检查内容和生成本地预览。不要提交 `dist/`。
 
 ```sh
 python3 -B scripts/rules.py
@@ -51,22 +51,22 @@ python3 -B scripts/release.py
 cat dist/full/versions.json
 ```
 
-打包自动在 `dist/reports/` 写入 `changes.json` 和 `changes.md`。更换版本时将本地上一版完整包保留为 `previous.zip`，相同版本重复打包沿用该基准。也可运行 `python3 -B scripts/release.py --previous /path/to/full.zip` 显式选取旧版完整包。首次打包没有历史包时只列本版数量，并注明未比较。报告和历史包仅留在本地。规则预设按原文件比较，招式学习记录分别列出新增与移除的编号。
+打包自动在 `dist/reports/` 写入 `changes.json` 和 `changes.md`。更换版本时将本地上一版完整包保留为 `previous.zip`，相同版本重复打包沿用该基准。也可运行 `python3 -B scripts/release.py --previous /path/to/full.zip` 显式选取旧版完整包。首版 1.0.0 默认忽略缓存的历史包，仅列本版数据量。正式发布会附上 changes.json、changes.md、parameters.md 和 release.md，历史包只保留在本地。规则预设按原文件比较，招式学习记录分别列出新增与移除的编号。
 
-4. 提交并推送到 main，确认检查通过后给同一个提交打标签。以组合版本 4.0.0 为例：
+4. 提交并推送到 main，确认检查通过后给同一个提交打标签。以组合版本 1.0.0 为例：
 
 ```sh
-git tag bundle-v4.0.0
-git push origin refs/tags/bundle-v4.0.0
+git tag bundle-v1.0.0
+git push origin refs/tags/bundle-v1.0.0
 ```
 
-[GitHub Actions](https://github.com/DaSH233/pkm_champions_db/actions/workflows/release.yml) 先验证数据准确性和文件清单，再测试锁定与下载，再为新增模块发布 ZIP 和逐文件清单。已有发行版仅在附件摘要一致时复用。最后发布完整包和 `versions.json`，将该组合设为 Latest。首次发布沿用已有的基础数据及规则标签。发布仅使用仓库自带的工作流令牌。
+[GitHub Actions](https://github.com/DaSH233/pkm_champions_db/actions/workflows/release.yml) 先验证数据准确性和文件清单，再测试锁定与下载，再为新增模块发布 ZIP 和逐文件清单。已有发行版仅在附件摘要一致时复用。最后发布完整包和 `versions.json`，将该组合设为 Latest。首次发布由工作流为各模块创建标签，包括保留原版本号的 Core。发布仅使用仓库自带的工作流令牌。
 
 网络失败时可重跑失败的标签工作流。若发现同名草稿，先检查上传情况并清理未发布的草稿，再重跑。若已发布文件摘要冲突，检查版本号、数据和压缩环境，保留旧附件并使用新版本。不要移动已发布标签。历史构建按固定 URL 及锁文件校验，无需访问 Latest。
 
 ## 清单的区别
 
-根目录 schema 7 清单覆盖基础表和图片，规则清单覆盖规则、属性表、招式、特性、道具效果和机制参数。ZIP 同级的发行版清单只覆盖对应 ZIP，清单本身无需放入解压目录。完整包附带原始根清单和规则清单。
+根目录 schema 8 清单覆盖基础表和图片，规则清单覆盖规则、属性表、招式、特性、道具效果和机制参数。ZIP 同级的发行版清单只覆盖对应 ZIP，清单本身无需放入解压目录。完整包附带原始根清单和规则清单。
 
 ## 数据来源
 
@@ -80,7 +80,7 @@ git push origin refs/tags/bundle-v4.0.0
 - `abilities.tsv` 使用同版游戏文本中的 230 个特性编号和简中名称。所有特性 ID 均为唯一的三位数字字符串。气闸沿用 [PokéAPI 的 76 号](https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/abilities.csv)。
 - `profiles.tsv` 、`moves.tsv` 和 `typechart.tsv` 依据 [Pokémon Showdown 24c80ee](https://github.com/smogon/pokemon-showdown/tree/24c80eefdadc02bbcac1d3a3e69c9f89dad244f7/data) 的图鉴和 Champions 修正表核对种族值、属性、324 项属性倍率、招式分类、威力、命中与 PP。纯外观形态共用对战数值，PP 使用 Champions 换算。此检查不判定赛季合法性。
 - 战斗文本对照 Android 1.3.1 原始导出文件的 SHA-256，同时检查每个数据集内的索引、标签名和标签哈希唯一性。
-- `items.tsv` 以游戏道具 ID 关联简中名称和已复核的 PNG 摘要。148 张沿用 icons-v1.0.0，新增 30 张来自 Android 1.3.1 的 `uisprites/item/l`，按纹理名末尾的道具 ID 对应。读取本地文件使用数字 ID，`icon_file` 保留来源文件名。
+- `items.tsv` 以游戏道具 ID 关联简中名称和已复核的 PNG 摘要。其中 148 张沿用重置前的图标，另 30 张来自 Android 1.3.1 的 `uisprites/item/l`，按纹理名末尾的道具 ID 对应。读取本地文件使用数字 ID，`icon_file` 保留来源文件名。
 
 ## 参数协议与效果维护
 
@@ -97,14 +97,13 @@ python3 scripts/export_protocol.py ../pkm_battle_engine/tools/mechanics.py --che
 
 打包后在引擎项目运行 `python3 tools/audit_effects.py bindings.json`，检查锁定数据的每个独立参数和通用字段能否找到原生引用。该报告不验证条件能否触发，仍需运行对战回归。
 
-更新前查看 [效果表格式](SCHEMA.md#从本地预览-25-迁移)。按编号维护 battle/effects 下的表。
+按 [效果表格式](SCHEMA.md#当前版本) 维护 battle/effects 下的数据。新增原生回调、调整转发路径或更改特殊威力算法时，在引擎项目中更新对应的生成表、tools/db_compiler 和原生结算。DB 保留可调参数、道具投掷威力和能力变化。timing 只填写偏离默认值的顺序项。变更事件顺序后需要重建引擎。
 
-1. 数值或顺序调整后重新生成规则清单。修改命名、事件、作用范围或入场转发时，先在引擎的 tools/native_effects.py 和原生执行模块核对支持情况。确认后可运行 `python3 -B -c "from scripts.rules import binding_digest; print(binding_digest())"`，把结果写入 sources.lock.json 的 native_bindings_sha256，按上文步骤刷新根清单。此摘要不含可调数值。
-2. 特性、道具的 native 绑定和事件由引擎对照锁定版本的生成表核验。编译后运行引擎的 champions_effects_have_native_owners 、champions_bound_parameters_are_executed 和 champions_modifiers_follow_the_compiled_rules 测试。新增参数类型时检查生成器和原生结算，按上文导出校验器。查看 dist/reports/coverage.json 与 changes.json，确认变更范围。
+在引擎运行 champions_effects_have_native_owners、champions_bound_parameters_are_executed 和 champions_modifiers_follow_the_compiled_rules 测试。查看 dist/reports/coverage.json 与 changes.json，确认变更范围。引擎的 effect_coverage() 提供包含原生绑定的完整视图。
 
 ## 更新队伍
 
-在仓库根目录使用 Python 3.10+ 标准库执行。默认更新全部来源和赛制，合并时按赛制和单打、双打分别去重。详见[清单格式](SCHEMA.md#从本地预览-28-迁移)。
+在仓库根目录使用 Python 3.10+ 标准库执行。默认更新全部来源和赛制，合并时按赛制和单打、双打分别去重。详见[清单格式](SCHEMA.md#队伍清单与字段)。
 
 ```sh
 python3 -B scripts/update_teams.py --dry-run
@@ -144,11 +143,11 @@ bun --tsconfig-override="$SD/tsconfig.json" scripts/move_effects.ts "$SD" > /tmp
 diff -u battle/effects/moves.json /tmp/champions-move-effects.json
 ```
 
-审阅通过后替换 battle/effects/moves.json，以文件原始字节计算 move_effects_sha256。新增原生回调须同步实现并登记到引擎 tools/native_moves.json。使用 export_protocol.py --check 核对引擎校验器，刷新规则清单并运行两端测试。
+审阅通过后替换 battle/effects/moves.json，以文件原始字节计算 move_effects_sha256。复核 battle/interactions.json 的 move_rules 覆盖列表，未覆盖的原生规则随引擎默认值更新。新增原生回调须同步实现并登记到引擎 tools/db_compiler/native_moves.json。使用 export_protocol.py --check 核对引擎校验器，刷新规则清单并运行两端测试。
 
-## 2.6 数据复核
+## 数据来源复核
 
-[字段与编号约定](SCHEMA.md)适用于本次破坏性升级。tests/reference/profiles.tsv 以全国编号和游戏形态编号为键，showdown_forme 仅供复核来源。一个游戏形态对应多个模拟器形态时，所有战斗参数必须相同。对照文件与打包输出分离，常规检查不需要安装引擎。
+[字段与编号约定](SCHEMA.md)列出了当前数据结构与旧存档迁移说明。tests/reference/profiles.tsv 以全国编号和游戏形态编号为键，showdown_forme 仅供复核来源。一个游戏形态对应多个模拟器形态时，所有战斗参数必须相同。对照文件与打包输出分离，常规检查不需要安装引擎。
 
 对照已固定提交的 Pokémon Showdown 工作目录进行深度复核时使用 Bun 和 Python。导出路径放在本仓库的数据目录之外。
 
@@ -184,3 +183,13 @@ python3 -B scripts/check_forms.py /tmp/new-game-forms.tsv
 `pokemon/game_to_battle.json` 是随 core 和 full 分发的唯一映射。打包时检查重复键、未覆盖或多余的原始键、跨物种引用、缺少目标的映射以及无人引用的战斗记录。tests/reference/cosmetic_forms.json 是独立复核清单，仅供仓库校验。每个键是战斗键，值按升序列出同物种中对应的全部原始形态编号，包括与战斗编号相同的成员。单一原始编号与战斗编号相同时可省略。战斗编号独立于原始编号，校验时将战斗键反查为原始形态后再与上游核对。
 
 新增分组前对照原始形态的种族值、属性、体重、特性槽、学习表、赛季限制、形态变化和专属机制。数值相同也要核对招式与特性的形态分支，例如米立龙。出现独立行为时拆分战斗记录，继续保留全部游戏编号。更新图鉴、战斗记录、资格列表和学习表后，在复核清单中记录分组。打包时按原始编号重新展开参数和学习表，逐项对照分组前的来源摘要。若只有外观分组变化，来源摘要应保持不变。
+
+## 正式版本与更新日志
+
+Bundle、Rules、Teams 和 Icons 各自使用 X.Y.Z。不兼容的格式或协议变更升主版本，兼容的新数据、赛季或平衡调整升次版本，纠错升补丁版本。Core 保留游戏版本和 -r 修订号。Bundle 至少按变更最大的模块升级。同版内容不可替换。Rules 的 schema、Capability 或校验器摘要变化会影响已有引擎的检查，需升 Rules 主版本。
+
+为每个 Bundle 新增 releases/X.Y.Z.md，描述实际行为变化。主版本升级时必须有「## 迁移」及操作说明。预览仅使用本地 dist 或 CI 产物，避免给预览打正式标签。
+
+运行 `python3 -B scripts/release.py --check-release` 会通过已认证的 gh 下载版本号最高的正式 Bundle，并核对完整包摘要。后续版本离线比较可加 `--previous /path/to/previous/full.zip`，同目录须有 versions.json。检查 dist/reports/release.md 与 changes.json 后再打 bundle-vX.Y.Z 标签。发布时重新获取基线，自动生成 GitHub Release 正文，完整包附带差异和参数报告。首次发布时，GitHub 查询成功且无正式 Bundle，除 Core 外所有模块必须为 1.0.0。此时忽略本地历史包，仅生成首版数据量。后续缺少基线或校验失败会阻止发布。
+
+与 SDK 联动时先做本地联合验证，再发布 DB。等待线上 versions.json 和模块 ZIP 可下载后再推送 SDK 版本更新。

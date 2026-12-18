@@ -37,8 +37,9 @@ class MechanicsTests(unittest.TestCase):
         effects = mechanics.validate_moves(rows, moves)
         self.assertEqual(len(effects), 522)
         self.assertEqual(effects[157]['secondary_effects'][0]['chance'], 20)
-        self.assertEqual(effects[360]['power_mode'], 'speed_ratio')
-        self.assertEqual(effects[182]['accuracy_mode'], 'always_hit')
+        for row in rows:
+            self.assertTrue({'power_mode', 'accuracy_mode', 'native'}.isdisjoint(row))
+            self.assertTrue(all('native' not in s for s in row['secondary_effects']))
         for invalid in [rows[:-1], rows+[rows[0]], [dict(rows[0], flags=['unknown']), *rows[1:]],
                         [dict(rows[0], priority=True), *rows[1:]],
                         [dict(rows[0], accuracy_mode='always_hit'), *rows[1:]]]:
@@ -48,13 +49,12 @@ class MechanicsTests(unittest.TestCase):
     def test_coverage_includes_passives_and_battle_only_abilities(self):
         data = rules.coverage()
         self.assertEqual({k:len(v) for k,v in data.items()}, dict(moves=522, abilities=228, items=178))
-        self.assertEqual(data['abilities']['026']['mode'], 'passive')
+        self.assertEqual(data['abilities']['026']['timing'], {})
         self.assertEqual(data['abilities']['209']['transitions'][0]['to'], '0778:001')
         self.assertEqual(data['items']['660']['transitions'][0]['to'], '0006:001')
         self.assertEqual(data['items']['270']['parameters']['damage_q12'], 5324)
-        self.assertEqual(data['moves']['161']['native'][-1], 'secondary:onHit')
+        self.assertNotIn('native', data['moves']['161'])
         self.assertEqual(sum(len(r.get('transitions', [])) for group in data.values() for r in group.values()), 96)
-        self.assertEqual(rules.binding_digest(), catalog.load('sources.lock.json')['native_bindings_sha256'])
 
     def test_all_effect_fields_and_shared_references(self):
         data = rules.coverage()
@@ -111,7 +111,12 @@ class MechanicsTests(unittest.TestCase):
         check(original)
         for case in [lambda a,i,m: a.pop('209'), lambda a,i,m: i.pop('158'),
                      lambda a,i,m: i['234']['params'].update(heal_divisor=0),
-                     lambda a,i,m: a['022']['handlers'][0].update(priority=128),
+                     lambda a,i,m: a['022'].update(timing={'On.Start':{'priority':128}}),
+                     lambda a,i,m: a['022'].update(timing={'On.Start':{'via_start':True}}),
+                     lambda a,i,m: a['022'].update(handlers=[]),
+                     lambda a,i,m: a['022'].update(flags=[]),
+                     lambda a,i,m: i['149'].update(is_berry=True),
+                     lambda a,i,m: i['270'].update(native='lifeorb'),
                      lambda a,i,m: a['137']['params'].update(power_q12=1.5),
                      lambda a,i,m: a['059']['params'].update(rain_type=9),
                      lambda a,i,m: i['270']['params'].update(unknown=3),
@@ -216,18 +221,22 @@ class MechanicsTests(unittest.TestCase):
         data = catalog.load(mechanics.INTERACTIONS)
         core = {m['move_id']:m for m in catalog.load('battle/moves.json') if m['battle_supported']}
         items = catalog.load('battle/effects/items.json')
-        effects = catalog.load('battle/effects/moves.json')
-        resolved = mechanics.validate_interactions(data, core, items, effects)
+        berries = mechanics.berry_ids(catalog.load('battle/held_items.json'))
+        self.assertEqual(len(berries), 28)
+        resolved = mechanics.validate_interactions(data, core, items, berries)
         alternative = deepcopy(data)
         alternative['screen_extender'] = alternative['terrain']['extend'] = 284
-        relations = mechanics.validate_interactions(alternative, core, items, effects)
+        relations = mechanics.validate_interactions(alternative, core, items, berries)
         self.assertEqual(mechanics.shared_fields('items', '269', items['269'], relations), [])
         self.assertEqual(mechanics.shared_fields('items', '879', items['879'], relations), [])
         self.assertEqual(mechanics.shared_fields('items', '284', items['284'], relations),
                          ['conditions.screen_extended_turns', 'weather.weather_extended_turns',
                           'terrain.terrain_extended_turns'])
-        self.assertIn(492, resolved['move_rules']['target_attack'])
-        self.assertEqual(data['move_rules']['target_attack'], 'overrideOffensivePokemon')
+        self.assertNotIn('target_attack', resolved['move_rules'])
+        alternative['move_rules'].update(target_attack=[492], always_crit=[])
+        rules = mechanics.validate_interactions(alternative, core, items, berries)['move_rules']
+        self.assertEqual(rules['target_attack'], [492])
+        self.assertEqual(rules['always_crit'], [])
         for path, value in [
                 ('unknown', {}), ('weather.sun.boost', 10), ('weather.rain.extend', 149),
                 ('weather.sun.prevent', ['tox']), ('weather.sand.immune', [4,4]),
@@ -238,7 +247,7 @@ class MechanicsTests(unittest.TestCase):
                 ('berry_cures.153', []), ('berry_cures.158', ['brn']), ('fling.149', 'par'),
                 ('fling.273', 'unknown'), ('mental_herb', ['taunt','taunt']), ('mental_herb', ['unknown']),
                 ('move_rules.target_attack', 'willCrit'), ('move_rules.ignore_burn', 'ignoreEvasion'),
-                ('move_rules.target_attack', 'unknown'), ('move_rules.always_crit', [182]),
+                ('move_rules.unrecognized', []), ('move_rules.target_attack', 'unknown'), ('move_rules.always_crit', [182]),
                 ('move_rules.check_status_immunity', [58]), ('move_rules.ignore_burn', [False])]:
             candidate = deepcopy(data)
             other = candidate
@@ -247,7 +256,7 @@ class MechanicsTests(unittest.TestCase):
                 other = other[key]
             other[field] = value
             with self.subTest(path=path), self.assertRaises(ValueError):
-                mechanics.validate_interactions(candidate, core, items, effects)
+                mechanics.validate_interactions(candidate, core, items, berries)
 
     def test_all_parameter_domains(self):
         """Probe the declared field domain separately from cross-record constraints."""

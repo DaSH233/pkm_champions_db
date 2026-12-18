@@ -58,10 +58,9 @@
   },
   "identity_baseline": "ae4b1d7fc53a63dd5d2192b8130c37348f32122403dddeb12d3d022795292335",
   "default_season": "md",
-  "move_effects_sha256": "89582d8f97a3858842c26b8a2bdae8e5d7053149ae810553f9df7403a1611b7a",
+  "move_effects_sha256": "9b257c006e5255a03fead29ffa3c5c1789ad97fef8a169b5cdce0eadc55230bd",
   "allow_sha256": {
     "mc": "b22fcadd57323be95d1f0c51f72d7bcbc0a7adc7d992d562d6db31b6b1fc2706",
     "md": "eb989e695cd129f4eb77f30db2bc85af318667ea24dd0d9f8146b13b04635262"
-  },
-  "native_bindings_sha256": "e95011998b47aca62b7a3bb122d130fee736fd08da9b2065aa6664064fc96b49"
+  }
 }

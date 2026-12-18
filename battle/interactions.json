@@ -33,12 +33,6 @@
   },
   "mental_herb": ["attract", "taunt", "encore", "torment", "disable", "heal_block"],
   "move_rules": {
-    "always_crit": "willCrit",
-    "target_attack": "overrideOffensivePokemon",
-    "offensive_defense": "overrideOffensiveStat",
-    "defensive_defense": "overrideDefensiveStat",
-    "ignore_defensive": "ignoreDefensive",
-    "ignore_evasion": "ignoreEvasion",
     "ignore_burn": [263],
     "check_status_immunity": [86],
     "ignore_type_immunity": [165]

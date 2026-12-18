@@ -1,5 +1,5 @@
 {
-  "capability": 6,
+  "capability": 8,
   "types": {
     "positive": {"rust": "u32", "unit": "integer", "min": 1, "max": 255},
     "divisor": {"rust": "u32", "unit": "divisor", "min": 1, "max": 255},

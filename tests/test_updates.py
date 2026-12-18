@@ -119,6 +119,7 @@ class Updates(unittest.TestCase):
             derive.derive(self.core['battle_forms'], self.core['game_to_battle'], self.source, {})
 
     def test_id_migrations_and_retirement(self):
+        self.assertEqual(derive.initial_bundle({'version': '2.3.0'}), '1.0.0')
         data = dict(version='2.3.0', mapping={'0670:005': '0670:001'}, migrations=[])
         old = data['mapping']
         new = {'0670:007': '0670:001', '0670:008': None}

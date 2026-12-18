@@ -12,7 +12,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import download
-from scripts import rules, catalog as db, changes, derive, team_pool, export_protocol
+from scripts import release_notes, rules, catalog as db, changes, derive, team_pool, export_protocol
 
 DIST = ROOT / "dist"
 
@@ -93,7 +93,8 @@ def sources():
 def build(dest, previous=None):
     versions, parts = sources()
     dest.mkdir(parents=True, exist_ok=True)
-    changes.report(dest, parts["full"], versions["full"], previous)
+    changes.report(dest, parts["full"], versions["full"], previous,
+                   initial=previous is None and versions["full"] == "1.0.0")
     (dest / "reports").mkdir(exist_ok=True)
     (dest / "reports/coverage.json").write_bytes(download.encoded(rules.coverage()))
     (dest / "reports/parameters.md").write_bytes(export_protocol.manual().encode())
@@ -144,6 +145,8 @@ def publish(index, tag):
         assets = [folder / (name + ".zip"), folder / "manifest.json"]
         if name == "full":
             assets += [folder / "versions.json", folder / "download.py"]
+            if ref not in existing:
+                assets += [DIST / "reports" / f for f in ("changes.json", "changes.md", "parameters.md", "release.md")]
         if ref in existing:
             release = existing[ref]
             hashes = {a["name"]: a.get("digest") for a in release["assets"]}
@@ -160,26 +163,42 @@ def publish(index, tag):
             if run("git", "diff", "--name-only", ref, "HEAD", "--", *paths):
                 raise ValueError(f"{ref} points to different data")
         pending.append((name, ref, assets))
-    for name, ref, assets in pending:
+    # versions.json sorts keys, so never depend on dict order for publication.
+    for name, ref, assets in sorted(pending, key=lambda item: item[0] == "full"):
         options = ["--verify-tag"] if ref in tags else ["--target", commit]
-        body = f"{name}.zip 解压后保留仓库相对路径。下载校验值见 manifest.json。"
-        if name == "full":
-            body = "按需下载请查看 versions.json。完整数据使用 full.zip。download.py 是可选的标准库工具。"
+        notes = DIST / "reports/release.md"
+        if name != "full":
+            notes = DIST / "reports" / (name + ".md")
+            notes.write_text(f"{name}.zip 解压后保留仓库相对路径。下载校验值见 manifest.json。\n\n"
+                             + (DIST / "reports/release.md").read_text(encoding="utf8"), encoding="utf8")
         print(run("gh", "release", "create", ref, *map(str, assets), *options,
                   "--latest=" + ("true" if name == "full" else "false"),
-                  "--title", f"Champions {name} {index['packages'][name]['version']}", "--notes", body))
+                  "--title", f"Champions {name} {index['packages'][name]['version']}", "--notes-file", str(notes)))
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--publish", metavar="BUNDLE_TAG")
+    mode.add_argument("--check-release", action="store_true")
     mode.add_argument("--refresh-core", metavar="VERSION")
     parser.add_argument('--previous', type=Path, help='Compare against this earlier complete bundle')
     args = parser.parse_args()
     if args.refresh_core:
         refresh_core(args.refresh_core)
         sys.exit(0)
-    index = build(DIST, args.previous)
+    if args.publish and args.previous:
+        parser.error("Published releases require the official baseline")
+    if args.publish or args.check_release:
+        if args.publish and args.publish != "bundle-v" + load("release.json")["bundle"]:
+            parser.error("Tag must match release.json bundle")
+        previous = (release_notes.verified(args.previous) if args.previous else
+                    release_notes.baseline(run, DIST / "baseline"))
+        index = build(DIST, previous[1] if previous else None)
+        if not release_notes.generate(ROOT, DIST, previous, index):
+            print("Already released, verified unchanged packages")
+            sys.exit(0)
+    else:
+        index = build(DIST, args.previous)
     if args.publish:
         publish(index, args.publish)

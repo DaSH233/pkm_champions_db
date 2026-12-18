@@ -158,12 +158,14 @@ def read_zip(path):
         return catalog.unique((name, z.read(name)) for name in z.namelist() if not name.startswith('icons/'))
 
 
-def report(dest, current, version, previous=None):
+def report(dest, current, version, previous=None, *, initial=False):
     reports = dest / 'reports'
     reports.mkdir(exist_ok=True)
     prior = reports / 'previous.zip'
     last = dest / 'full/full.zip'
-    if previous:
+    if initial:
+        data = None
+    elif previous:
         data = Path(previous).read_bytes()
     elif last.exists() and (not (reports / 'changes.json').exists()
                             or json.loads((reports / 'changes.json').read_bytes())['bundle'] != version):
