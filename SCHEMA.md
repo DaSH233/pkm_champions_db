@@ -1,8 +1,8 @@
-# Champions DB 1.0.0
+# Champions DB 1.0.1
 
 ## 当前版本
 
-Core 1.3.1-r11（schema 8），Rules 1.0.0（schema 5，capability 8），Teams 1.0.0（schema 4），Icons 1.0.0。下载锁 schema 3。
+Core 1.3.1-r11（schema 8），Rules 1.0.0（schema 5，capability 8），Teams 1.0.0（schema 4），Icons 1.0.1。下载锁 schema 3。
 
 - 招式及附加效果删除 `native`。招式删除 `power_mode`、`accuracy_mode`。是否进行常规命中检查可由基础表中 `accuracy` 是否为 null 判断。特殊威力算法由引擎按编号绑定。
 - 特性和道具按 ID 从引擎获取原生标记和事件表。特性只保留 params 和可选 timing，道具另保留 fling_power 和 boosts。树果归类取自 held_items.json 的 section。可选的 `timing` 只允许调整已有事件的 `priority`、`order`、`sub_order`。例如 `{"timing":{"On.SwitchIn":{"priority":-2}}}`。省略时沿用引擎默认值。事件作用范围和入场转发由引擎维护。

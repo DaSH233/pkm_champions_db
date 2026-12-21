@@ -35,10 +35,10 @@ python3 -B scripts/derive.py --record-ids 1.1.0 --reason "游戏调整原始形�
 | 模块 | 版本来源 | 发行标签 |
 | --- | --- | --- |
 | core | 根目录 `manifest.json` 中的 `version` | `v1.3.1-r11` |
-| icons | `release.json` 中的 `icons` | `icons-v1.0.0` |
+| icons | `release.json` 中的 `icons` | `icons-v1.0.1` |
 | rules | `battle/rules/manifest.json` 中的 `version` | `rules-v1.0.0` |
 | teams | `release.json` 中的 `teams` | `teams-v1.0.0` |
-| full | `release.json` 中的 `bundle` | `bundle-v1.0.0` |
+| full | `release.json` 中的 `bundle` | `bundle-v1.0.1` |
 
 1. 修改基础表或图标时更新根清单中的文件摘要和数量。文本按 UTF-8 读取，CRLF 转 LF 后计算 SHA-256。使用 `python3 -B scripts/release.py --refresh-core 1.3.1-r11` 根据已复核的文件更新根清单。只有基础表更新才增加 core 版本，只有图片或图片来源索引更新才增加 icons 版本。
 2. 规则、属性表或依赖的 core 版本改变时，在仓库根目录运行 `python3 scripts/rules.py --write 1.0.0`，把示例版本换成新的规则版本。打包前会核对依赖和规则清单。
@@ -80,7 +80,7 @@ git push origin refs/tags/bundle-v1.0.0
 - `abilities.tsv` 使用同版游戏文本中的 230 个特性编号和简中名称。所有特性 ID 均为唯一的三位数字字符串。气闸沿用 [PokéAPI 的 76 号](https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/abilities.csv)。
 - `profiles.tsv` 、`moves.tsv` 和 `typechart.tsv` 依据 [Pokémon Showdown 24c80ee](https://github.com/smogon/pokemon-showdown/tree/24c80eefdadc02bbcac1d3a3e69c9f89dad244f7/data) 的图鉴和 Champions 修正表核对种族值、属性、324 项属性倍率、招式分类、威力、命中与 PP。纯外观形态共用对战数值，PP 使用 Champions 换算。此检查不判定赛季合法性。
 - 战斗文本对照 Android 1.3.1 原始导出文件的 SHA-256，同时检查每个数据集内的索引、标签名和标签哈希唯一性。
-- `items.tsv` 以游戏道具 ID 关联简中名称和已复核的 PNG 摘要。其中 148 张沿用重置前的图标，另 30 张来自 Android 1.3.1 的 `uisprites/item/l`，按纹理名末尾的道具 ID 对应。读取本地文件使用数字 ID，`icon_file` 保留来源文件名。
+- `items.tsv` 以游戏道具 ID 关联简中名称和已复核的 PNG 摘要。其中 35 张沿用 icons 1.0.0 的 160×160 图标，另 143 张来自 Android 1.3.1 的 `uisprites/item/l`。按 `MDIcon02_item.iconSheet` 中的道具 ID 定位 Sprite 和 Texture2D，并核对纹理名末尾的道具 ID。读取本地文件使用数字 ID，`icon_file` 保留来源文件名。
 
 ## 参数协议与效果维护
 
