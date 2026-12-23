@@ -1,5 +1,4 @@
 """Compare against the most recent stable bundle."""
-from collections import Counter
 from hashlib import sha256
 import json
 import re
@@ -109,6 +108,13 @@ def summary(root, current):
     return matches[0]
 
 
+def changes_only(notes):
+    changes = re.split(r'^### 迁移[ \t]*$', notes, maxsplit=1, flags=re.M)[0].strip()
+    if not changes:
+        raise ValueError('Missing release changes')
+    return changes + '\n'
+
+
 def generate(root, dest, baseline, index):
     current = download.bundle_version(index['bundle'])
     after = json.loads((root / 'battle/rules/manifest.json').read_bytes())
@@ -137,26 +143,5 @@ def generate(root, dest, baseline, index):
     report['previous_bundle'] = old['bundle'] if baseline else None
     (reports / 'changes.json').write_bytes(download.encoded(report))
 
-    def change(prior, value):
-        return f'{prior} → {value}' if baseline else str(value)
-
-    title = change(report['previous_bundle'], current)
-    lines = [f"## DB {title}", '', notes, '', '## 模块与兼容性', '']
-    for name, entry in index['packages'].items():
-        prior = old['packages'].get(name) if baseline else None
-        label = change(prior['version'] if prior else '新增', entry['version'])
-        lines.append(f"- [{name} {label}]({entry['url']})")
-    schema = change(before['schema'] if baseline else None, after['schema'])
-    capability = change(before['capability'] if baseline else None, after['capability'])
-    lines += [f"- Rules schema {schema}，Capability {capability}", '']
-    if baseline:
-        counts = Counter(row['change'] for row in report['changes'])
-        lines.append(f"数据字段差异共 {len(report['changes'])} 条，新增 {counts['ADD']}，删除 {counts['REMOVE']}，修改 {counts['REVIEW']}。")
-    else:
-        lines.append('首次发布，数据量见 changes.md。')
-    lines.append(f'[版本清单与 SHA-256]({download.index_url(current)}) · [下载脚本]({download.RAW}/download.py)')
-    lines += ['', '## 许可与来源', '',
-              '原创代码及技术文档采用 MIT 许可。第三方游戏文本、图像和队伍等资料按各自来源处理。'
-              '每个 ZIP 均包含 LICENSE、DATA_LICENSE.md 和 THIRD_PARTY_NOTICES。']
-    (reports / 'release.md').write_text('\n'.join(lines) + '\n', encoding='utf8')
+    (reports / 'release.md').write_text(changes_only(notes), encoding='utf8')
     return True

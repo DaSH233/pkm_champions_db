@@ -21,8 +21,6 @@
 | 实战队伍 | M-A 至 M-D 各赛季的单打和双打队伍，按赛季和对战模式分类 | [teams.zip · 1.0.2](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r1/teams.zip) |
 | 完整数据 | 包含以上五个数据包的全部内容及数据清单 | [full.zip · 1.3.1-r1](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r1/full.zip) |
 
-每个版本只发布一条 `bundle-vX.Y.Z-rN` 记录。任一子包更新时同步发布 `full.zip`，五个子包均可在同一页单独下载。full、core 和 text 使用游戏版本与各自的修订号。full 每次正式发布加一，游戏版本变化后从 r1 开始。详见[发布规范](RELEASING.md#版本约定)。
-
 ## 许可与来源
 
 本项目的原创代码和技术文档采用 [MIT 许可证](LICENSE)。游戏原文、图像、第三方队伍和其他上游资料的权利与使用条件见[数据许可范围](DATA_LICENSE.md)和[第三方版权声明](THIRD_PARTY_NOTICES)。MIT 许可不覆盖整套数据库。

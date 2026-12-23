@@ -33,7 +33,8 @@ class Packages(unittest.TestCase):
             release.changes.report(dest, release.sources()[1]["full"], current["bundle"], initial=True)
             self.assertTrue(release.release_notes.generate(release.ROOT, dest, None, current))
             self.assertIsNone(json.loads((reports / "changes.json").read_bytes())["previous_bundle"])
-            self.assertNotIn("→", (reports / "release.md").read_text(encoding="utf8"))
+            self.assertEqual((reports / "release.md").read_text(encoding="utf8"),
+                             release.release_notes.changes_only(release.release_notes.summary(release.ROOT, current["bundle"])))
             current["packages"]["rules"]["version"] = "1.0.1"
             with self.assertRaisesRegex(ValueError, "initial modules"):
                 release.release_notes.generate(release.ROOT, dest, None, current)

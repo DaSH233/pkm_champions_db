@@ -8,6 +8,11 @@ from scripts import release_notes as notes
 
 
 class ReleaseNotes(unittest.TestCase):
+    def test_only_changes_reach_release(self):
+        self.assertEqual(notes.changes_only('- 修复图标\n\n### 迁移\n操作步骤'), '- 修复图标\n')
+        with self.assertRaises(ValueError):
+            notes.changes_only('### 迁移\n操作步骤')
+
     def test_changelog_selects_exactly_one_version(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
