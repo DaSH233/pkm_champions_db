@@ -143,10 +143,13 @@ def prepare(argv=None):
             packs, web = refresh(packs, web, selected, set(sources), args.from_dir)
         files = team_pool.build(packs, web)
         if not args.dry_run:
-            entries = [packs[k][0] for k in sorted(packs)]
-            output = {vgc.SOURCE / m['file']: blob for m, blob in packs.values()}
-            output[vgc.SOURCE / 'index.json'] = download.encoded(dict(api_version=1, kind='teams', repos=entries))
-            output.update(team_pool.archive(name, data) for name, data in web.items())
+            # Offline rebuilds consume the original snapshots. Recompressing them
+            # can change gzip headers and deflate bytes across platforms.
+            if not args.offline:
+                entries = [packs[k][0] for k in sorted(packs)]
+                output = {vgc.SOURCE / m['file']: blob for m, blob in packs.values()}
+                output[vgc.SOURCE / 'index.json'] = download.encoded(dict(api_version=1, kind='teams', repos=entries))
+                output.update(team_pool.archive(name, data) for name, data in web.items())
             output.update({catalog.ROOT / path: data for path, data in files.items()})
     index = json.loads(files['teams/manifest.json'])
     club = index['sources']['pokemonchamp']

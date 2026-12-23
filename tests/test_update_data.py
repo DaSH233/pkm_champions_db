@@ -1,4 +1,5 @@
 """Offline end-to-end tests for collection, review, and application."""
+import gzip
 import json
 from pathlib import Path
 import subprocess
@@ -56,6 +57,10 @@ class Review(unittest.TestCase):
             root = base / 'db'
             original = {k: v for k, v in update_data.snapshot(catalog.ROOT).items()
                         if not k.startswith('meta/') or k == 'meta/season_catalog.json'}
+            # Same data, different gzip header from the local compressor.
+            for name in ('battleteamtrace', 'pokemonchamp'):
+                path = f'sources/{name}.json.gz'
+                original[path] = gzip.compress(gzip.decompress(original[path]), mtime=1)
             update_data.copy_files(root, original)
 
             def cli(*args, status=0):
