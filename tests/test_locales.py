@@ -1,0 +1,68 @@
+from copy import deepcopy
+import unittest
+
+from scripts import locales
+from scripts.catalog import load
+
+
+class Locales(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.data = {k: load(f'battle/locales/{k}.json') for k in locales.LANGUAGES}
+        cls.report = load('battle/locales/coverage.json')['reports']
+
+    def test_stable_ids_and_game_labels(self):
+        locales.verify()
+        for lang, species, category, fire in [
+                ('sch', '喷火龙', '变化', '火'), ('tch', '噴火龍', '變化', '火'),
+                ('usa', 'Charizard', 'Status', 'Fire'), ('jpn', 'リザードン', '変化', 'ほのお')]:
+            data = self.data[lang]
+            names = data['names']
+            self.assertEqual(names['species']['0006'], species)
+            self.assertIn(species, names['forms']['0006:001'])
+            self.assertEqual(names['forms']['0006:000'], '')
+            self.assertEqual(names['categories']['0'], category)
+            self.assertEqual(names['types']['9'], fire)
+            self.assertEqual(self.report[lang]['missing']['names/types'], ['18'])
+            self.assertEqual(self.report[lang]['missing']['names/moves'], ['147'])
+            self.assertEqual(len(self.report[lang]['missing']['names/abilities']), 88)
+            self.assertEqual(len(data['descriptions']['moves']), 494)
+            self.assertEqual(set(data['move_description_variants']),
+                             {'WAZAINFO_SYN_174_00', 'WAZAINFO_SYN_174_01'})
+            self.assertEqual(len(names['forms']), 433)
+            self.assertEqual(len(names['species']), 254)
+            self.assertEqual(len(data['move_classes']), 12)
+
+    def test_battle_parameters(self):
+        self.assertEqual(self.data['sch']['rows'], load('battle/text.json')['rows'])
+        for lang, count in [('sch', 0), ('tch', 4), ('usa', 31), ('jpn', 8)]:
+            self.assertEqual(len(self.report[lang]['parameter_differences']), count)
+        key = 'btl_set/BTL_STRID_SET_ShireiTou'
+        diff = self.report['usa']['parameter_differences'][key]
+        self.assertEqual([x['Params'][0] for x in diff['localized']], [0, 1, 1])
+        self.assertEqual([x['Params'][0] for x in diff['sch']], [0, 1])
+
+    def test_game_ui_by_dataset_and_label(self):
+        for code, title, item in [
+                ('sch', 'COMMAND', '{0}的\n{1}'), ('tch', 'COMMAND', '{0}使用了\n{1}！'),
+                ('usa', 'MOVE TIME', '{0}’s\n{1}'), ('jpn', 'ＣＯＭＭＡＮＤ', '{0}の\n{1}')]:
+            rows = self.data[code]['ui_rows']
+            index = locales.index_rows(rows, locales.UI)
+            self.assertEqual(len(index), 381)
+            self.assertEqual(index['btl_app', 'msg_ui_btl_command_00']['original_text'], title)
+            self.assertEqual(index['btl_app', 'msg_ui_btl_item']['original_text'], item)
+            self.assertEqual(len(locales.parameters(index['rank', 'rank_19'])), 2)
+        changed = deepcopy(rows)
+        changed[0]['label_hash'] += 1
+        with self.assertRaisesRegex(ValueError, 'Label hash mismatch'):
+            locales.compare_parameters(index, changed, locales.UI)
+
+    def test_rejects_duplicate_missing_and_invalid_parameters(self):
+        rows = self.data['usa']['rows']
+        for invalid in (rows[:-1], rows[:-1] + rows[:1]):
+            with self.assertRaises(ValueError):
+                locales.index_rows(invalid, locales.BATTLE)
+        row = deepcopy(rows[0])
+        row['original_text'] = '{1} fainted!'
+        with self.assertRaisesRegex(ValueError, 'Parameter mismatch'):
+            locales.parameters(row)

@@ -34,14 +34,15 @@ python3 -B scripts/derive.py --record-ids 1.1.0 --reason "游戏调整原始形�
 
 | 模块 | 版本来源 | 发行标签 |
 | --- | --- | --- |
-| core | 根目录 `manifest.json` 中的 `version` | `v1.3.1-r11` |
+| core | 根目录 `manifest.json` 中的 `version` | `v1.3.1-r12` |
+| text | `release.json` 中的 `text` | `text-v1.0.0` |
 | icons | `release.json` 中的 `icons` | `icons-v1.0.1` |
-| rules | `battle/rules/manifest.json` 中的 `version` | `rules-v1.0.0` |
-| teams | `release.json` 中的 `teams` | `teams-v1.0.0` |
-| full | `release.json` 中的 `bundle` | `bundle-v1.0.1` |
+| rules | `battle/rules/manifest.json` 中的 `version` | `rules-v1.0.1` |
+| teams | `release.json` 中的 `teams` | `teams-v1.0.1` |
+| full | `release.json` 中的 `bundle` | `bundle-v2.0.0` |
 
-1. 修改基础表或图标时更新根清单中的文件摘要和数量。文本按 UTF-8 读取，CRLF 转 LF 后计算 SHA-256。使用 `python3 -B scripts/release.py --refresh-core 1.3.1-r11` 根据已复核的文件更新根清单。只有基础表更新才增加 core 版本，只有图片或图片来源索引更新才增加 icons 版本。
-2. 规则、属性表或依赖的 core 版本改变时，在仓库根目录运行 `python3 scripts/rules.py --write 1.0.0`，把示例版本换成新的规则版本。打包前会核对依赖和规则清单。
+1. 修改基础表、文本或图标时更新根清单中的文件摘要和数量。文本按 UTF-8 读取，CRLF 转 LF 后计算 SHA-256。使用 `python3 -B scripts/release.py --refresh-core 1.3.1-r12` 根据已复核的文件更新根清单。仅修改 `battle/text.json` 或 `battle/locales/` 时更新 text 版本，刷新根清单时沿用 core 版本。core 变更时同步更新 text、rules、teams 的版本及其依赖。只有基础表更新才增加 core 版本，只有图片或图片来源索引更新才增加 icons 版本。
+2. 规则、属性表或依赖的 core 版本改变时，在仓库根目录运行 `python3 scripts/rules.py --write 1.0.1`，把示例版本换成新的规则版本。打包前会核对依赖和规则清单。
 3. 首版使用 1.0.0，后续发布递增 `release.json` 中的 bundle。同步更新 README 的标签与文件表，以及对应版本的[更新日志](#正式版本与更新日志)。运行以下命令检查内容和生成本地预览。不要提交 `dist/`。
 
 ```sh
@@ -66,7 +67,7 @@ git push origin refs/tags/bundle-v1.0.0
 
 ## 清单的区别
 
-根目录 schema 8 清单覆盖基础表和图片，规则清单覆盖规则、属性表、招式、特性、道具效果和机制参数。ZIP 同级的发行版清单只覆盖对应 ZIP，清单本身无需放入解压目录。完整包附带原始根清单和规则清单。
+根目录 schema 8 清单覆盖基础表、游戏文本和图片，规则清单覆盖规则、属性表、招式、特性、道具效果和机制参数。ZIP 同级的发行版清单只覆盖对应 ZIP，清单本身无需放入解压目录。完整包附带原始根清单和规则清单。
 
 ## 数据来源
 
@@ -193,3 +194,16 @@ Bundle、Rules、Teams 和 Icons 各自使用 X.Y.Z。不兼容的格式或协�
 运行 `python3 -B scripts/release.py --check-release` 会通过已认证的 gh 下载版本号最高的正式 Bundle，并核对完整包摘要。后续版本离线比较可加 `--previous /path/to/previous/full.zip`，同目录须有 versions.json。检查 dist/reports/release.md 与 changes.json 后再打 bundle-vX.Y.Z 标签。发布时重新获取基线，自动生成 GitHub Release 正文，完整包附带差异和参数报告。首次发布时，GitHub 查询成功且无正式 Bundle，除 Core 外所有模块必须为 1.0.0。此时忽略本地历史包，仅生成首版数据量。后续缺少基线或校验失败会阻止发布。
 
 与 SDK 联动时先做本地联合验证，再发布 DB。等待线上 versions.json 和模块 ZIP 可下载后再推送 SDK 版本更新。
+
+## 重建四语游戏文本
+
+使用 pkm_logs 的 `scripts/champions/export_game_text.py` 从 Android 1.3.1（4119）UnityData 包导出原文。目录中应有 source.json 和 sch、tch、usa、jpn 四个 JSON，均包含各自的 monsname_syn。导出按照资源路径区分同名的宝可梦名称表。
+
+```sh
+export_dir=../pkm_logs/.runtime/champions-md/PokemonChampions-1.3.1-UnityData/text_data_export
+python3 -B scripts/locales.py --source "$export_dir" --write
+python3 -B scripts/locales.py --source "$export_dir"
+python3 -B scripts/locales.py
+```
+
+第一条命令重建 text 包的 `battle/locales/`，其中 rows 来自两张战斗原文表，ui_rows 来自 [9 张界面文本表](SCHEMA.md#多语言游戏文本)，第二条逐字节复核，第三条无需原包即可离线验证。检查 coverage.json 中的缺项、名称和参数差异后，按版本约定刷新根清单并更新相应模块版本。更换游戏版本时重新核对 catalog 摘要、属性编号、分类标签及战斗文本基准。

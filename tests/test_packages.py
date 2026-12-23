@@ -128,6 +128,30 @@ class Packages(unittest.TestCase):
         with self.assertRaises(ValueError):
             download.validate(lock)
 
+    def test_text_is_independent_and_preserves_legacy_path(self):
+        download.pin(self.lock, ['text@' + self.index['packages']['text']['version']])
+        text = download.sync(self.lock, self.cache)
+        self.assertEqual((text / 'battle/text.json').read_bytes(), release.read('battle/text.json'))
+        self.assertFalse((text / 'pokemon').exists())
+        self.assertFalse((text / 'battle/moves.json').exists())
+        for lang in ('sch', 'tch', 'usa', 'jpn'):
+            data = json.loads((text / f'battle/locales/{lang}.json').read_bytes())
+            self.assertEqual((len(data['rows']), len(data['ui_rows'])), (882, 381))
+        download.pin(self.lock, ['core'])
+        core = download.sync(self.lock, self.cache)
+        self.assertFalse((core / 'battle/text.json').exists())
+        self.assertFalse((core / 'battle/locales').exists())
+        download.pin(self.lock, ['core', 'text'], self.index['bundle'])
+        both = download.sync(self.lock, self.cache)
+        self.assertTrue((both / 'battle/text.json').is_file())
+        self.assertTrue((both / 'battle/moves.json').is_file())
+        self.assertEqual(download.sync(self.lock, self.cache, True), both)
+        with self.assertRaisesRegex(ValueError, 'text requires core'):
+            download.validate({'schema': 3, 'packages': {
+                'text': self.index['packages']['text'],
+                'core': dict(self.index['packages']['core'], version='1.3.1-r11',
+                             url=download.url('core', '1.3.1-r11'))}})
+
     def test_round_trip(self):
         download.pin(self.lock, ["core", "rules"], self.index["bundle"])
         root = download.sync(self.lock, self.cache)
@@ -139,7 +163,7 @@ class Packages(unittest.TestCase):
         mapping = json.loads((root / "pokemon/game_to_battle.json").read_bytes())
         self.assertNotIn("battle_form_id", dex["0670"]["forms"]["005"])
         self.assertEqual(set(mapping), {n+":"+f for n, s in dex.items() for f in s["forms"]})
-        for name in ("moves.json", "abilities.json", "text.json", "natures.json"):
+        for name in ("moves.json", "abilities.json", "natures.json"):
             self.assertTrue((root / "battle" / name).is_file())
         self.assertFalse((root / "sources").exists())
         self.assertIsNone(mapping["0778:002"])

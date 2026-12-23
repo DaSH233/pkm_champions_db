@@ -20,6 +20,17 @@ class ReleaseNotes(unittest.TestCase):
                 notes.version(value)
         self.assertGreater(notes.version('1.3.1-r11', True), notes.version('1.3.1-r9', True))
 
+    def test_moving_text_out_of_core(self):
+        before = dict(schema=5, capability=8, validator_sha256='a')
+        old = dict(packages=dict(full=dict(version='1.0.1'), rules=dict(version='1.0.0')))
+        new = dict(packages=dict(old['packages'], full=dict(version='2.0.0'), text=dict(version='1.0.0')))
+        notes.check(old, new, before, before)
+        new['packages']['full']['version'] = '1.1.0'
+        with self.assertRaisesRegex(ValueError, 'major bundle'):
+            notes.check(old, new, before, before)
+        with self.assertRaisesRegex(ValueError, 'Missing modules'):
+            notes.check(new, old, before, before)
+
     def test_impact(self):
         def index(bundle, rules, digest='a'):
             return dict(packages=dict(full=dict(version=bundle), rules=dict(version=rules, sha256=digest)))

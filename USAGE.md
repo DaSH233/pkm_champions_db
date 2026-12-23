@@ -1,21 +1,21 @@
 # Champions DB 使用指南
 
-这份指南面向图鉴、配队工具和模拟器开发者，示例按组合包 1.0.1 编写。只运行已安装的对战引擎时，SDK 已包含它构建时锁定的数据，无需再下载本库。
+这份指南面向图鉴、配队工具和模拟器开发者，示例按组合包 2.0.0 编写。只运行已安装的对战引擎时，SDK 已包含它构建时锁定的数据，无需再下载本库。
 
 ## 选择下载方式
 
-- **完整数据**。下载 [full.zip · 1.0.1](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.0.1/full.zip) 并解压，保留目录结构。在包含 `pokemon/` 和 `battle/` 的目录运行[查询示例](#从游戏形态查询战斗数据)。
-- **按需下载**。图鉴查询用 [core.zip](https://github.com/DaSH233/pkm_champions_db/releases/download/v1.3.1-r11/core.zip)，展示图片加 [icons.zip](https://github.com/DaSH233/pkm_champions_db/releases/download/icons-v1.0.1/icons.zip)，查询组队限制加 [rules.zip](https://github.com/DaSH233/pkm_champions_db/releases/download/rules-v1.0.0/rules.zip)，抽取实战队伍加 [teams.zip](https://github.com/DaSH233/pkm_champions_db/releases/download/teams-v1.0.0/teams.zip)。将所选模块解压到同一个新目录。完整包已包含四个模块，无需重复下载。
-- **固定项目版本**。将随 [DB 1.0.1](https://github.com/DaSH233/pkm_champions_db/releases/tag/bundle-v1.0.1) 发布的 [download.py](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.0.1/download.py) 放入调用方项目，用 Python 3.10+ 运行。脚本只依赖标准库。下载器和[抽队脚本](scripts/sample_team.py) 不在数据 ZIP 内。
+- **完整数据**。下载 [full.zip · 2.0.0](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v2.0.0/full.zip) 并解压，保留目录结构。在包含 `pokemon/` 和 `battle/` 的目录运行[查询示例](#从游戏形态查询战斗数据)。
+- **按需下载**。图鉴查询用 [core.zip](https://github.com/DaSH233/pkm_champions_db/releases/download/v1.3.1-r12/core.zip)，读取游戏文本加 [text.zip](https://github.com/DaSH233/pkm_champions_db/releases/download/text-v1.0.0/text.zip)，展示图片加 [icons.zip](https://github.com/DaSH233/pkm_champions_db/releases/download/icons-v1.0.1/icons.zip)，查询组队限制加 [rules.zip](https://github.com/DaSH233/pkm_champions_db/releases/download/rules-v1.0.1/rules.zip)，抽取实战队伍加 [teams.zip](https://github.com/DaSH233/pkm_champions_db/releases/download/teams-v1.0.1/teams.zip)。将所选模块解压到同一个新目录。完整包已包含四个模块，无需重复下载。
+- **固定项目版本**。将随 [DB 2.0.0](https://github.com/DaSH233/pkm_champions_db/releases/tag/bundle-v2.0.0) 发布的 [download.py](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v2.0.0/download.py) 放入调用方项目，用 Python 3.10+ 运行。脚本只依赖标准库。下载器和[抽队脚本](scripts/sample_team.py) 不在数据 ZIP 内。
 
-手动下载时，请按 [versions.json](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.0.1/versions.json) 核对文件大小和 SHA-256。使用过版本重置前的同名包时，请重新生成锁文件并使用新的解压目录。字段变化见[历史迁移说明](SCHEMA.md#历史迁移说明)。
+手动下载时，请按 [versions.json](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v2.0.0/versions.json) 核对文件大小和 SHA-256。使用过版本重置前的同名包时，请重新生成锁文件并使用新的解压目录。字段变化见[历史迁移说明](SCHEMA.md#历史迁移说明)。
 
 ### 首次锁定与日常同步
 
-下面的命令在存放 `download.py` 的目录执行。示例锁定组合包中的基础资料、规则和队伍，不下载图片。
+下面的命令在存放 `download.py` 的目录执行。示例锁定组合包中的基础资料、文本、规则和队伍，不下载图片。
 
 ```sh
-python3 download.py lock core rules teams --bundle 1.0.1
+python3 download.py lock core text rules teams --bundle 2.0.0
 python3 download.py sync
 python3 download.py verify
 ```
@@ -38,16 +38,16 @@ print(root)
 
 ```sh
 # 各模块使用明确版本，适合复现已知组合
-python3 download.py lock core@1.3.1-r11 rules@1.0.0 teams@1.0.0
+python3 download.py lock core@1.3.1-r12 text@1.0.0 rules@1.0.1 teams@1.0.1
 
-# 解析当前最新组合，保留三个模块
-python3 download.py lock core rules teams
+# 解析当前最新组合，保留四个模块
+python3 download.py lock core text rules teams
 
 # 切换到含图片的完整包
-python3 download.py lock full --bundle 1.0.1
+python3 download.py lock full --bundle 2.0.0
 ```
 
-规则和队伍各自声明 `requires_core`，版本冲突时应一起调整。`sync` 和 `verify` 都不会自动升级。若缓存被修改，可用 `sync --cache .champions-new` 在新目录重新校验下载，后续 `verify` 也要指定同一目录。
+文本、规则和队伍各自声明 `requires_core`，版本冲突时应一起调整。`sync` 和 `verify` 都不会自动升级。若缓存被修改，可用 `sync --cache .champions-new` 在新目录重新校验下载，后续 `verify` 也要指定同一目录。
 
 ## 本地使用
 
@@ -147,3 +147,30 @@ python3 scripts/sample_team.py M-D --mode doubles --seed 7
 - [字段与编号约定](SCHEMA.md)
 - [维护、核验与发布](RELEASING.md)
 - [本地排位统计](meta/README.md)，统计结果未收入发行包
+
+## 读取多语言游戏文本
+
+从 DB 2.0.0 起，`battle/text.json` 和 `battle/locales/` 在 text 包内。请使用新版下载器。仅需文本时可单独运行以下命令。若已有其他模块，请在同一条 lock 命令中列出所有需要的模块。
+
+```sh
+python3 download.py lock text --bundle 2.0.0
+python3 download.py sync
+python3 download.py verify
+```
+
+在解压后的 text 或 full 根目录运行以下示例。先按物种编号读取名称，再按数据集与标签读取战斗原文和指令标题。
+
+```python
+import json
+from pathlib import Path
+
+for code in ("sch", "tch", "usa", "jpn"):
+    data = json.loads(Path(f"battle/locales/{code}.json").read_bytes())
+    messages = {(r["dataset"], r["label_name"]): r for r in data["rows"]}
+    fainted = messages["btl_set", "BTL_STRID_SET_Dead"]
+    ui = {(r["dataset"], r["label_name"]): r for r in data["ui_rows"]}
+    title = ui["btl_app", "msg_ui_btl_command_00"]["original_text"]
+    print(code, data["names"]["species"]["0006"], fainted["original_text"], title)
+```
+
+名称和描述可能缺失。先查 `battle/locales/coverage.json`，再由调用方决定如何回退。原文中的换行和标点均有保留。生成对战日志或解析 OCR 时应按对应语言的 `text_infos` 读取参数。详见[多语言字段](SCHEMA.md#多语言游戏文本)。

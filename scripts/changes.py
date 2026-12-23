@@ -70,7 +70,9 @@ def tables(files):
                 data['scripts'][path] = raw.decode()
             elif path.endswith('.json') and path != 'battle/rules/manifest.json':
                 data['rules'][Path(path).stem] = read(path)
-    data['icons'] = {k: v for k, v in read('manifest.json')['files'].items() if k.startswith('icons/')}
+    digests = read('manifest.json')['files']
+    for key, prefix in [('icons', 'icons/'), ('locales', 'battle/locales/')]:
+        data[key] = {k: v for k, v in digests.items() if k.startswith(prefix)}
     return data
 
 

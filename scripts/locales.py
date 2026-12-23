@@ -1,0 +1,193 @@
+"""Build the text package from the raw MessageStudio export, or verify them offline."""
+import argparse
+from collections import Counter
+import json
+from pathlib import Path
+import re
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from scripts.catalog import load, require
+
+DIRECTORY = ROOT / 'battle/locales'
+LANGUAGES = {'sch': 'zh-Hans', 'tch': 'zh-Hant', 'usa': 'en-US', 'jpn': 'ja'}
+LEGACY = {'sch': 'zh', 'usa': 'en', 'jpn': 'ja'}
+BATTLE = {'btl_set': 766, 'btl_std': 116}
+UI = {'btl_reception': 21, 'btl_preparation': 17, 'btl_pokeselect': 70, 'rank': 25,
+      'btl_app': 70, 'btl_pokelist': 17, 'btl_result': 11, 'btl_condition': 6, 'btl_state_syn': 144}
+ENTITIES = {
+    'moves': ('move_id', 'wazaname', 'wazainfo_syn'),
+    'abilities': ('ability_id', 'tokusei', 'tokuseiinfo_syn'),
+    'held_items': ('item_id', 'itemname', 'iteminfo_syn'),
+    'natures': ('nature_id', 'seikaku', None),
+}
+# Game 1.3.1 skips type 009. Stellar (DB 18) is absent from typename.
+TYPES = {str(i): i if i < 9 else i + 1 for i in range(18)}
+CATEGORIES = {'0': 16, '1': 14, '2': 15}
+
+
+def reference():
+    dex = load('pokemon/dex.json')
+    result = {
+        'species': {n: p['names'] for n, p in dex.items()},
+        'forms': {n + ':' + f: form['labels'] for n, p in dex.items() for f, form in p['forms'].items()},
+        **load('battle/types.json'),
+    }
+    for group, (key, _, _) in ENTITIES.items():
+        result[group] = {str(x[key]): x['names'] for x in load(f'battle/{group}.json')}
+    return result
+
+
+def texts(data, key):
+    rows = data[key]
+    result = {r['LabelName']: r['OriginalText'] for r in rows}
+    require(len(rows) == len(result), f'Duplicate label in {key}')
+    return result
+
+
+def convert(data, language, ref):
+    mons = texts(data, 'monsname_syn')
+    forms = texts(data, 'zkn_form_syn')
+    types = texts(data, 'typename')
+    categories = texts(data, 'narrowdown')
+    names = {
+        'species': {n: mons[f'MONSNAME_{int(n):03}'] for n in ref['species']},
+        'forms': {k: forms[f'ZKN_FORM_{int(k[:4]):03}_{k[5:]}'] for k in ref['forms']},
+        'types': {k: types[f'TYPENAME_{i:03}'] for k, i in TYPES.items()},
+        'categories': {k: categories[f'narrowdown_s_{i}'] for k, i in CATEGORIES.items()},
+    }
+    descriptions = {}
+    for group, (_, name, info) in ENTITIES.items():
+        for table, target in ((name, names), (info, descriptions)):
+            if not table:
+                continue
+            by_id = {}
+            for label, value in texts(data, table).items():
+                if table == 'wazainfo_syn' and label.count('_') == 3:
+                    continue
+                prefix, suffix = label.rsplit('_', 1)
+                key = str(int(suffix))
+                require(prefix == table.upper() and key in ref[group] and key not in by_id, label)
+                by_id[key] = value
+            target[group] = by_id
+    variants = {k: v for k, v in texts(data, 'wazainfo_syn').items() if k.count('_') == 3}
+    classes = texts(data, 'wazaclassification')
+    return dict(language=language, names=names, descriptions=descriptions,
+                move_description_variants=variants, move_classes=classes,
+                rows=export_rows(data, BATTLE), ui_rows=export_rows(data, UI))
+
+
+def export_rows(data, datasets):
+    return [dict(dataset=key, index=r['Index'], label_name=r['LabelName'], label_hash=r['LabelHash'],
+                 original_text=r['OriginalText'], text_infos=r['TextInfos'])
+            for key in datasets for r in data[key]]
+
+
+def parameters(row):
+    tags = [i['TagInfo'] for i in row['text_infos'] if i['Type'] == 1]
+    slots = [int(x) for x in re.findall(r'\{(\d+)\}', row['original_text'])]
+    require(slots == [tag['Params'][0] for tag in tags], f"Parameter mismatch: {row['label_name']}")
+    return tags
+
+
+def index_rows(rows, datasets):
+    index = {}
+    for r in rows:
+        key = r['dataset'], r['label_name']
+        require(key not in index and r['original_text'], f'Duplicate or empty text: {key}')
+        index[key] = r
+    require(Counter(k[0] for k in index) == datasets, 'Unexpected text counts')
+    return index
+
+
+def compare_parameters(base, rows, datasets):
+    actual = index_rows(rows, datasets)
+    require(base.keys() == actual.keys(), f'Text labels differ: {base.keys() ^ actual.keys()}')
+    changes = {}
+    for key, old in base.items():
+        new = actual[key]
+        require(new['label_hash'] == old['label_hash'], f'Label hash mismatch: {key}')
+        before, after = parameters(old), parameters(new)
+        if before != after:
+            changes['/'.join(key)] = {'sch': before, 'localized': after}
+    return changes
+
+
+def coverage(locales, ref, source):
+    original = load('battle/text.json')['rows']
+    require(locales['sch']['rows'] == original, 'Simplified Chinese battle text changed')
+    base = index_rows(original, BATTLE)
+    ui = index_rows(locales['sch']['ui_rows'], UI)
+    game = load('sources.lock.json')['game']
+    require(game['version'] == '1.3.1' and game['build'] == 4119, 'Review game version and mappings')
+    require(source['catalog_sha256'] == '31184da39f663f6688545c983c24d99b3d378cd9a8e7d83d3e6bdcb901ff8309',
+            'Expected the Android 1.3.1 catalog')
+    require(set(source['bundles_sha256']) == set(LANGUAGES) | {'monsname'}, 'Missing language bundle')
+    reports = {}
+    for lang, data in locales.items():
+        require(data['language'] == lang, f'Wrong language: {lang}')
+        counts, missing, conflicts = {}, {}, {}
+        for section in ('names', 'descriptions'):
+            groups = ref.keys() if section == 'names' else {'moves', 'abilities', 'held_items'}
+            require(data[section].keys() == groups, f'Unexpected groups: {lang}/{section}')
+            for group, values in data[section].items():
+                key = section + '/' + group
+                expected = ref[group]
+                require(values.keys() <= expected.keys(), f'Unknown ID: {lang}/{key}')
+                require(all(isinstance(v, str) and (v or group == 'forms') for v in values.values()),
+                        f'Empty text: {lang}/{key}')
+                counts[key] = len(values)
+                absent = expected.keys() - values.keys()
+                if absent:
+                    missing[key] = sorted(absent)
+                if section == 'names' and lang in LEGACY:
+                    diff = {k: [expected[k][LEGACY[lang]], v] for k, v in values.items()
+                            if LEGACY[lang] in expected[k] and expected[k][LEGACY[lang]] != v}
+                    if diff:
+                        conflicts[key] = diff
+                if lang != 'sch':
+                    require(values.keys() == locales['sch'][section][group].keys(),
+                            f'ID coverage differs: {lang}/{key}')
+        for key in ('move_description_variants', 'move_classes'):
+            counts[key] = len(data[key])
+            require(data[key].keys() == locales['sch'][key].keys() and all(data[key].values()),
+                    f'Invalid {lang}/{key}')
+        reports[lang] = dict(counts=counts, missing=missing, legacy_name_differences=conflicts,
+                             parameter_differences=compare_parameters(base, data['rows'], BATTLE),
+                             ui_parameter_differences=compare_parameters(ui, data['ui_rows'], UI))
+    return dict(game=game, source=source, languages=LANGUAGES, battle=BATTLE, ui=UI, reports=reports)
+
+
+def verify():
+    locales = {k: load(DIRECTORY / f'{k}.json') for k in LANGUAGES}
+    report = load(DIRECTORY / 'coverage.json')
+    require(coverage(locales, reference(), report['source']) == report, 'Stale locale report')
+
+
+def generate(folder, write):
+    ref = reference()
+    files = {k: convert(load(folder / f'{k}.json'), k, ref) for k in LANGUAGES}
+    files['coverage'] = coverage(files, ref, load(folder / 'source.json'))
+    if write:
+        DIRECTORY.mkdir(exist_ok=True)
+    for key, value in files.items():
+        path = DIRECTORY / f'{key}.json'
+        raw = (json.dumps(value, ensure_ascii=False, separators=(',', ':')) + '\n').encode()
+        if write:
+            path.write_bytes(raw)
+        else:
+            require(path.read_bytes() == raw, f'Export differs: {path}')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--source', type=Path, help='Directory produced by export_game_text.py')
+    parser.add_argument('--write', action='store_true')
+    args = parser.parse_args()
+    if args.source:
+        generate(args.source.resolve(), args.write)
+    elif args.write:
+        parser.error('--write needs --source')
+    verify()
+    print('Verified', len(LANGUAGES), 'languages,', sum(BATTLE.values()), 'battle and', sum(UI.values()), 'UI labels each')

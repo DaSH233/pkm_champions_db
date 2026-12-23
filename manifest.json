@@ -1,7 +1,7 @@
 {
   "schema": 8,
   "repository": "https://github.com/DaSH233/pkm_champions_db.git",
-  "version": "1.3.1-r11",
+  "version": "1.3.1-r12",
   "game_build": "1.3.1 (4119)",
   "counts": {
     "species": 254,
@@ -29,6 +29,11 @@
     "battle/forms.json": "9ca02b24ba16a2fbcab1583354e06a956e2f0742a3279d59e9750ca173c895c3",
     "battle/held_items.json": "f920860357c5e735277fcb350b166b42c1aee982efe1ce163e986e0c22c10ae6",
     "battle/learnsets.json": "82507237ccf44218336a63a1a885d18d9c3b32c6a15ef752efd08157f0c15c8c",
+    "battle/locales/coverage.json": "d61fcd8e69c4048d95a5c72aad3d520b5fdab1cb9866ed41e2aec49e988a8cf6",
+    "battle/locales/jpn.json": "9f087049ed5ac5c4974cb03014459a777a69e059eac6d4128eea562d3507f3ed",
+    "battle/locales/sch.json": "8809d4b0c1f7eb60338a9c166755d78e283230d2d975dfa2afe0be6b67931a39",
+    "battle/locales/tch.json": "b75df06aa9651aaef8a1cd5e93684da253c652cef13e153c4acf8cd4292c4c9e",
+    "battle/locales/usa.json": "8b2be3b59beca19b89b7d329d8bae8b55e9dfc3913b967083c5b43ec53bba6b4",
     "battle/moves.json": "002756480babc9fcd8b2e3f64359b602bf2cce713c7e4f63527c77c3c37a8aa6",
     "battle/natures.json": "4878bd9cd3d3b8ade236003d357a2713942450c1912fc992dd320e6af53c89a8",
     "battle/text.json": "a0be0ad52effd423678ea30e8014ebc957e980f699ec2ce60aa6da4151078f15",

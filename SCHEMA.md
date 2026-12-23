@@ -1,13 +1,34 @@
-# Champions DB 1.0.1
+# Champions DB 2.0.0
 
 ## 当前版本
 
-Core 1.3.1-r11（schema 8），Rules 1.0.0（schema 5，capability 8），Teams 1.0.0（schema 4），Icons 1.0.1。下载锁 schema 3。
+Core 1.3.1-r12（schema 8），Rules 1.0.1（schema 5，capability 8），Teams 1.0.1（schema 4），Icons 1.0.1，Text 1.0.0。下载锁 schema 3。
 
 - 招式及附加效果删除 `native`。招式删除 `power_mode`、`accuracy_mode`。是否进行常规命中检查可由基础表中 `accuracy` 是否为 null 判断。特殊威力算法由引擎按编号绑定。
 - 特性和道具按 ID 从引擎获取原生标记和事件表。特性只保留 params 和可选 timing，道具另保留 fling_power 和 boosts。树果归类取自 held_items.json 的 section。可选的 `timing` 只允许调整已有事件的 `priority`、`order`、`sub_order`。例如 `{"timing":{"On.SwitchIn":{"priority":-2}}}`。省略时沿用引擎默认值。事件作用范围和入场转发由引擎维护。
 - `battle/interactions.json` 的 `move_rules` 中，always_crit、target_attack、offensive_defense、defensive_defense、ignore_defensive 和 ignore_evasion 缺省时由引擎推导。显式列表替换该项的全部编号，空列表表示清空。其他三项仍须提供。
 - DB 的 `coverage.json` 仅列数据和参数引用。查询完整回调和计算模式请使用引擎 SDK 的 `effect_coverage()`。
+
+## 多语言游戏文本
+
+`text.zip` 可单独使用，也随 `full.zip` 分发。自 2.0.0 起，`core.zip` 保留原有图鉴和战斗参数表，`battle/text.json` 移至文本包，读取路径不变。
+
+`battle/locales/{sch,tch,usa,jpn}.json` 各自包含一个语言的游戏原文。原有实体表和 `battle/text.json` 的格式、内容均保留。参见[读取示例](USAGE.md#读取多语言游戏文本)。
+
+| 字段 | 键和含义 |
+| --- | --- |
+| language | sch 简体中文、tch 繁体中文、usa 美式英文、jpn 日文 |
+| names.species、names.forms | 四位图鉴编号、游戏形态键（如 `0006:001`）。形态标签可为空字符串，此时仅显示物种名 |
+| names.moves、abilities、held_items、natures、types、categories | 对应数据库整数 ID 的十进制字符串。types 按数据库编号读取，游戏原表跳过 009。categories 的 0、1、2 分别为变化、物理、特殊 |
+| descriptions.moves、abilities、held_items | 同名实体编号，保留原始换行。缺少原文时不含该键 |
+| move_description_variants | 招式 174 仅提供 `WAZAINFO_SYN_174_00` 和 `WAZAINFO_SYN_174_01` 两种描述，按原标签读取 |
+| move_classes | 游戏 `wazaclassification` 的 12 个招式分类标签，如拳类、声音类 |
+| rows | 882 条战斗原文，字段同 `battle/text.json`。按 dataset 和 label_name 配对，保留各自的 index、label_hash、original_text 和 text_infos |
+| ui_rows | 与 rows 同格式，每种语言 381 条游戏界面文本。保留全半角、换行、占位符和控制信息 |
+
+界面文本覆盖 `btl_reception`、`btl_preparation`、`btl_pokeselect`、`rank`、`btl_app`、`btl_pokelist`、`btl_result`、`btl_condition` 和 `btl_state_syn`。用 `dataset` 和 `label_name` 共同定位，勿按行号或显示文字跨语言关联。比如 `btl_app/msg_ui_btl_item` 的繁中原文与特性横幅不同。
+
+`battle/locales/coverage.json` 记录游戏版本、资源摘要、语言映射、战斗与界面文本数量和各语言的 reports。counts 按表计数，missing 列出各表未收录的数据库编号（招式 174 的两种描述另存）。legacy_name_differences 保存旧名称和游戏原文，parameter_differences 和 ui_parameter_differences 分别按战斗与界面数据集及标签保存简中及当前语言的有序参数。读取时不要假定各语言使用相同数量和顺序的占位符。
 
 ## 队伍清单与字段
 
@@ -103,7 +124,7 @@ assert "0670:000" not in eligible["selectable"]
 | --- | --- |
 | battle/abilities.json | 整数 ability_id。气闸编号为 76。灾祸之鼎、剑、简、玉依次为 284–287 |
 | battle/held_items.json | 整数 item_id。图像使用 icons/items/{item_id}.png，icon_file 保留来源文件名 |
-| battle/text.json | index 与 label_hash 为整数，text_infos 是结构化数组，original_text 保留原文和换行 |
+| battle/text.json（text 包） | index 与 label_hash 为整数，text_infos 是结构化数组，original_text 保留原文和换行 |
 | battle/types.json | 属性 type_id 为整数 0–17，18 为星晶占位。category_id 的 0、1、2 分别为变化、物理、特殊 |
 | battle/typechart.json | 规则包的属性倍率表，攻击为行、防御为列，JSON 键为编号的十进制字符串，缺省倍率 1 |
 | battle/moves.json | move_id、type_id、category_id 和 max_pp 均为整数。max_pp 已按 Champions 计算，不能重复加成。power 和 accuracy 为 null 时表示没有固定值，命中率使用整数百分数 |

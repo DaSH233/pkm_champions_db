@@ -41,8 +41,16 @@ def verified(path, expected=None):
 
 
 def check(old, new, before, after):
+    removed = old['packages'].keys() - new['packages'].keys()
+    if removed:
+        raise ValueError(f'Missing modules: {sorted(removed)}')
     levels = {}
     for name, entry in new['packages'].items():
+        if name not in old['packages']:
+            if entry['version'] != '1.0.0':
+                raise ValueError(f'New module {name} must start at 1.0.0')
+            levels[name] = 1
+            continue
         prior = old['packages'][name]
         a, b = (version(p['version'], name == 'core') for p in (prior, entry))
         if b < a or (b == a and prior != entry):
@@ -52,6 +60,8 @@ def check(old, new, before, after):
         raise ValueError('Capability decreased')
     if any(before[k] != after[k] for k in ('schema', 'capability', 'validator_sha256')) and levels['rules'] != 0:
         raise ValueError('Incompatible rules require a major version')
+    if 'text' in new['packages'] and 'text' not in old['packages'] and levels['full'] != 0:
+        raise ValueError('Moving battle/text.json out of core requires a major bundle version')
     if levels['full'] > min(levels.values()):
         raise ValueError('Bundle bump smaller than module bump')
 
@@ -86,7 +96,8 @@ def generate(root, dest, baseline, index):
     title = change(report['previous_bundle'], current)
     lines = [f"## DB {title}", '', notes, '', '## 模块与兼容性', '']
     for name, entry in index['packages'].items():
-        label = change(old['packages'][name]['version'] if baseline else None, entry['version'])
+        prior = old['packages'].get(name) if baseline else None
+        label = change(prior['version'] if prior else '新增', entry['version'])
         lines.append(f"- [{name} {label}]({entry['url']})")
     schema = change(before['schema'] if baseline else None, after['schema'])
     capability = change(before['capability'] if baseline else None, after['capability'])

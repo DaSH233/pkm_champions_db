@@ -12,7 +12,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import download
-from scripts import release_notes, rules, catalog as db, changes, derive, team_pool, export_protocol
+from scripts import release_notes, rules, catalog as db, changes, derive, locales, team_pool, export_protocol
 
 DIST = ROOT / "dist"
 
@@ -31,8 +31,9 @@ def read(name):
 
 
 def refresh_core(version):
-    """Refresh only core and icon digests after reviewing changes to the source tables."""
+    """Refresh only core, text and icon digests after reviewing changes to the source tables."""
     lock = derive.generate(write=True)
+    locales.verify()
     meta = load("manifest.json")
     meta["game_build"] = "{version} ({build})".format(**lock["game"])
     meta["sources_sha256"] = db.digest(lock)
@@ -51,12 +52,13 @@ def sources():
     data = load("manifest.json")
     catalog = load("battle/rules/manifest.json")
     config = load("release.json")
+    locales.verify()
     lock = derive.generate()
     if (data["schema"] != 8 or rules.build(catalog["version"]) != catalog
             or data["game_build"] != "{version} ({build})".format(**lock["game"])
             or data["sources_sha256"] != db.digest(lock)):
         raise ValueError("Stale manifest or incompatible rules")
-    versions = dict(core=data["version"], icons=config["icons"],
+    versions = dict(core=data["version"], icons=config["icons"], text=config["text"],
                     rules=catalog["version"], teams=config["teams"], full=config["bundle"])
     parts = {k: {} for k in versions}
     checks = dict(data["files"])
@@ -70,6 +72,8 @@ def sources():
             raise ValueError(f"Bad SHA-256: {name}")
         if name in rule_files:
             part = "rules"
+        elif name == "battle/text.json" or name.startswith("battle/locales/"):
+            part = "text"
         elif name.startswith("icons/"):
             part = "icons"
         elif name.startswith(("pokemon/", "battle/")):
@@ -80,12 +84,12 @@ def sources():
     actual = {p.relative_to(ROOT).as_posix() for folder in ("battle", "icons", "pokemon")
               for p in (ROOT / folder).rglob("*") if p.is_file() and p.suffix != ".md"}
     expected = set(checks) | set(rule_files) | {"battle/rules/manifest.json"}
-    if actual != expected or not all(parts[k] for k in ("core", "icons", "rules")):
+    if actual != expected or not all(parts[k] for k in ("core", "text", "icons", "rules")):
         raise ValueError(f"Check package contents: {actual ^ expected}")
     parts["rules"]["battle/rules/manifest.json"] = read("battle/rules/manifest.json")
     parts["teams"].update(team_pool.verified_files())
     parts["teams"]["teams/NOTICE.txt"] = read("teams/NOTICE.txt")
-    parts["full"] = {**parts["teams"], **parts["core"], **parts["icons"], **parts["rules"],
+    parts["full"] = {**parts["teams"], **parts["core"], **parts["text"], **parts["icons"], **parts["rules"],
                      "manifest.json": read("manifest.json")}
     return versions, parts
 
@@ -112,7 +116,7 @@ def build(dest, previous=None):
                 z.writestr(info, raw, compress_type=ZIP_DEFLATED, compresslevel=6)
         entry = dict(version=ver, url=download.url(name, ver), bytes=path.stat().st_size,
                      sha256=sha256(path.read_bytes()).hexdigest())
-        if name in ("rules", "teams"):
+        if name in ("rules", "teams", "text"):
             entry["requires_core"] = versions["core"]
         index["packages"][name] = entry
         (folder / "manifest.json").write_bytes(download.encoded({
@@ -157,7 +161,9 @@ def publish(index, tag):
             continue
         if ref in tags:
             paths = {"core": ["pokemon", "battle", ":(exclude)battle/rules",
+                              ":(exclude)battle/text.json", ":(exclude)battle/locales",
                               *[":(exclude)" + r for r in rules.mechanics.RESOURCES]],
+                     "text": ["battle/text.json", "battle/locales"],
                      "icons": ["icons"], "teams": ["teams", "sources/vgcpastes", "sources/battleteamtrace.json.gz", "sources/pokemonchamp.json.gz"], "rules": ["battle/rules", *rules.mechanics.RESOURCES],
                      "full": ["."]}[name]
             if run("git", "diff", "--name-only", ref, "HEAD", "--", *paths):

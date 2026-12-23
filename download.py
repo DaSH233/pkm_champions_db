@@ -12,7 +12,7 @@ from urllib.request import urlopen
 from zipfile import ZipFile, BadZipFile
 
 BASE = "https://github.com/DaSH233/pkm_champions_db/releases"
-PREFIX = {"core": "v", "icons": "icons-v", "rules": "rules-v", "teams": "teams-v", "full": "bundle-v"}
+PREFIX = {"core": "v", "text": "text-v", "icons": "icons-v", "rules": "rules-v", "teams": "teams-v", "full": "bundle-v"}
 LIMIT = 128 * 1024 * 1024
 
 
@@ -51,7 +51,7 @@ def validate(meta):
             raise ValueError(f"Unexpected package URL: {name}")
         if not re.fullmatch("[a-f0-9]{64}", entry["sha256"]) or not 0 < entry["bytes"] <= LIMIT:
             raise ValueError(f"Invalid package metadata: {name}")
-        if name in ("rules", "teams"):
+        if name in ("rules", "teams", "text"):
             required = version(entry["requires_core"])
             if "core" in packages and packages["core"]["version"] != required:
                 raise ValueError(f"{name} requires core {required}. Update both modules together.")
@@ -176,7 +176,7 @@ def main():
         command = actions.add_parser(action)
         command.add_argument("--lock", type=Path, default=Path("champions.lock.json"))
         if action == "lock":
-            command.add_argument("packages", nargs="+", help="core, icons, rules, teams, full or name@version")
+            command.add_argument("packages", nargs="+", help="core, text, icons, rules, teams, full or name@version")
             command.add_argument("--bundle", help="Exact bundle version, e.g. 1.0.0")
         else:
             command.add_argument("--cache", type=Path, default=Path(".champions"))
