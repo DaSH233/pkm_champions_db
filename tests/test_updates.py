@@ -125,9 +125,9 @@ class Updates(unittest.TestCase):
         new = {'0670:007': '0670:001', '0670:008': None}
         data['migrations'].append(dict(version='2.4.0', reason='renumber', changes=derive.delta(old, new)))
         self.assertEqual(derive.history(data), (new, set()))
-        data['migrations'].append(dict(version='2.5.0', reason='remove', changes=derive.delta(new, {})))
+        data['migrations'].append(dict(version='1.3.1-r9', reason='remove', changes=derive.delta(new, {})))
         self.assertEqual(derive.history(data), ({}, {'0670:001'}))
-        data['migrations'].append(dict(version='2.6.0', reason='reuse', changes=derive.delta({}, old)))
+        data['migrations'].append(dict(version='1.3.1-r10', reason='reuse', changes=derive.delta({}, old)))
         with self.assertRaisesRegex(ValueError, 'Reused retired'):
             derive.history(data)
         data['migrations'][-1]['changes']['0670:005'] = ['0670:009', '0670:010']

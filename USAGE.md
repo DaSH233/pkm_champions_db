@@ -1,21 +1,27 @@
 # Champions DB 使用指南
 
-这份指南面向图鉴、配队工具和模拟器开发者，示例按组合包 2.0.0 编写。只运行已安装的对战引擎时，SDK 已包含它构建时锁定的数据，无需再下载本库。
+这份指南面向图鉴、配队工具和模拟器开发者，示例按组合包 1.3.1-r1 编写。只运行已安装的对战引擎时，SDK 已包含它构建时锁定的数据，无需再下载本库。
 
 ## 选择下载方式
 
-- **完整数据**。下载 [full.zip · 2.0.0](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v2.0.0/full.zip) 并解压，保留目录结构。在包含 `pokemon/` 和 `battle/` 的目录运行[查询示例](#从游戏形态查询战斗数据)。
-- **按需下载**。图鉴查询用 [core.zip](https://github.com/DaSH233/pkm_champions_db/releases/download/v1.3.1-r12/core.zip)，读取游戏文本加 [text.zip](https://github.com/DaSH233/pkm_champions_db/releases/download/text-v1.0.0/text.zip)，展示图片加 [icons.zip](https://github.com/DaSH233/pkm_champions_db/releases/download/icons-v1.0.1/icons.zip)，查询组队限制加 [rules.zip](https://github.com/DaSH233/pkm_champions_db/releases/download/rules-v1.0.1/rules.zip)，抽取实战队伍加 [teams.zip](https://github.com/DaSH233/pkm_champions_db/releases/download/teams-v1.0.1/teams.zip)。将所选模块解压到同一个新目录。完整包已包含四个模块，无需重复下载。
-- **固定项目版本**。将随 [DB 2.0.0](https://github.com/DaSH233/pkm_champions_db/releases/tag/bundle-v2.0.0) 发布的 [download.py](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v2.0.0/download.py) 放入调用方项目，用 Python 3.10+ 运行。脚本只依赖标准库。下载器和[抽队脚本](scripts/sample_team.py) 不在数据 ZIP 内。
+- **完整数据**。下载 [full.zip · 1.3.1-r1](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r1/full.zip) 并解压，保留目录结构。在包含 `pokemon/` 和 `battle/` 的目录运行[查询示例](#从游戏形态查询战斗数据)。
+- **按需下载**。图鉴查询用 [core.zip](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r1/core.zip)，读取游戏文本加 [text.zip](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r1/text.zip)，展示图片加 [icons.zip](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r1/icons.zip)，查询组队限制加 [rules.zip](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r1/rules.zip)，抽取实战队伍加 [teams.zip](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r1/teams.zip)。将所选模块解压到同一个新目录。完整包已包含五个模块，无需重复下载。
+- **固定项目版本**。将随 [DB 1.3.1-r1](https://github.com/DaSH233/pkm_champions_db/releases/tag/bundle-v1.3.1-r1) 发布的 [download.py](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r1/download.py) 放入调用方项目，用 Python 3.10+ 运行。脚本只依赖标准库。下载器和[抽队脚本](scripts/sample_team.py) 不在数据 ZIP 内。
 
-手动下载时，请按 [versions.json](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v2.0.0/versions.json) 核对文件大小和 SHA-256。使用过版本重置前的同名包时，请重新生成锁文件并使用新的解压目录。字段变化见[历史迁移说明](SCHEMA.md#历史迁移说明)。
+手动下载时，请按 [versions.json](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r1/versions.json) 核对文件大小和 SHA-256。full 的版本由游戏版本和发布修订号组成，例如 `1.3.1-r1` 表示游戏 1.3.1 采用此规则后的第一次发布。所有 ZIP 都来自同一条 `bundle-vX.Y.Z-rN` 发布记录。每个 `<包名>.manifest.json` 列出对应 ZIP 内各文件的摘要。目标版本尚未发布时，可先[在本地打包](#本地使用)。
+
+### 许可文件
+
+[MIT 许可证](LICENSE)适用于项目原创代码和技术文档。使用数据库前请核对[数据许可范围](DATA_LICENSE.md)和[第三方声明](THIRD_PARTY_NOTICES)。完整包在根目录提供这三份文件，按需下载的子包分别存放在 `licenses/core/`、`licenses/text/`、`licenses/icons/`、`licenses/rules/` 和 `licenses/teams/`。多个子包可以解压到同一目录。请保留适用的许可和来源声明。
+
+单独复制 `download.py` 时保留文件开头的完整 MIT 声明。若将生成的校验器或其他大段项目代码纳入应用，也请一并保留项目版权和许可声明。
 
 ### 首次锁定与日常同步
 
 下面的命令在存放 `download.py` 的目录执行。示例锁定组合包中的基础资料、文本、规则和队伍，不下载图片。
 
 ```sh
-python3 download.py lock core text rules teams --bundle 2.0.0
+python3 download.py lock core text rules teams --bundle 1.3.1-r1
 python3 download.py sync
 python3 download.py verify
 ```
@@ -37,15 +43,17 @@ print(root)
 `lock` 每次都会替换整份模块选择。需要升级时，从下面的命令中选一条，然后重新执行 `sync` 和 `verify`。先检查锁文件差异并跑完项目测试，再提交新锁。
 
 ```sh
-# 各模块使用明确版本，适合复现已知组合
-python3 download.py lock core@1.3.1-r12 text@1.0.0 rules@1.0.1 teams@1.0.1
+# 指定完整包版本，同时检查所选模块版本
+python3 download.py lock core@1.3.1-r13 text@1.3.1-r13 rules@1.0.2 teams@1.0.2 --bundle 1.3.1-r1
 
 # 解析当前最新组合，保留四个模块
 python3 download.py lock core text rules teams
 
 # 切换到含图片的完整包
-python3 download.py lock full --bundle 2.0.0
+python3 download.py lock full --bundle 1.3.1-r1
 ```
+
+`--bundle` 选择一条发布记录，省略时读取 Latest。`名称@版本` 用于核对该记录中的子包版本，版本不符时锁文件保持不变。完整包 `full` 只能单独选择。下载锁使用 schema 4，记录 bundle 和所选包。已有其他格式的锁时，请在 lock、sync 和 verify 命令中用 `--lock` 指定同一个新文件。
 
 文本、规则和队伍各自声明 `requires_core`，版本冲突时应一起调整。`sync` 和 `verify` 都不会自动升级。若缓存被修改，可用 `sync --cache .champions-new` 在新目录重新校验下载，后续 `verify` 也要指定同一目录。
 
@@ -98,6 +106,16 @@ print(forms[key]["stats"])             # [74, 65, 67, 125, 128, 92]
 
 如果安装了图标包，永恒之花的普通图标路径为 `root / "icons/pokemon/normal" / appearance["appearances"]["default"]["normal_icon"]`。有性别差异的外观使用 `M` 或 `F` 分支。其他图片和字段见[编号与关联表](SCHEMA.md#游戏形态与战斗身份)。
 
+### 显示道具图标
+
+使用 `battle/held_items.json` 中的整数 `item_id` 拼接 `icons/items/{item_id}.png`。图鉴中的 `icon_file` 保留来源文件名。DB 1.3.1-r1 的 178 张道具图标均来自游戏包，其中 93 张为 48×48，85 张为 128×128。请按实际图片尺寸等比缩放。
+
+```python
+items = read("battle/held_items.json")
+feather = next(item for item in items if item["item_id"] == 2401)
+print(feather["names"]["zh"], root / "icons/items" / f"{feather['item_id']}.png")
+```
+
 ## 查询赛季准入和招式
 
 以下示例需要 `core` 和 `rules`。使用 M-D 基础规则，检查永恒之花是否可登记，并查出它在该赛季可以学习的招式名称。
@@ -142,18 +160,12 @@ python3 scripts/sample_team.py M-D --mode doubles --seed 7
 
 复现实验时保存模块版本、赛季、模式、队伍 ID 和完整配置。不同版本的候选池可能变化，同一个种子可能抽到不同队伍。单打六选三和双打六选四由对战引擎在预览时处理。
 
-## 更多资料
-
-- [字段与编号约定](SCHEMA.md)
-- [维护、核验与发布](RELEASING.md)
-- [本地排位统计](meta/README.md)，统计结果未收入发行包
-
 ## 读取多语言游戏文本
 
-从 DB 2.0.0 起，`battle/text.json` 和 `battle/locales/` 在 text 包内。请使用新版下载器。仅需文本时可单独运行以下命令。若已有其他模块，请在同一条 lock 命令中列出所有需要的模块。
+text 包的游戏数据位于 `battle/locales/`，包括四份语言文件和覆盖报告。仅需文本时可单独运行以下命令。若已有其他模块，请在同一条 lock 命令中列出所有需要的模块。
 
 ```sh
-python3 download.py lock text --bundle 2.0.0
+python3 download.py lock text --bundle 1.3.1-r1
 python3 download.py sync
 python3 download.py verify
 ```
@@ -174,3 +186,9 @@ for code in ("sch", "tch", "usa", "jpn"):
 ```
 
 名称和描述可能缺失。先查 `battle/locales/coverage.json`，再由调用方决定如何回退。原文中的换行和标点均有保留。生成对战日志或解析 OCR 时应按对应语言的 `text_infos` 读取参数。详见[多语言字段](SCHEMA.md#多语言游戏文本)。
+
+## 更多资料
+
+- [字段与编号约定](SCHEMA.md)
+- [维护、核验与发布](RELEASING.md)
+- [本地排位统计](meta/README.md)，统计结果未收入发行包

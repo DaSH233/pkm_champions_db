@@ -1,5 +1,9 @@
 __pycache__/
 dist/
+# Local game packages and raw exports
+*.[aA][pP][kK]
+*UnityData/
+text_data_export/
 .champions/
 # Locally refreshed in-game statistics, excluded from public packages
 /meta/manifest.json

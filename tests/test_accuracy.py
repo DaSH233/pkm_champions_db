@@ -126,6 +126,7 @@ class Accuracy(unittest.TestCase):
         self.assertEqual({p.stem for p in icons.glob('*.png')}, {str(k) for k, in items})
         for (key,), row in reference.items():
             self.assertEqual(items[key,]['names']['zh'], row['name_zh'], key)
+            self.assertRegex(row['source'], r'^Champions-[0-9]+\.[0-9]+\.[0-9]+$', key)
             data = (icons / f'{key}.png').read_bytes()
             self.assertTrue(data.startswith(b'\x89PNG\r\n\x1a\n'), key)
             self.assertEqual(sha256(data).hexdigest(), row['sha256'], f"Wrong sprite for {row['name_zh']}")
@@ -167,7 +168,7 @@ class Accuracy(unittest.TestCase):
 
     def test_battle_text_export(self):
         path = ROOT / 'sources/text.csv'
-        export = load('battle/text.json')
+        export = load('battle/locales/sch.json')
         self.assertEqual(export['language'], 'sch')
         text = export['rows']
         self.assertEqual(len(text), len(rows(path)))

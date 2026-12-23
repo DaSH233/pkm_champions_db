@@ -1,3 +1,26 @@
+# SPDX-License-Identifier: MIT
+# MIT License
+#
+# Copyright (c) 2026 DaSH233 and pkm_champions_db contributors
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in all
+# copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
+
 """Optional standalone downloader for Pokémon Champions data. Python 3.10+, stdlib only."""
 import argparse
 from hashlib import sha256
@@ -12,18 +35,28 @@ from urllib.request import urlopen
 from zipfile import ZipFile, BadZipFile
 
 BASE = "https://github.com/DaSH233/pkm_champions_db/releases"
-PREFIX = {"core": "v", "text": "text-v", "icons": "icons-v", "rules": "rules-v", "teams": "teams-v", "full": "bundle-v"}
+BUNDLE = "full"
+PACKAGES = {"core", "text", "icons", "rules", "teams", BUNDLE}
+SCHEMA = 4
 LIMIT = 128 * 1024 * 1024
 
 
-def version(value):
-    if not isinstance(value, str) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-r[0-9]+)?", value):
+def version(value, game=False):
+    number = r"(?:0|[1-9][0-9]*)"
+    pattern = rf"{number}\.{number}\.{number}" + (rf"-r{number}" if game else "")
+    if not isinstance(value, str) or not re.fullmatch(pattern, value):
         raise ValueError(f"Invalid version: {value!r}")
     return value
 
 
-def url(name, ver):
-    return f"{BASE}/download/{PREFIX[name]}{version(ver)}/{name}.zip"
+def bundle_version(value):
+    if version(value, game=True).endswith("-r0"):
+        raise ValueError("Bundle revisions start at r1")
+    return value
+
+
+def url(name, bundle):
+    return f"{BASE}/download/bundle-v{bundle_version(bundle)}/{name}.zip"
 
 
 def read_url(address, limit):
@@ -41,18 +74,24 @@ def encoded(obj):
 
 
 def validate(meta):
-    if meta.get("schema") != 3:
-        raise ValueError("Expected a schema 3 package lock. Keep existing Git locks separate.")
+    if meta.get("schema") != SCHEMA:
+        raise ValueError(f"Expected a schema {SCHEMA} package lock. Use a new --lock path.")
+    bundle = bundle_version(meta["bundle"])
     packages = meta["packages"]
-    if not packages or not packages.keys() <= PREFIX.keys():
+    if not packages or not packages.keys() <= PACKAGES:
         raise ValueError("Missing or unknown package")
     for name, entry in packages.items():
-        if entry["url"] != url(name, entry["version"]):
+        version(entry["version"], name in ("core", "text", BUNDLE))
+        if name in ("core", "text") and entry["version"].split("-")[0] != bundle.split("-")[0]:
+            raise ValueError(f"{name} and full must use the same game version")
+        if name == BUNDLE and entry["version"] != bundle:
+            raise ValueError("Wrong bundle version")
+        if entry["url"] != url(name, bundle):
             raise ValueError(f"Unexpected package URL: {name}")
         if not re.fullmatch("[a-f0-9]{64}", entry["sha256"]) or not 0 < entry["bytes"] <= LIMIT:
             raise ValueError(f"Invalid package metadata: {name}")
         if name in ("rules", "teams", "text"):
-            required = version(entry["requires_core"])
+            required = version(entry["requires_core"], game=True)
             if "core" in packages and packages["core"]["version"] != required:
                 raise ValueError(f"{name} requires core {required}. Update both modules together.")
     return packages
@@ -63,31 +102,21 @@ def pin(path, names, bundle=None):
     if path.exists():
         validate(json.loads(path.read_bytes()))
     selected = {}
-    index = None
+    ref = f"download/bundle-v{bundle_version(bundle)}" if bundle else "latest/download"
+    index = json.loads(read_url(f"{BASE}/{ref}/versions.json", 1024 * 1024))
+    packages = validate(index)
+    if packages.keys() != PACKAGES or (bundle and index["bundle"] != bundle):
+        raise ValueError("Wrong or incomplete bundle")
     for spec in names:
         name, sep, ver = spec.partition("@")
-        if name not in PREFIX or name in selected:
+        if name not in packages or name in selected:
             raise ValueError(f"Unknown or repeated package: {name}")
-        if sep:
-            if bundle:
-                raise ValueError("Select a bundle or use explicit module versions")
-            address = url(name, ver).rsplit("/", 1)[0] + "/manifest.json"
-            entry = json.loads(read_url(address, 4 * 1024 * 1024))
-            if entry.pop("name") != name or entry["version"] != ver:
-                raise ValueError("Wrong module manifest")
-            entry.pop("files")
-            selected[name] = entry
-        else:
-            if index is None:
-                ref = f"download/bundle-v{version(bundle)}" if bundle else "latest/download"
-                index = json.loads(read_url(f"{BASE}/{ref}/versions.json", 1024 * 1024))
-                validate(index)
-                if bundle and index["bundle"] != bundle:
-                    raise ValueError("Wrong bundle")
-            selected[name] = index["packages"][name]
-    if "full" in selected and len(selected) != 1:
+        if sep and ver != packages[name]["version"]:
+            raise ValueError(f"{spec} unavailable in bundle {index['bundle']}")
+        selected[name] = packages[name]
+    if BUNDLE in selected and len(selected) != 1:
         raise ValueError("Select full alone or choose individual packages")
-    lock = {"schema": 3, "packages": selected}
+    lock = {"schema": SCHEMA, "bundle": index["bundle"], "packages": selected}
     validate(lock)
     path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as f:
@@ -147,7 +176,7 @@ def unpack(archives, root, check=False):
 
 def sync(lock, cache, offline=False):
     packages = validate(json.loads(lock.read_bytes()))
-    if "full" in packages and len(packages) != 1:
+    if BUNDLE in packages and len(packages) != 1:
         raise ValueError("Overlapping packages")
     cache = cache.resolve()
     if not offline:
@@ -177,7 +206,7 @@ def main():
         command.add_argument("--lock", type=Path, default=Path("champions.lock.json"))
         if action == "lock":
             command.add_argument("packages", nargs="+", help="core, text, icons, rules, teams, full or name@version")
-            command.add_argument("--bundle", help="Exact bundle version, e.g. 1.0.0")
+            command.add_argument("--bundle", help="Exact bundle version, e.g. 1.3.1-r1")
         else:
             command.add_argument("--cache", type=Path, default=Path(".champions"))
     args = parser.parse_args()

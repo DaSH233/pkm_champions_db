@@ -34,13 +34,34 @@ class Locales(unittest.TestCase):
             self.assertEqual(len(data['move_classes']), 12)
 
     def test_battle_parameters(self):
-        self.assertEqual(self.data['sch']['rows'], load('battle/text.json')['rows'])
         for lang, count in [('sch', 0), ('tch', 4), ('usa', 31), ('jpn', 8)]:
+            self.assertNotIn('legacy_name_differences', self.report[lang])
             self.assertEqual(len(self.report[lang]['parameter_differences']), count)
         key = 'btl_set/BTL_STRID_SET_ShireiTou'
         diff = self.report['usa']['parameter_differences'][key]
         self.assertEqual([x['Params'][0] for x in diff['localized']], [0, 1, 1])
         self.assertEqual([x['Params'][0] for x in diff['sch']], [0, 1])
+
+    def test_move_announcements(self):
+        expected = {
+            'sch': ('{0}使出了\n{1}！', '对手的{0}使出了\n{1}！'),
+            'tch': ('{0}使出了\n{1}！', '對手的{0}使出了\n{1}！'),
+            'usa': ('{0} used {1}!', 'The opposing {0} used {1}!'),
+            'jpn': ('{0}の\n{1}！', '相手の　{0}の\n{1}！'),
+        }
+        for lang, texts in expected.items():
+            index = locales.index_rows(self.data[lang]['rows'], locales.BATTLE)
+            for pos, side in enumerate(('M', 'E')):
+                key = 'btl_attack_syn', f'ATKMSG_{side}_0001_syn'
+                with self.subTest(lang=lang, label=key):
+                    row = index[key]
+                    self.assertEqual(row['original_text'], texts[pos])
+                    self.assertEqual(row['index'], pos)
+                    self.assertEqual(row['label_hash'], (1672273904, -790379240)[pos])
+                    self.assertEqual(locales.parameters(row), [
+                        {'TagGroupId': 1, 'TagId': 2, 'Params': [0, 205]},
+                        {'TagGroupId': 1, 'TagId': 7, 'Params': [1, 205]},
+                    ])
 
     def test_game_ui_by_dataset_and_label(self):
         for code, title, item in [

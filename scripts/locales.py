@@ -8,12 +8,12 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from scripts import catalog, derive
 from scripts.catalog import load, require
 
 DIRECTORY = ROOT / 'battle/locales'
 LANGUAGES = {'sch': 'zh-Hans', 'tch': 'zh-Hant', 'usa': 'en-US', 'jpn': 'ja'}
-LEGACY = {'sch': 'zh', 'usa': 'en', 'jpn': 'ja'}
-BATTLE = {'btl_set': 766, 'btl_std': 116}
+BATTLE = {'btl_set': 766, 'btl_std': 116, 'btl_attack_syn': 2}
 UI = {'btl_reception': 21, 'btl_preparation': 17, 'btl_pokeselect': 70, 'rank': 25,
       'btl_app': 70, 'btl_pokelist': 17, 'btl_result': 11, 'btl_condition': 6, 'btl_state_syn': 144}
 ENTITIES = {
@@ -114,20 +114,28 @@ def compare_parameters(base, rows, datasets):
     return changes
 
 
+def check_catalog(digest):
+    lock = load('sources.lock.json')
+    game = lock['game']
+    expected = lock.get('text_catalog_sha256')
+    if game == {'version': '1.3.1', 'build': 4119}:
+        expected = '31184da39f663f6688545c983c24d99b3d378cd9a8e7d83d3e6bdcb901ff8309'
+    require(expected and re.fullmatch('[0-9a-f]{64}', expected) and expected == digest,
+            'Review game build, catalog SHA-256 and text mappings')
+    return game
+
+
 def coverage(locales, ref, source):
-    original = load('battle/text.json')['rows']
+    original = derive.typed('text', catalog.table('sources/text.csv'))['rows']
     require(locales['sch']['rows'] == original, 'Simplified Chinese battle text changed')
     base = index_rows(original, BATTLE)
     ui = index_rows(locales['sch']['ui_rows'], UI)
-    game = load('sources.lock.json')['game']
-    require(game['version'] == '1.3.1' and game['build'] == 4119, 'Review game version and mappings')
-    require(source['catalog_sha256'] == '31184da39f663f6688545c983c24d99b3d378cd9a8e7d83d3e6bdcb901ff8309',
-            'Expected the Android 1.3.1 catalog')
+    game = check_catalog(source['catalog_sha256'])
     require(set(source['bundles_sha256']) == set(LANGUAGES) | {'monsname'}, 'Missing language bundle')
     reports = {}
     for lang, data in locales.items():
         require(data['language'] == lang, f'Wrong language: {lang}')
-        counts, missing, conflicts = {}, {}, {}
+        counts, missing = {}, {}
         for section in ('names', 'descriptions'):
             groups = ref.keys() if section == 'names' else {'moves', 'abilities', 'held_items'}
             require(data[section].keys() == groups, f'Unexpected groups: {lang}/{section}')
@@ -141,11 +149,6 @@ def coverage(locales, ref, source):
                 absent = expected.keys() - values.keys()
                 if absent:
                     missing[key] = sorted(absent)
-                if section == 'names' and lang in LEGACY:
-                    diff = {k: [expected[k][LEGACY[lang]], v] for k, v in values.items()
-                            if LEGACY[lang] in expected[k] and expected[k][LEGACY[lang]] != v}
-                    if diff:
-                        conflicts[key] = diff
                 if lang != 'sch':
                     require(values.keys() == locales['sch'][section][group].keys(),
                             f'ID coverage differs: {lang}/{key}')
@@ -153,13 +156,16 @@ def coverage(locales, ref, source):
             counts[key] = len(data[key])
             require(data[key].keys() == locales['sch'][key].keys() and all(data[key].values()),
                     f'Invalid {lang}/{key}')
-        reports[lang] = dict(counts=counts, missing=missing, legacy_name_differences=conflicts,
+        reports[lang] = dict(counts=counts, missing=missing,
                              parameter_differences=compare_parameters(base, data['rows'], BATTLE),
                              ui_parameter_differences=compare_parameters(ui, data['ui_rows'], UI))
     return dict(game=game, source=source, languages=LANGUAGES, battle=BATTLE, ui=UI, reports=reports)
 
 
 def verify():
+    expected = {f'{k}.json' for k in (*LANGUAGES, 'coverage')}
+    actual = {p.name for p in DIRECTORY.iterdir() if p.suffix != '.md'}
+    require(actual == expected and not (DIRECTORY.parent / 'text.json').exists(), 'Unexpected text files')
     locales = {k: load(DIRECTORY / f'{k}.json') for k in LANGUAGES}
     report = load(DIRECTORY / 'coverage.json')
     require(coverage(locales, reference(), report['source']) == report, 'Stale locale report')

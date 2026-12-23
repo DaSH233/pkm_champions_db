@@ -199,3 +199,29 @@ class CatalogTests(unittest.TestCase):
                     catalog.validate(self.core, self.packs)
         with self.assertRaises(ValueError):
             json.loads('{"000": {}, "000": {}}', object_pairs_hook=catalog.unique)
+
+    def test_nature_order_and_stat_indexes(self):
+        rows = self.core['natures']
+        self.assertEqual([r['nature_id'] for r in rows if r['increased_stat'] is None], [0, 6, 12, 18, 24])
+        self.assertEqual(rows[3]['names']['en'], 'Adamant')
+        self.assertEqual((rows[3]['increased_stat'], rows[3]['decreased_stat']), (1, 3))
+        rows[3]['decreased_stat'] = 5
+        with self.assertRaisesRegex(ValueError, 'Invalid nature'):
+            catalog.validate(self.core, self.packs)
+
+    def test_reject_non_integer_refs(self):
+        for bad in (True, '001', 1.0):
+            core = catalog.read_core()
+            core['battle_forms']['0003:000']['ability_ids']['primary'] = bad
+            with self.assertRaisesRegex(ValueError, 'ability slots'):
+                catalog.validate(core, catalog.packs())
+
+    def test_descriptions_and_names(self):
+        core = self.core
+        for group in ('abilities', 'items', 'moves'):
+            for row in core[group]:
+                self.assertEqual(set(row['names']), {'zh', 'ja', 'en'})
+                self.assertNotIn(row['description'], ('--', ''))
+        self.assertIsNone(core['moves'][0]['description'])
+        self.assertTrue(core['moves'][0]['battle_supported'])
+        self.assertNotIn(1, self.packs['md']['allow']['moves'])

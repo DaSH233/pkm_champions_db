@@ -6,23 +6,16 @@ import re
 from zipfile import ZipFile
 
 import download
-
-
-def version(value, core=False):
-    suffix = r'(?:-r(0|[1-9][0-9]*))?' if core else ''
-    match = re.fullmatch(r'(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)' + suffix, value)
-    if not match:
-        raise ValueError(f'Invalid release version {value}')
-    return tuple(map(int, match.groups('0')))
+from scripts.versions import bundle_key, version
 
 
 def baseline(run, dest):
     pages = json.loads(run('gh', 'api', '--paginate', '--slurp', 'repos/{owner}/{repo}/releases?per_page=100'))
     tags = [r['tag_name'] for page in pages for r in page
-            if not r['draft'] and not r['prerelease'] and re.fullmatch(r'bundle-v\d+\.\d+\.\d+', r['tag_name'])]
+            if not r['draft'] and not r['prerelease'] and re.fullmatch(r'bundle-v\d+\.\d+\.\d+(?:-r[1-9]\d*)?', r['tag_name'])]
     if not tags:
         return None
-    tag = max(tags, key=lambda t: version(t[8:]))
+    tag = max(tags, key=lambda t: bundle_key(t[8:]))
     folder = dest / tag
     folder.mkdir(parents=True, exist_ok=True)
     run('gh', 'release', 'download', tag, '--dir', str(folder), '--clobber',
@@ -32,7 +25,15 @@ def baseline(run, dest):
 
 def verified(path, expected=None):
     index = json.loads(path.with_name('versions.json').read_bytes())
-    download.validate(index)
+    # The last split release is the baseline for the first unified release.
+    if index.get('schema') == 3:
+        digest = sha256(download.encoded(index)).hexdigest()
+        if digest != 'c7572c98bd29394f46743e7a5337b33427ef2cb5158db62ee438453b9bb0bc05':
+            raise ValueError('Expected the published bundle-v2.0.0 baseline')
+    else:
+        download.validate(index)
+    if index['packages'].keys() != download.PACKAGES:
+        raise ValueError('Incomplete baseline')
     full = index['packages']['full']
     if (index['bundle'] != full['version'] or (expected and expected != index['bundle'])
             or path.stat().st_size != full['bytes'] or sha256(path.read_bytes()).hexdigest() != full['sha256']):
@@ -44,30 +45,54 @@ def check(old, new, before, after):
     removed = old['packages'].keys() - new['packages'].keys()
     if removed:
         raise ValueError(f'Missing modules: {sorted(removed)}')
-    levels = {}
+    prior_full = old['packages']['full']['version']
+    current = download.bundle_version(new['packages']['full']['version'])
+    game, rev = current.split('-r')
+    if current == prior_full:
+        if old != new:
+            raise ValueError('Changed packages require a new full revision')
+    else:
+        previous_game, _, previous_rev = prior_full.partition('-r')
+        expected = int(previous_rev) + 1 if previous_game == game and previous_rev else 1
+        if bundle_key(current) <= bundle_key(prior_full) or int(rev) != expected:
+            raise ValueError(f'Invalid full version after {prior_full}, expected the next revision')
+
     for name, entry in new['packages'].items():
+        if name == 'full':
+            continue
+        game_data = name in ('core', 'text')
+        value = version(entry['version'], game_data)
+        if game_data and entry['version'].split('-')[0] != game:
+            raise ValueError(f'{name} must follow the same game version as full')
         if name not in old['packages']:
-            if entry['version'] != '1.0.0':
+            if not game_data and entry['version'] != '1.0.0':
                 raise ValueError(f'New module {name} must start at 1.0.0')
-            levels[name] = 1
             continue
         prior = old['packages'][name]
-        a, b = (version(p['version'], name == 'core') for p in (prior, entry))
-        if b < a or (b == a and prior != entry):
+        previous = version(prior['version'], game_data and '-r' in prior['version'])
+        # Every release relocates unchanged archives under its own bundle tag.
+        changed = any(prior.get(key) != entry.get(key) for key in ('sha256', 'bytes', 'requires_core'))
+        if value < previous or (value == previous and changed):
             raise ValueError(f'{name} version decreased or reused with changed contents')
-        levels[name] = next((i for i, pair in enumerate(zip(a, b)) if pair[0] != pair[1]), 3)
     if after['capability'] < before['capability']:
         raise ValueError('Capability decreased')
-    if any(before[k] != after[k] for k in ('schema', 'capability', 'validator_sha256')) and levels['rules'] != 0:
-        raise ValueError('Incompatible rules require a major version')
-    if 'text' in new['packages'] and 'text' not in old['packages'] and levels['full'] != 0:
-        raise ValueError('Moving battle/text.json out of core requires a major bundle version')
-    if levels['full'] > min(levels.values()):
-        raise ValueError('Bundle bump smaller than module bump')
+    if any(before[k] != after[k] for k in ('schema', 'capability', 'validator_sha256')):
+        if version(new['packages']['rules']['version'])[0] <= version(old['packages']['rules']['version'])[0]:
+            raise ValueError('Incompatible rules require a major version')
+
+
+def summary(root, current):
+    """Only the requested version's section belongs in a release."""
+    text = (root / 'CHANGELOG.md').read_text(encoding='utf8')
+    sections = re.split(r'^##[ \t]+(.+?)[ \t]*$', text, flags=re.M)
+    matches = [body.strip() for title, body in zip(sections[1::2], sections[2::2]) if title == current]
+    if len(matches) != 1 or not matches[0]:
+        raise ValueError(f'Expected one nonempty CHANGELOG.md entry for {current}')
+    return matches[0]
 
 
 def generate(root, dest, baseline, index):
-    current = index['bundle']
+    current = download.bundle_version(index['bundle'])
     after = json.loads((root / 'battle/rules/manifest.json').read_bytes())
     if baseline:
         old, path = baseline
@@ -77,13 +102,17 @@ def generate(root, dest, baseline, index):
         if current == old['bundle']:
             return False
     else:
-        if current != '1.0.0' or any(entry['version'] != '1.0.0' for name, entry in index['packages'].items()
-                                     if name != 'core'):
+        if not current.endswith('-r1') or any(entry['version'] != '1.0.0' for name, entry in index['packages'].items()
+                                     if name not in ('core', 'text', 'full')):
             raise ValueError('Missing published bundle, initial modules must be 1.0.0')
-        version(index['packages']['core']['version'], core=True)
-    notes = (root / 'releases' / f'{current}.md').read_text(encoding='utf8').strip()
-    breaking = baseline and version(current)[0] != version(old['bundle'])[0]
-    if not notes or (breaking and not re.search(r'^## 迁移\s*\n[^#\s]', notes, re.M)):
+        for name in ('core', 'text'):
+            download.version(index['packages'][name]['version'], game=True)
+    notes = summary(root, current)
+    breaking = baseline and (old['schema'] != index['schema'] or before['schema'] != after['schema'] or
+                             any(version(index['packages'][name]['version'])[0] >
+                                 version(old['packages'][name]['version'])[0]
+                                 for name in ('rules', 'icons', 'teams')))
+    if breaking and not re.search(r'^### 迁移\s*\n[^#\s]', notes, re.M):
         raise ValueError('Missing release summary or migration instructions')
     reports = dest / 'reports'
     report = json.loads((reports / 'changes.json').read_bytes())
@@ -108,5 +137,8 @@ def generate(root, dest, baseline, index):
     else:
         lines.append('首次发布，数据量见 changes.md。')
     lines.append('数据报告见 changes.json 和 changes.md。模块依赖与 SHA-256 见 versions.json，按需下载可用 download.py。')
+    lines += ['', '## 许可与来源', '',
+              '原创代码及技术文档采用 MIT 许可。第三方游戏文本、图像和队伍等资料按各自来源处理。'
+              '许可文件随 ZIP 分发，也可单独下载 LICENSE、DATA_LICENSE.md 和 THIRD_PARTY_NOTICES。']
     (reports / 'release.md').write_text('\n'.join(lines) + '\n', encoding='utf8')
     return True

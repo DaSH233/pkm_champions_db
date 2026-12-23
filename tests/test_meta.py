@@ -13,6 +13,10 @@ class Ranked(TestCase):
         cls.conv = vgcpastes.Converter()
         cls.ref = catalog.load(meta.REFERENCE)['seasons']
 
+    def test_ranked_modifier_conflict(self):
+        with self.assertRaisesRegex(ValueError, 'Conflicting nature'):
+            meta.nature_entry(self.conv, 'Adamant', 50, 'Attack', 'Speed')
+
     def test_select_intersection(self):
         self.assertEqual(meta.season_key('M-9'), 'm09')
         self.assertEqual(meta.season_key('m10'), 'm10')

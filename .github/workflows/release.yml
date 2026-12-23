@@ -26,6 +26,13 @@ jobs:
         run: |
           python3 -B -m unittest discover -s tests -p test_packages.py -k test_readme_links
           python3 -B -m unittest discover -s tests -p test_release_notes.py
+      - name: Check offline collection and reviewed updates
+        if: env.FULL != 'true'
+        run: |
+          python3 -B -m unittest discover -s tests -p test_static_data_merge.py
+          python3 -B -m unittest discover -s tests -p test_game_text_export.py
+          python3 -B -m unittest discover -s tests -p test_game_package.py
+          python3 -B -m unittest discover -s tests -p test_update_data.py
       - name: Verify game data accuracy, icon mappings and release packages
         if: env.FULL == 'true'
         run: python3 -B -m unittest discover -s tests -v
@@ -49,7 +56,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Publish verified modules and bundle
+      - name: Publish full and all modules in one release
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 -B scripts/release.py --publish "$GITHUB_REF_NAME"

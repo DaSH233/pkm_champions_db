@@ -1,4 +1,4 @@
-"""Build validated release assets and publish a complete bundle last."""
+"""Build and publish all validated archives in a single bundle release."""
 import argparse
 from hashlib import sha256
 import json
@@ -15,6 +15,7 @@ import download
 from scripts import release_notes, rules, catalog as db, changes, derive, locales, team_pool, export_protocol
 
 DIST = ROOT / "dist"
+NOTICES = ("LICENSE", "DATA_LICENSE.md", "THIRD_PARTY_NOTICES")
 
 
 def load(name):
@@ -23,11 +24,22 @@ def load(name):
 
 def read(name):
     path = ROOT / name
-    if (not re.fullmatch(r"[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9_-]+)*\.[a-z]+", name)
+    if ((name not in NOTICES and not re.fullmatch(r"[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9_-]+)*\.[a-z]+", name))
             or path.resolve() != path or not path.is_file()):
         raise ValueError(f"Unsafe input: {name}")
     raw = path.read_bytes()
     return raw if path.suffix in (".png", ".webp") else raw.replace(b"\r\n", b"\n")
+
+
+def notices():
+    files = {name: read(name) for name in NOTICES}
+    if not all(raw.strip() for raw in files.values()):
+        raise ValueError("Empty license or notice")
+    for source in ("battle/NOTICE.txt", "teams/NOTICE.txt"):
+        original = read(source).strip()
+        if not original or original not in files["THIRD_PARTY_NOTICES"]:
+            raise ValueError(f"Update THIRD_PARTY_NOTICES from {source}")
+    return files
 
 
 def refresh_core(version):
@@ -44,7 +56,8 @@ def refresh_core(version):
             if (p.is_file() and p.suffix != ".md" and not key.startswith("battle/rules/")
                     and key not in rules.mechanics.RESOURCES):
                 sources[key] = sha256(read(key)).hexdigest()
-    meta.update(schema=8, version=download.version(version), counts=db.counts(), files=dict(sorted(sources.items())))
+    meta.update(schema=8, version=download.version(version, game=True),
+                counts=db.counts(), files=dict(sorted(sources.items())))
     (ROOT / "manifest.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
 
 
@@ -60,7 +73,11 @@ def sources():
         raise ValueError("Stale manifest or incompatible rules")
     versions = dict(core=data["version"], icons=config["icons"], text=config["text"],
                     rules=catalog["version"], teams=config["teams"], full=config["bundle"])
-    parts = {k: {} for k in versions}
+    download.bundle_version(versions[download.BUNDLE])
+    for name in ("core", "text", download.BUNDLE):
+        if not download.version(versions[name], game=True).startswith(lock["game"]["version"] + "-r"):
+            raise ValueError(f"{name} must match the game version")
+    parts = {k: {} for k in versions if k != download.BUNDLE}
     checks = dict(data["files"])
     rule_files = {"battle/rules/" + k: v for k, v in catalog["files"].items()}
     rule_files.update(catalog["resources"])
@@ -72,7 +89,7 @@ def sources():
             raise ValueError(f"Bad SHA-256: {name}")
         if name in rule_files:
             part = "rules"
-        elif name == "battle/text.json" or name.startswith("battle/locales/"):
+        elif name.startswith("battle/locales/"):
             part = "text"
         elif name.startswith("icons/"):
             part = "icons"
@@ -89,20 +106,25 @@ def sources():
     parts["rules"]["battle/rules/manifest.json"] = read("battle/rules/manifest.json")
     parts["teams"].update(team_pool.verified_files())
     parts["teams"]["teams/NOTICE.txt"] = read("teams/NOTICE.txt")
-    parts["full"] = {**parts["teams"], **parts["core"], **parts["text"], **parts["icons"], **parts["rules"],
-                     "manifest.json": read("manifest.json")}
+    parts[download.BUNDLE] = {path: raw for files in parts.values() for path, raw in files.items()}
+    parts[download.BUNDLE]["manifest.json"] = read("manifest.json")
+    # Subpackages can share an extraction directory without overlapping paths.
+    # The complete archive needs only one copy of each notice.
+    legal = notices()
+    for name, files in parts.items():
+        prefix = "" if name == download.BUNDLE else f"licenses/{name}/"
+        files.update({prefix + filename: raw for filename, raw in legal.items()})
     return versions, parts
 
 
-def build(dest, previous=None):
+def build(dest, previous=None, *, initial=False):
     versions, parts = sources()
     dest.mkdir(parents=True, exist_ok=True)
-    changes.report(dest, parts["full"], versions["full"], previous,
-                   initial=previous is None and versions["full"] == "1.0.0")
+    changes.report(dest, parts[download.BUNDLE], versions[download.BUNDLE], previous, initial=initial)
     (dest / "reports").mkdir(exist_ok=True)
     (dest / "reports/coverage.json").write_bytes(download.encoded(rules.coverage()))
     (dest / "reports/parameters.md").write_bytes(export_protocol.manual().encode())
-    index = {"schema": 3, "bundle": versions["full"], "packages": {}}
+    index = {"schema": download.SCHEMA, "bundle": versions[download.BUNDLE], "packages": {}}
     for name, files in parts.items():
         ver = versions[name]
         folder = dest / name
@@ -114,17 +136,19 @@ def build(dest, previous=None):
                 info.create_system = 3
                 info.external_attr = 0o100644 << 16
                 z.writestr(info, raw, compress_type=ZIP_DEFLATED, compresslevel=6)
-        entry = dict(version=ver, url=download.url(name, ver), bytes=path.stat().st_size,
+        entry = dict(version=ver, url=download.url(name, index["bundle"]), bytes=path.stat().st_size,
                      sha256=sha256(path.read_bytes()).hexdigest())
         if name in ("rules", "teams", "text"):
             entry["requires_core"] = versions["core"]
         index["packages"][name] = entry
-        (folder / "manifest.json").write_bytes(download.encoded({
+        (folder / f"{name}.manifest.json").write_bytes(download.encoded({
             "name": name, **entry, "files": {k: sha256(v).hexdigest() for k, v in files.items()}}))
         print(f"{name} {ver}: {len(files)} files, {entry['bytes']} bytes")
     download.validate(index)
-    (dest / "full/download.py").write_bytes(read("download.py"))
-    (dest / "full/versions.json").write_bytes(download.encoded(index))
+    for filename in NOTICES:
+        (dest / download.BUNDLE / filename).write_bytes(parts[download.BUNDLE][filename])
+    (dest / download.BUNDLE / "download.py").write_bytes(read("download.py"))
+    (dest / download.BUNDLE / "versions.json").write_bytes(download.encoded(index))
     return index
 
 
@@ -133,53 +157,31 @@ def run(*cmd):
 
 
 def publish(index, tag):
-    if tag != "bundle-v" + index["bundle"] or not re.fullmatch(r"bundle-v[0-9]+\.[0-9]+\.[0-9]+", tag):
+    if tag != "bundle-v" + download.bundle_version(index["bundle"]):
         raise ValueError("Tag must match release.json bundle")
     commit = run("git", "rev-parse", "HEAD")
     tags = set(run("git", "tag", "--list").splitlines())
     if tag not in tags or run("git", "rev-parse", tag + "^{commit}") != commit:
         raise ValueError("Expected checkout of bundle tag")
-    # Check all existing versions before creating any release. Never replace an asset.
+    download.validate(index)
+    if index["packages"].keys() != download.PACKAGES:
+        raise ValueError("Incomplete bundle")
+    assets = [DIST / name / (name + suffix) for name in sorted(download.PACKAGES)
+              for suffix in (".zip", ".manifest.json")]
+    folder = DIST / download.BUNDLE
+    assets += [folder / filename for filename in ("versions.json", "download.py", *NOTICES)]
     releases = json.loads(run("gh", "api", "--paginate", "--slurp", "repos/{owner}/{repo}/releases?per_page=100"))
-    existing = {r["tag_name"]: r for page in releases for r in page}
-    pending = []
-    for name, entry in index["packages"].items():
-        ref = download.PREFIX[name] + entry["version"]
-        folder = DIST / name
-        assets = [folder / (name + ".zip"), folder / "manifest.json"]
-        if name == "full":
-            assets += [folder / "versions.json", folder / "download.py"]
-            if ref not in existing:
-                assets += [DIST / "reports" / f for f in ("changes.json", "changes.md", "parameters.md", "release.md")]
-        if ref in existing:
-            release = existing[ref]
-            hashes = {a["name"]: a.get("digest") for a in release["assets"]}
-            if release["draft"] or any(hashes.get(p.name) != "sha256:" + sha256(p.read_bytes()).hexdigest()
-                                       for p in assets):
-                raise ValueError(f"{ref} already exists with different assets. Bump its version.")
-            print("Reusing", ref)
-            continue
-        if ref in tags:
-            paths = {"core": ["pokemon", "battle", ":(exclude)battle/rules",
-                              ":(exclude)battle/text.json", ":(exclude)battle/locales",
-                              *[":(exclude)" + r for r in rules.mechanics.RESOURCES]],
-                     "text": ["battle/text.json", "battle/locales"],
-                     "icons": ["icons"], "teams": ["teams", "sources/vgcpastes", "sources/battleteamtrace.json.gz", "sources/pokemonchamp.json.gz"], "rules": ["battle/rules", *rules.mechanics.RESOURCES],
-                     "full": ["."]}[name]
-            if run("git", "diff", "--name-only", ref, "HEAD", "--", *paths):
-                raise ValueError(f"{ref} points to different data")
-        pending.append((name, ref, assets))
-    # versions.json sorts keys, so never depend on dict order for publication.
-    for name, ref, assets in sorted(pending, key=lambda item: item[0] == "full"):
-        options = ["--verify-tag"] if ref in tags else ["--target", commit]
-        notes = DIST / "reports/release.md"
-        if name != "full":
-            notes = DIST / "reports" / (name + ".md")
-            notes.write_text(f"{name}.zip 解压后保留仓库相对路径。下载校验值见 manifest.json。\n\n"
-                             + (DIST / "reports/release.md").read_text(encoding="utf8"), encoding="utf8")
-        print(run("gh", "release", "create", ref, *map(str, assets), *options,
-                  "--latest=" + ("true" if name == "full" else "false"),
-                  "--title", f"Champions {name} {index['packages'][name]['version']}", "--notes-file", str(notes)))
+    existing = next((r for page in releases for r in page if r["tag_name"] == tag), None)
+    if existing:
+        hashes = {a["name"]: a.get("digest") for a in existing["assets"]}
+        if existing["draft"] or existing["prerelease"] or any(
+                hashes.get(p.name) != "sha256:" + sha256(p.read_bytes()).hexdigest() for p in assets):
+            raise ValueError(f"{tag} already exists with different assets. Bump its version.")
+        print("Reusing", tag)
+        return
+    assets += [DIST / "reports" / f for f in ("changes.json", "changes.md", "parameters.md", "release.md")]
+    print(run("gh", "release", "create", tag, *map(str, assets), "--verify-tag", "--latest=true",
+              "--title", f"Champions {download.BUNDLE} {index['bundle']}", "--notes-file", str(DIST / "reports/release.md")))
 
 
 if __name__ == "__main__":
@@ -200,8 +202,10 @@ if __name__ == "__main__":
             parser.error("Tag must match release.json bundle")
         previous = (release_notes.verified(args.previous) if args.previous else
                     release_notes.baseline(run, DIST / "baseline"))
-        index = build(DIST, previous[1] if previous else None)
+        index = build(DIST, previous[1] if previous else None, initial=previous is None)
         if not release_notes.generate(ROOT, DIST, previous, index):
+            if args.publish:
+                publish(index, args.publish)
             print("Already released, verified unchanged packages")
             sys.exit(0)
     else:

@@ -12,7 +12,7 @@ NATURE_NAMES = ('Hardy Lonely Brave Adamant Naughty Bold Docile Relaxed Impish L
                 'Jolly Naive Modest Mild Quiet Bashful Rash Calm Gentle Sassy Careful Quirky').split()
 BATTLE_STATUSES = ('selectable', 'battle_only')
 OUTPUTS = dict(abilities='battle/abilities.json', moves='battle/moves.json', items='battle/held_items.json',
-               text='battle/text.json', eligibility='battle/eligibility.json', learnsets='battle/learnsets.json',
+               eligibility='battle/eligibility.json', learnsets='battle/learnsets.json',
                changes='pokemon/form_changes.json')
 
 
@@ -248,7 +248,7 @@ def validate(core, packs, lock=None):
 
 def read_core(generated=None):
     if generated is None:
-        generated = {k: load(path) for k, path in OUTPUTS.items() if k != 'text'}
+        generated = {k: load(path) for k, path in OUTPUTS.items()}
     return dict(icons=table('icons/pokemon/manifest.tsv'),
                 natures=load('battle/natures.json'), dex=load('pokemon/dex.json'), battle_forms=load('battle/forms.json'),
                 game_to_battle=load('pokemon/game_to_battle.json'), types=load('battle/types.json'), **generated)
@@ -260,6 +260,6 @@ def packs():
 
 def counts():
     result = validate(read_core(), packs())
-    return dict(**result, natures=25, battle_text=len(load('battle/text.json')['rows']),
+    return dict(**result, natures=25, battle_text=len(load('battle/locales/sch.json')['rows']),
                 pokemon_icons=len(list((ROOT / 'icons/pokemon').glob('*/*.png'))),
                 item_icons=len(list((ROOT / 'icons/items').glob('*.png'))))

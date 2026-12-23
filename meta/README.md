@@ -4,11 +4,11 @@ Battle data provided by [Pokémon Champions Battle Data](https://championsbattle
 
 每个赛季保留数据包提供的最后一份排位快照。已结束的赛季采用最后一次收录值。进行中的赛季随脚本刷新。数据不包含逐日历史，也不包含赛事或模拟器样本。按[提供方使用规则](https://championsbattledata.com/api-rules/)，生成的数据用于本地分析，Git 和发布脚本均不分发这些快照。新建工作副本需要运行一次全量更新。
 
-旧清单 schema 1 可用 `python3 -B scripts/migrate_v4.py --rankings` 离线迁移到 schema 2。
+本地清单使用 schema 2，按 core 版本核验。缺少快照时先执行全量更新。
 
 ## 更新
 
-在仓库根目录执行。在线更新依赖 Python 3.10+ 和 curl。离线核验只需 Python 标准库。
+在仓库根目录执行。无参数或仅指定 `--reg` 时直接联合更新队伍和统计。使用 `--only meta` 时按[候选审核流程](../UPDATING.md)预览并应用。在线更新依赖 Python 3.10+ 和 curl。离线核验只需 Python 标准库。
 
 ```sh
 # 统一更新排位统计和三个队伍来源
@@ -17,15 +17,15 @@ python3 -B scripts/update_data.py --reg M-D --dry-run
 python3 -B scripts/update_data.py --check
 
 # 只更新排位统计，默认读取全部赛季和两种模式
-python3 -B scripts/update_meta.py
-python3 -B scripts/update_meta.py --season M-9 --mode doubles
-python3 -B scripts/update_meta.py --reg M-C --mode singles
-python3 -B scripts/update_meta.py --check
+python3 -B scripts/update_data.py --only meta
+python3 -B scripts/update_data.py --only meta --season M-9 --mode doubles
+python3 -B scripts/update_data.py --only meta --reg M-C --mode singles
+python3 -B scripts/update_data.py --only meta --check
 ```
 
-`--season`、`--reg`、`--mode` 各自可重复，条件之间取交集。`--dry-run` 只预览。`--check` 不联网也不改文件，默认要求完整收录全部分组。统一更新会等两部分都校验通过后再写入，写入异常时回滚。队伍来源各自沿用[队伍更新策略](../RELEASING.md#更新队伍)。
+`--season`、`--reg`、`--mode` 各自可重复，条件之间取交集。`--dry-run` 只预览。`--check` 不联网也不改文件，显式选择 meta 时要求完整收录全部分组。全库检查会提示并跳过尚未下载的本地统计。统一更新会等两部分都校验通过后再写入，写入异常时回滚。队伍来源各自沿用[队伍更新策略](../RELEASING.md#更新队伍)。
 
-更新时读取[排位数据服务](https://championsbattledata.com/api_guide)的日期索引和名次列表，再按月份与模式各取一份统计，逐项校验名称、排名、来源版本、日期、数组顺序、百分比和能力点。可用 `--from-dir DIR` 导入相同结构的本地文件，包含 `index.json`（data/meta/index.json）、`rankings.json`（data/api/rankings.json）和对应日期的 `M9-Doubles.json` 等文件。不要把文件的下载时间当作统计日期。
+更新时读取[排位数据服务](https://championsbattledata.com/api_guide)的日期索引和名次列表，再按月份与模式各取一份统计，逐项校验名称、排名、来源版本、日期、数组顺序、百分比和能力点。可用 `--meta-dir DIR` 导入相同结构的本地文件，包含 `index.json`（data/meta/index.json）、`rankings.json`（data/api/rankings.json）和对应日期的 `M9-Doubles.json` 等文件。不要把文件的下载时间当作统计日期。
 
 新赛季需要先在 [season_catalog.json](season_catalog.json) 登记 Pokémon Zone 的赛季编号、规则、起始日、排名总数及单打和双打抽查值。该站的当前赛季链接会随赛季滚动，赛季结束后应补上历史链接。全量更新如果发现未登记赛季，会停止并保留原快照。
 

@@ -8,6 +8,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts import catalog, verify_showdown
+from scripts.versions import bundle_key
 from scripts.catalog import OUTPUTS, ROOT, load, require
 
 LOCK = ROOT / 'sources.lock.json'
@@ -22,9 +23,6 @@ def save(path, data):
     if path.name in ('moves.json', 'abilities.json'):
         lines = [json.dumps(row, ensure_ascii=False, separators=(',', ':')) for row in data]
         raw = ('[\n  ' + ',\n  '.join(lines) + '\n]\n').encode()
-    if path.name == 'text.json':
-        lines = [json.dumps(row, ensure_ascii=False, separators=(',', ':')) for row in data['rows']]
-        raw = ('{"language":"sch","rows":[\n  ' + ',\n  '.join(lines) + '\n]}\n').encode()
     if not path.exists() or path.read_bytes() != raw:
         path.write_bytes(raw)
 
@@ -68,8 +66,7 @@ def history(data):
     mapping, retired = data['mapping'].copy(), set()
     version = initial_bundle(data)
     for step in data['migrations']:
-        require(re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', step['version']) and
-                tuple(map(int, step['version'].split('.'))) > tuple(map(int, version.split('.')))
+        require(bundle_key(step['version']) > bundle_key(version)
                 and step['reason'].strip() and step['changes'], 'Invalid ID migration')
         version = step['version']
         before = set(mapping.values()) - {None}
@@ -166,11 +163,11 @@ def generate(write=False, refresh=False):
     if expected != mapping:
         raise ValueError(f'Unreviewed ID changes: {delta(expected, mapping)}')
     version = records['migrations'][-1]['version'] if records['migrations'] else initial_bundle(records)
-    require(tuple(map(int, version.split('.'))) <= tuple(map(int, load('release.json')['bundle'].split('.'))),
+    require(bundle_key(version) <= bundle_key(load('release.json')['bundle']),
             'ID history newer than bundle')
     forms = load('battle/forms.json')
     generated = derive(forms, mapping, src, load('sources/ability_changes.json'))
-    for name, filename in [('moves', 'moves.tsv'), ('abilities', 'abilities.tsv'), ('text', 'text.csv')]:
+    for name, filename in [('moves', 'moves.tsv'), ('abilities', 'abilities.tsv')]:
         generated[name] = typed(name, catalog.table('sources/' + filename))
     generated['items'] = typed('items', load('sources/held_items.json'))
     core = catalog.read_core(generated)

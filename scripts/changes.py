@@ -1,6 +1,5 @@
 """Compare DB bundles by stable keys or audit a new per-game-form Showdown export."""
 import argparse
-import csv
 import io
 import json
 from pathlib import Path
@@ -25,45 +24,35 @@ def tables(files):
     def read(path):
         return json.loads(files[path], object_pairs_hook=catalog.unique)
     schema = read('manifest.json')['schema']
-    catalog.require(schema in (6, 7, 8), 'Expected a supported complete bundle')
+    catalog.require(schema == 8, 'Expected a schema 8 complete bundle')
     data = {'mapping': read('pokemon/game_to_battle.json'), 'species': {}, 'appearances': {},
             'forms': read('battle/forms.json'), 'learnsets': read('battle/learnsets.json'),
             'types': read('battle/types.json'), 'typechart': read('battle/typechart.json'),
-            'rules': {}, 'scripts': {}}
-    data['natures'] = index_table(read('battle/natures.json'), 'nature_id') if schema >= 8 else {}
+            'rules': {}, 'scripts': {}, 'teams': {}}
+    data['natures'] = index_table(read('battle/natures.json'), 'nature_id')
     for number, row in read('pokemon/dex.json').items():
         data['species'][number] = row['names']
         for fid, value in row['forms'].items():
             data['appearances'][number + ':' + fid] = value
     for key, stem, field in [('moves', 'moves', 'move_id'), ('abilities', 'abilities', 'ability_id'),
-                             ('items', 'held_items', 'item_id'), ('text', 'text', None)]:
-        if schema == 6:
-            if key == 'items':
-                rows = read('battle/held_items.json')
-            else:
-                suffix = '.csv' if key == 'text' else '.tsv'
-                stream = io.StringIO(files['battle/' + stem + suffix].decode('utf-8-sig'), newline='')
-                rows = csv.DictReader(stream, delimiter=',' if key == 'text' else '\t')
-            rows = derive.typed(key, rows)
-        else:
-            rows = read('battle/' + stem + '.json')
-        data[key] = index_table(rows, field)
+                             ('items', 'held_items', 'item_id')]:
+        data[key] = index_table(read(f'battle/{stem}.json'), field)
+    # Public schema 8 bundles before 2.0.0 only included the Chinese battle table.
+    text = 'battle/locales/sch.json' if 'battle/locales/sch.json' in files else 'battle/text.json'
+    data['text'] = index_table(read(text), None)
     data['changes'] = edges(read('pokemon/form_changes.json'))
     for key, path in [('interactions','battle/interactions.json'), ('parameter_protocol','battle/parameter_protocol.json'),
                       ('mechanics','battle/mechanics.json'), ('move_effects','battle/effects/moves.json'),
                       ('ability_effects','battle/effects/abilities.json'), ('item_effects','battle/effects/items.json'),
-                      ('move_parameters','battle/effects/move_parameters.json'), ('teams','teams/templates.json')]:
+                      ('move_parameters','battle/effects/move_parameters.json')]:
         value = read(path) if path in files else {}
         data[key] = index_table(value, 'move_id') if key == 'move_effects' else value
     for path, raw in files.items():
-        if path.startswith('teams/') and path.endswith('.json') and path != 'teams/templates.json':
+        if path.startswith('teams/') and path.endswith('.json'):
             season = Path(path).relative_to('teams').with_suffix('').as_posix()
             if season == 'manifest':
                 data['teams']['manifest'] = read(path)
             else:
-                # Schema 2 stored only VGCPastes doubles at teams/<reg>.json.
-                if '/' not in season:
-                    season = 'doubles/' + season
                 data['teams'].update({f'{season}/{tid}': team for tid, team in read(path).items()})
         if path.startswith('battle/rules/'):
             if path.endswith('.lua'):
@@ -73,6 +62,8 @@ def tables(files):
     digests = read('manifest.json')['files']
     for key, prefix in [('icons', 'icons/'), ('locales', 'battle/locales/')]:
         data[key] = {k: v for k, v in digests.items() if k.startswith(prefix)}
+    if 'battle/locales/sch.json' in files and 'battle/text.json' in digests:
+        data['locales']['battle/text.json'] = digests['battle/text.json']
     return data
 
 
@@ -137,7 +128,8 @@ def candidate_directory(directory):
         if not path.is_file():
             continue
         raw = catalog.table(path) if path.suffix != '.json' else catalog.load(path)
-        for data, records in [(before, catalog.load(catalog.OUTPUTS[group])), (after, derive.typed(group, raw))]:
+        current = 'battle/locales/sch.json' if group == 'text' else catalog.OUTPUTS[group]
+        for data, records in [(before, catalog.load(current)), (after, derive.typed(group, raw))]:
             data[group] = index_table(records, field)
     for path in [*directory.glob('battle/rules/*'), *directory.glob('battle/effects/*'),
                  *directory.glob('battle/mechanics.json'), *directory.glob('battle/interactions.json'),
@@ -190,8 +182,6 @@ def report(dest, current, version, previous=None, *, initial=False):
     if old:
         lines.extend([f"core {prev['version']} → {meta['version']}，schema {prev['schema']} → {meta['schema']}。",
                       f'按编号及字段比较，共 {len(diff)} 条数据差异。', ''])
-        if prev['schema'] == 6 and meta['schema'] == 7:
-            lines.extend(['招式、特性和战斗文本已迁移为 JSON，数值与标记按新类型统一后比较。', ''])
         for row in diff:
             detail = {k: v for k, v in row.items() if k not in ('change', 'path')}
             if row['path'][0] == 'parameter_protocol' and len(json.dumps(detail)) > 300:
