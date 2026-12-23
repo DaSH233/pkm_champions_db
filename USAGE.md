@@ -8,7 +8,7 @@
 - **按需下载**。图鉴查询用 [core.zip](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r1/core.zip)，读取游戏文本加 [text.zip](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r1/text.zip)，展示图片加 [icons.zip](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r1/icons.zip)，查询组队限制加 [rules.zip](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r1/rules.zip)，抽取实战队伍加 [teams.zip](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r1/teams.zip)。将所选模块解压到同一个新目录。完整包已包含五个模块，无需重复下载。
 - **固定项目版本**。将随 [DB 1.3.1-r1](https://github.com/DaSH233/pkm_champions_db/releases/tag/bundle-v1.3.1-r1) 发布的 [download.py](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r1/download.py) 放入调用方项目，用 Python 3.10+ 运行。脚本只依赖标准库。下载器和[抽队脚本](scripts/sample_team.py) 不在数据 ZIP 内。
 
-手动下载时，请按 [versions.json](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r1/versions.json) 核对文件大小和 SHA-256。full 的版本由游戏版本和发布修订号组成，例如 `1.3.1-r1` 表示游戏 1.3.1 采用此规则后的第一次发布。所有 ZIP 都来自同一条 `bundle-vX.Y.Z-rN` 发布记录。每个 `<包名>.manifest.json` 列出对应 ZIP 内各文件的摘要。目标版本尚未发布时，可先[在本地打包](#本地使用)。
+手动下载时，请按 [versions.json](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r1/versions.json) 核对文件大小和 SHA-256。full 的版本由游戏版本和发布修订号组成，例如 `1.3.1-r1` 表示游戏 1.3.1 采用此规则后的第一次发布。所有 ZIP 都来自同一条 `bundle-vX.Y.Z-rN` 发布记录。每个 `<包名>.manifest.json` 列出对应 ZIP 内各文件的摘要。使用仓库源码时也可以[在本地打包](#本地使用)。
 
 ### 许可文件
 
@@ -189,6 +189,9 @@ for code in ("sch", "tch", "usa", "jpn"):
 
 ## 更多资料
 
+- [本版发布说明](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r1/release.md)、[数据变更报告](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r1/changes.md)及[逐字段差异 JSON](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r1/changes.json)
+- [对战参数报告](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r1/parameters.md)，用于核对参数取值和约束
+- [完整包逐文件清单](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r1/full.manifest.json)，用于核验解压后的文件
 - [字段与编号约定](SCHEMA.md)
 - [维护、核验与发布](RELEASING.md)
 - [本地排位统计](meta/README.md)，统计结果未收入发行包

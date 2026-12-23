@@ -8,7 +8,7 @@
 
 ## 固定版本下载
 
-下表对应源码中的目标版本。发布前请使用[本地打包](USAGE.md#本地使用)，已发布版本见[发布记录](https://github.com/DaSH233/pkm_champions_db/releases)。
+本版对应游戏 1.3.1（4119）。完整包和五个子包来自同一条正式发布记录。需要比较上一版时，查看[数据变更](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r1/changes.md)和[对战参数](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r1/parameters.md)。
 
 **DB 1.3.1-r1** · [发布说明](https://github.com/DaSH233/pkm_champions_db/releases/tag/bundle-v1.3.1-r1) · [版本清单与 SHA-256](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r1/versions.json) · [下载脚本](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r1/download.py)
 
