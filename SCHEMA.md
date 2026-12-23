@@ -146,6 +146,6 @@ assert "0670:000" not in eligible["selectable"]
 
 根清单的 `sources_sha256` 是来源锁经键排序、无多余空白、ASCII 转义的 JSON 的 SHA-256。构建输入和审阅记录保留在仓库中，不随 ZIP 分发。
 
-许可文件由打包脚本加入，记录在各 ZIP 的 `<包名>.manifest.json` 中，不属于游戏数据表或规则资源。完整包根目录提供 [LICENSE](LICENSE)、[DATA_LICENSE.md](DATA_LICENSE.md) 和 [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES)。子包把相同的三份文件放入 `licenses/<包名>/`。业务代码按本指南中的具体路径读取数据。
+许可文件由打包脚本加入，记录在本地构建目录的 `<包名>.manifest.json` 中，不属于游戏数据表或规则资源。完整包根目录提供 [LICENSE](LICENSE)、[DATA_LICENSE.md](DATA_LICENSE.md) 和 [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES)。子包把相同的三份文件放入 `licenses/<包名>/`。业务代码按本指南中的具体路径读取数据。
 
 形态键、体重和文本来自 Android 1.3.1（4119）的已核验表。原图鉴和图标参考神奇宝贝百科与 PokéAPI。图标也可从游戏包提取。`icons/pokemon/manifest.tsv` 的 url 列可以是图片网址或 `unity://` 本地资源标识，属性图集的分段来源见 `icons/types/SOURCE.txt`。战斗参数、形态关系、学习表和赛季限制按 [Pokémon Showdown 24c80ee](https://github.com/smogon/pokemon-showdown/tree/24c80eefdadc02bbcac1d3a3e69c9f89dad244f7) 的 Champions 模组核对。游戏文本和图像权利归原权利人。Showdown 的许可见 battle/NOTICE.txt。详见[数据核验与打包](RELEASING.md)。

@@ -63,7 +63,7 @@ python3 -B scripts/release.py
 cat dist/full/versions.json
 ```
 
-打包自动在 `dist/reports/` 写入 `changes.json` 和 `changes.md`。更换版本时将本地上一版完整包保留为 `previous.zip`，相同版本重复打包沿用该基准。也可运行 `python3 -B scripts/release.py --previous /path/to/full.zip` 显式选取旧版完整包。正式发布会附上 changes.json、changes.md、parameters.md 和 release.md，历史包只保留在本地。规则预设按原文件比较，招式学习记录分别列出新增与移除的编号。
+打包自动在 `dist/reports/` 写入 `changes.json` 和 `changes.md`。更换版本时将本地上一版完整包保留为 `previous.zip`，相同版本重复打包沿用该基准。也可运行 `python3 -B scripts/release.py --previous /path/to/full.zip` 显式选取旧版完整包。报告和逐文件清单仅保留在本地。`release.md` 用作 GitHub Release 正文。规则预设按原文件比较，招式学习记录分别列出新增与移除的编号。
 
 ### 正式版本与更新日志
 
@@ -75,14 +75,16 @@ cat dist/full/versions.json
 python3 -B scripts/release.py --check-release --previous dist/baseline/bundle-v2.0.0/full.zip
 ```
 
-核对 `dist/reports/release.md` 和 `changes.json`。与 SDK 联动时先完成本地联合验证，等线上版本清单和 ZIP 可用后再推送 SDK 更新。正式发布时，提交并推送到 main，确认检查通过后给同一提交打标签。以下命令以 1.3.1-r1 为例。
+核对 `dist/reports/release.md` 和 `changes.json`。预检新版本时运行 `python3 -B scripts/release.py --check-release --write-index`，将生成的 `versions/<版本>.json` 与本次更新一起提交。脚本不会覆盖已有的不同清单。若尚未发布的候选有调整，请先复核并更新对应清单。已发布的清单不得改写。发布作业会校验仓库中的清单与实际 ZIP 的版本、大小、SHA-256 和依赖一致。
+
+与 SDK 联动时先完成本地联合验证，等线上版本清单和 ZIP 可用后再推送 SDK 更新。正式发布时，提交并推送到 main，确认检查通过后给同一提交打标签。以下命令以 1.3.1-r1 为例。
 
 ```sh
 git tag bundle-v1.3.1-r1
 git push origin refs/tags/bundle-v1.3.1-r1
 ```
 
-[GitHub Actions](https://github.com/DaSH233/pkm_champions_db/actions/workflows/release.yml) 先验证数据准确性和文件清单，再测试锁定与下载。预检通过后，一次上传六个 ZIP、六份 `<包名>.manifest.json`、`versions.json`、`download.py`、三份许可与版权文件和四份报告，设为 Latest。版本索引内的全部 ZIP 地址均为 `releases/download/bundle-vX.Y.Z-rN/<包名>.zip`。发布仅使用仓库自带的工作流令牌。
+[GitHub Actions](https://github.com/DaSH233/pkm_champions_db/actions/workflows/release.yml) 先验证数据准确性和文件清单，再测试锁定与下载。预检通过后只上传 `full.zip`、`core.zip`、`text.zip`、`icons.zip`、`rules.zip` 和 `teams.zip`，设为 Latest。下载器从 main 分支获取，版本清单按版本号存放在 `versions/`，许可文件随每个 ZIP 分发。GitHub 自动生成的源码下载项不属于上传附件。版本索引内的全部 ZIP 地址均为 `releases/download/bundle-vX.Y.Z-rN/<包名>.zip`。发布仅使用仓库自带的工作流令牌。
 
 网络失败时可重跑失败的标签工作流。若发现同名草稿，先检查上传情况并清理未发布的草稿，再重跑。若已发布文件摘要冲突，检查版本号、数据和压缩环境，保留旧附件并使用新版本。不要移动已发布标签。历史构建按固定 URL 及锁文件校验，无需访问 Latest。
 
@@ -92,13 +94,13 @@ git push origin refs/tags/bundle-v1.3.1-r1
 
 ### 清单的区别
 
-根目录 schema 8 清单覆盖基础表、游戏文本和图片，规则清单覆盖规则、属性表、招式、特性、道具效果和机制参数。ZIP 同级的发行版清单只覆盖对应 ZIP，清单本身无需放入解压目录。完整包附带原始根清单和规则清单。
+根目录 schema 8 清单覆盖基础表、游戏文本和图片，规则清单覆盖规则、属性表、招式、特性、道具效果和机制参数。本地 ZIP 同级的发行版清单只覆盖对应 ZIP，清单本身无需放入解压目录。完整包附带原始根清单和规则清单。
 
 ## 许可文件与发布检查
 
 - 根目录 [LICENSE](LICENSE) 是项目原创代码及技术文档的 MIT 许可。[DATA_LICENSE.md](DATA_LICENSE.md) 划定适用范围，[THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES) 记录第三方版权、来源和上游许可。新增来源时先核实使用及再分发条件，再更新声明。不能仅凭公开可下载或已注明来源判断可再分发。
 - `battle/NOTICE.txt` 和 `teams/NOTICE.txt` 随对应数据保留。变更时同步维护第三方声明中的全文。检查 Showdown 提交、图片来源、游戏版本和站点链接。修改项目 MIT 声明时同步更新 `download.py` 的文件头。
-- 构建会拒绝缺失或空白的许可文件，以及未同步原始声明的第三方声明。full 根目录包含一套许可文件，子包各自使用 `licenses/<包名>/`。逐文件清单覆盖这些文件。打包后在 `dist/full/` 核对三份独立附件与源码一致。
+- 构建会拒绝缺失或空白的许可文件，以及未同步原始声明的第三方声明。full 根目录包含一套许可文件，子包各自使用 `licenses/<包名>/`。逐文件清单覆盖这些文件。打包后在 `dist/full/` 核对三份许可文件与源码一致。
 - 三份公共文件中的任一内容变化都会改变全部 ZIP 的摘要。对照上次正式发布递增五个子包版本并更新 full。发布前运行全套测试和 `--check-release`，核验合并解压、离线验证和版本依赖。数据差异报告只比较数据内容，许可变更另写入更新日志。
 
 ## 数据核验

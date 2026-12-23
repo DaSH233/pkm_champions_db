@@ -38,7 +38,7 @@ class Packages(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "initial modules"):
                 release.release_notes.generate(release.ROOT, dest, None, current)
 
-    def test_one_release_with_all_assets(self):
+    def test_one_release_with_only_six_zip_assets(self):
         index = json.loads((self.dist / "full/versions.json").read_bytes())
         tag = "bundle-v" + index["bundle"]
         created = []
@@ -61,17 +61,14 @@ class Packages(unittest.TestCase):
                 self.assertIn("Release notes", Path(args[-1]).read_text(encoding="utf8"))
                 created.append(args[3])
                 if args[3] == tag:
-                    self.assertIn(str(dist / "reports/changes.json"), args)
                     self.assertIn("--latest=true", args)
                     self.assertIn("--verify-tag", args)
-                    for filename in release.NOTICES:
-                        self.assertIn(str(dist / "full" / filename), args)
-                    for name in index["packages"]:
-                        self.assertIn(str(dist / name / f"{name}.zip"), args)
-                        self.assertIn(str(dist / name / f"{name}.manifest.json"), args)
+                    expected = [str(dist / name / f"{name}.zip") for name in sorted(download.PACKAGES)]
+                    self.assertEqual(list(args[4:args.index("--verify-tag")]), expected)
                 return args[3]
 
-            with patch.object(release, "run", commands), patch.object(release, "DIST", dist):
+            release.release_notes.check_index(dist, index, write=True)
+            with patch.object(release, "run", commands), patch.object(release, "DIST", dist), patch.object(release, "ROOT", dist):
                 release.publish(index, tag)
             self.assertEqual(created, [tag])
 
@@ -88,7 +85,9 @@ class Packages(unittest.TestCase):
 
     def fetch(self, address, limit):
         self.calls.append(address)
-        if address.endswith("/versions.json"):
+        if address == download.LATEST:
+            return download.encoded(dict(tag_name='bundle-v' + self.index['bundle'], draft=False, prerelease=False))
+        if address == download.index_url(self.index['bundle']):
             return download.encoded(self.index)
         for name, entry in self.index["packages"].items():
             if address == entry["url"]:
@@ -112,12 +111,26 @@ class Packages(unittest.TestCase):
             self.assertEqual(manifest.pop("name"), name)
             self.assertTrue(manifest.pop("files"))
             self.assertEqual(manifest, packages[name])
-        bundle = packages["full"]["url"].rsplit("/", 1)[0]
         usage = (release.ROOT / "USAGE.md").read_text(encoding="utf-8")
         for entry in packages.values():
             self.assertIn(f"({entry['url']})", usage)
-        for filename in ("versions.json", "download.py"):
-            self.assertIn(f"({bundle}/{filename})", readme)
+        for address in (download.index_url(self.index["bundle"]), download.RAW + "/download.py"):
+            self.assertIn(f"({address})", readme)
+            self.assertIn(f"({address})", usage)
+        for doc in (readme, usage):
+            links = re.findall(r"/releases/(?:latest/download|download/bundle-v[^/]+)/([^)]+)\)", doc)
+            self.assertTrue(all(link.endswith(".zip") for link in links))
+
+    def test_latest_index_is_pinned_and_validated(self):
+        self.assertEqual(download.release_index(), self.index)
+        self.assertEqual(self.calls, [download.LATEST, download.index_url(self.index['bundle'])])
+        with self.assertRaisesRegex(ValueError, 'Wrong or incomplete'), \
+                patch.object(download, 'read_url', return_value=download.encoded(self.index)):
+            download.release_index('1.3.1-r999')
+        with self.assertRaisesRegex(ValueError, 'stable bundle'), \
+                patch.object(download, 'read_url', return_value=download.encoded(dict(tag_name='bundle-v1.3.1-r1',
+                                                                                    draft=True, prerelease=False))):
+            download.release_index()
 
     def test_teams_is_optional_and_independently_pinned(self):
         version = self.index['packages']['teams']['version']
@@ -212,10 +225,10 @@ class Packages(unittest.TestCase):
         original = self.lock.read_bytes()
         download.pin(self.lock, ["core"])
         self.assertFalse((download.sync(self.lock, self.cache) / "battle/rules").exists())
-        self.assertEqual(len(self.calls), 4)
+        self.assertEqual(len(self.calls), 5)
         self.lock.write_bytes(original)
         self.assertEqual(download.sync(self.lock, self.cache, True), root)
-        self.assertEqual(len(self.calls), 4)
+        self.assertEqual(len(self.calls), 5)
         (root / "pokemon/dex.json").write_text("edited")
         with self.assertRaises(ValueError):
             download.sync(self.lock, self.cache, True)
@@ -223,7 +236,7 @@ class Packages(unittest.TestCase):
     def test_exact_modules_and_lock_protection(self):
         entries = self.index["packages"]
         download.pin(self.lock, [f"{name}@{entries[name]['version']}" for name in ("core", "rules")], self.index["bundle"])
-        self.assertEqual(self.calls, [f"{download.BASE}/download/bundle-v{self.index['bundle']}/versions.json"])
+        self.assertEqual(self.calls, [download.index_url(self.index['bundle'])])
         with self.assertRaisesRegex(ValueError, "unavailable"):
             download.pin(self.lock, ["text@1.3.1-r99"], self.index["bundle"])
         self.assertEqual(set(json.loads(self.lock.read_bytes())["packages"]), {"rules", "core"})
@@ -319,7 +332,7 @@ class Packages(unittest.TestCase):
     def test_published_hash_guard(self):
         tag = "bundle-v" + self.index["bundle"]
         assets = [{"name": p.name, "digest": "sha256:" + sha256(p.read_bytes()).hexdigest()}
-                  for name in self.index["packages"] for p in (self.dist / name).iterdir()]
+                  for name in self.index["packages"] for p in (self.dist / name).glob("*.zip")]
         releases = [dict(tag_name=tag, draft=False, prerelease=False, assets=assets)]
 
         def commands(*args):
@@ -330,7 +343,8 @@ class Packages(unittest.TestCase):
             if args[:2] == ("gh", "api"):
                 return json.dumps([releases])
             self.fail(args)
-        with patch.object(release, "run", commands), patch.object(release, "DIST", self.dist):
+        release.release_notes.check_index(self.base, self.index, write=True)
+        with patch.object(release, "run", commands), patch.object(release, "DIST", self.dist), patch.object(release, "ROOT", self.base):
             release.publish(self.index, tag)
             releases[0]["assets"][0]["digest"] = None
             with self.assertRaisesRegex(ValueError, "different assets"):

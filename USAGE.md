@@ -6,9 +6,9 @@
 
 - **完整数据**。下载 [full.zip · 1.3.1-r1](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r1/full.zip) 并解压，保留目录结构。在包含 `pokemon/` 和 `battle/` 的目录运行[查询示例](#从游戏形态查询战斗数据)。
 - **按需下载**。图鉴查询用 [core.zip](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r1/core.zip)，读取游戏文本加 [text.zip](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r1/text.zip)，展示图片加 [icons.zip](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r1/icons.zip)，查询组队限制加 [rules.zip](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r1/rules.zip)，抽取实战队伍加 [teams.zip](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r1/teams.zip)。将所选模块解压到同一个新目录。完整包已包含五个模块，无需重复下载。
-- **固定项目版本**。将随 [DB 1.3.1-r1](https://github.com/DaSH233/pkm_champions_db/releases/tag/bundle-v1.3.1-r1) 发布的 [download.py](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r1/download.py) 放入调用方项目，用 Python 3.10+ 运行。脚本只依赖标准库。下载器和[抽队脚本](scripts/sample_team.py) 不在数据 ZIP 内。
+- **固定项目版本**。将仓库中的 [download.py](https://raw.githubusercontent.com/DaSH233/pkm_champions_db/main/download.py) 放入调用方项目，用 Python 3.10+ 运行。脚本只依赖标准库。下载器和[抽队脚本](scripts/sample_team.py) 不在数据 ZIP 内。
 
-手动下载时，请按 [versions.json](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r1/versions.json) 核对文件大小和 SHA-256。full 的版本由游戏版本和发布修订号组成，例如 `1.3.1-r1` 表示游戏 1.3.1 采用此规则后的第一次发布。所有 ZIP 都来自同一条 `bundle-vX.Y.Z-rN` 发布记录。每个 `<包名>.manifest.json` 列出对应 ZIP 内各文件的摘要。使用仓库源码时也可以[在本地打包](#本地使用)。
+手动下载时，请按 [版本清单](https://raw.githubusercontent.com/DaSH233/pkm_champions_db/main/versions/1.3.1-r1.json) 核对文件大小和 SHA-256。full 的版本由游戏版本和发布修订号组成，例如 `1.3.1-r1` 表示游戏 1.3.1 采用此规则后的第一次发布。所有 ZIP 都来自同一条 `bundle-vX.Y.Z-rN` 发布记录。每个 `<包名>.manifest.json` 列出对应 ZIP 内各文件的摘要。使用仓库源码时也可以[在本地打包](#本地使用)。
 
 ### 许可文件
 
@@ -53,9 +53,11 @@ python3 download.py lock core text rules teams
 python3 download.py lock full --bundle 1.3.1-r1
 ```
 
-`--bundle` 选择一条发布记录，省略时读取 Latest。`名称@版本` 用于核对该记录中的子包版本，版本不符时锁文件保持不变。完整包 `full` 只能单独选择。下载锁使用 schema 4，记录 bundle 和所选包。已有其他格式的锁时，请在 lock、sync 和 verify 命令中用 `--lock` 指定同一个新文件。
+`--bundle` 选择一条发布记录，省略时通过 GitHub API 查询 Latest 的标签，再从仓库 `versions/<版本>.json` 读取清单。`名称@版本` 用于核对该记录中的子包版本，版本不符时锁文件保持不变。完整包 `full` 只能单独选择。下载锁使用 schema 4，记录 bundle 和所选包。已有其他格式的锁时，请在 lock、sync 和 verify 命令中用 `--lock` 指定同一个新文件。
 
 文本、规则和队伍各自声明 `requires_core`，版本冲突时应一起调整。`sync` 和 `verify` 都不会自动升级。若缓存被修改，可用 `sync --cache .champions-new` 在新目录重新校验下载，后续 `verify` 也要指定同一目录。
+
+清单和下载脚本已移至源码仓库。已有 schema 4 锁文件的项目可继续使用原锁执行 `sync` 和 `verify`。重新生成锁前请先更新下载脚本。直接请求清单的工具请使用 `download.index_url(bundle)` 或 `download.release_index(bundle)`，后者会校验包名、版本、依赖和下载地址。
 
 ## 本地使用
 
@@ -65,7 +67,7 @@ python3 download.py lock full --bundle 1.3.1-r1
 python3 -B scripts/release.py
 ```
 
-完整包在 `dist/full/full.zip`，模块包在 `dist/<模块名>/<模块名>.zip`。版本索引和 SHA-256 见 `dist/full/versions.json`。本地打包不会上传文件。
+完整包在 `dist/full/full.zip`，模块包在 `dist/<模块名>/<模块名>.zip`。版本索引和 SHA-256 见 `dist/full/versions.json`，各包的逐文件清单位于对应 ZIP 同级目录。参数报告和变更报告在 `dist/reports/`。与上一版对比请参考[发布预检](RELEASING.md#正式版本与更新日志)。本地打包不会上传文件。
 
 ## 从游戏形态查询战斗数据
 
@@ -189,9 +191,7 @@ for code in ("sch", "tch", "usa", "jpn"):
 
 ## 更多资料
 
-- [本版发布说明](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r1/release.md)、[数据变更报告](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r1/changes.md)及[逐字段差异 JSON](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r1/changes.json)
-- [对战参数报告](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r1/parameters.md)，用于核对参数取值和约束
-- [完整包逐文件清单](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r1/full.manifest.json)，用于核验解压后的文件
+- [更新日志](CHANGELOG.md)
 - [字段与编号约定](SCHEMA.md)
 - [维护、核验与发布](RELEASING.md)
 - [本地排位统计](meta/README.md)，统计结果未收入发行包

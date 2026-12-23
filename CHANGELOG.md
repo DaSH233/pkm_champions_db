@@ -6,7 +6,7 @@
 
 ### 下载与版本
 
-每次发布只创建一条 bundle Release，提供完整包和五个可单独下载的子包。需要全部数据时下载 `full.zip`，需要部分数据时按 `versions.json` 选择子包并核对 SHA-256。core 和 text 各自按游戏版本递增修订号。
+每次发布只创建一条 bundle Release，提供完整包和五个可单独下载的子包。需要全部数据时下载 `full.zip`，需要部分数据时按[版本清单](https://raw.githubusercontent.com/DaSH233/pkm_champions_db/main/versions/1.3.1-r1.json)选择子包并核对 SHA-256。core 和 text 各自按游戏版本递增修订号。
 
 ### 四语文本
 
@@ -22,7 +22,7 @@
 
 ### 迁移
 
-使用本版 `download.py`，在新路径生成 schema 4 锁。以下命令按需下载基础数据和文本。需要全部数据时把 `core text` 换成 `full`。
+使用仓库中的 [download.py](https://raw.githubusercontent.com/DaSH233/pkm_champions_db/main/download.py)，在新路径生成 schema 4 锁。以下命令按需下载基础数据和文本。需要全部数据时把 `core text` 换成 `full`。
 
 ```sh
 python3 download.py lock core text --bundle 1.3.1-r1 --lock db-game.lock.json

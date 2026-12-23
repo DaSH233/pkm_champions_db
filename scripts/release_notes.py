@@ -9,6 +9,17 @@ import download
 from scripts.versions import bundle_key, version
 
 
+def check_index(root, index, *, write=False):
+    version = download.bundle_version(index['bundle'])
+    path = root / 'versions' / (version + '.json')
+    if write and not path.exists():
+        path.parent.mkdir(exist_ok=True)
+        with path.open('xb') as stream:
+            stream.write(download.encoded(index))
+    if not path.is_file() or json.loads(path.read_bytes()) != index:
+        raise ValueError(f'Commit the exact release index at {path}. Use --check-release --write-index.')
+
+
 def baseline(run, dest):
     pages = json.loads(run('gh', 'api', '--paginate', '--slurp', 'repos/{owner}/{repo}/releases?per_page=100'))
     tags = [r['tag_name'] for page in pages for r in page
@@ -18,8 +29,15 @@ def baseline(run, dest):
     tag = max(tags, key=lambda t: bundle_key(t[8:]))
     folder = dest / tag
     folder.mkdir(parents=True, exist_ok=True)
-    run('gh', 'release', 'download', tag, '--dir', str(folder), '--clobber',
-        '--pattern', 'versions.json', '--pattern', 'full.zip')
+    args = ['gh', 'release', 'download', tag, '--dir', str(folder), '--clobber', '--pattern', 'full.zip']
+    if '-r' in tag:
+        # The versioned index is committed before pushing the release tag.
+        raw = run('gh', 'api', '-H', 'Accept: application/vnd.github.raw+json',
+                  'repos/{owner}/{repo}/contents/versions/' + tag[8:] + '.json?ref=main')
+        (folder / 'versions.json').write_text(raw + '\n', encoding='utf8')
+    else:
+        args += ['--pattern', 'versions.json']
+    run(*args)
     return verified(folder / 'full.zip', tag[8:])
 
 
@@ -136,9 +154,9 @@ def generate(root, dest, baseline, index):
         lines.append(f"数据字段差异共 {len(report['changes'])} 条，新增 {counts['ADD']}，删除 {counts['REMOVE']}，修改 {counts['REVIEW']}。")
     else:
         lines.append('首次发布，数据量见 changes.md。')
-    lines.append('数据报告见 changes.json 和 changes.md。模块依赖与 SHA-256 见 versions.json，按需下载可用 download.py。')
+    lines.append(f'[版本清单与 SHA-256]({download.index_url(current)}) · [下载脚本]({download.RAW}/download.py)')
     lines += ['', '## 许可与来源', '',
               '原创代码及技术文档采用 MIT 许可。第三方游戏文本、图像和队伍等资料按各自来源处理。'
-              '许可文件随 ZIP 分发，也可单独下载 LICENSE、DATA_LICENSE.md 和 THIRD_PARTY_NOTICES。']
+              '每个 ZIP 均包含 LICENSE、DATA_LICENSE.md 和 THIRD_PARTY_NOTICES。']
     (reports / 'release.md').write_text('\n'.join(lines) + '\n', encoding='utf8')
     return True

@@ -34,7 +34,10 @@ import tempfile
 from urllib.request import urlopen
 from zipfile import ZipFile, BadZipFile
 
-BASE = "https://github.com/DaSH233/pkm_champions_db/releases"
+REPOSITORY = "DaSH233/pkm_champions_db"
+BASE = f"https://github.com/{REPOSITORY}/releases"
+RAW = f"https://raw.githubusercontent.com/{REPOSITORY}/main"
+LATEST = f"https://api.github.com/repos/{REPOSITORY}/releases/latest"
 BUNDLE = "full"
 PACKAGES = {"core", "text", "icons", "rules", "teams", BUNDLE}
 SCHEMA = 4
@@ -97,16 +100,30 @@ def validate(meta):
     return packages
 
 
+def index_url(bundle):
+    return f"{RAW}/versions/{bundle_version(bundle)}.json"
+
+
+def release_index(bundle=None):
+    if bundle is None:
+        release = json.loads(read_url(LATEST, 1024 * 1024))
+        tag = release["tag_name"]
+        if release["draft"] or release["prerelease"] or not tag.startswith("bundle-v"):
+            raise ValueError("Expected a stable bundle release")
+        bundle = tag[len("bundle-v"):]
+    index = json.loads(read_url(index_url(bundle), 1024 * 1024))
+    if validate(index).keys() != PACKAGES or index["bundle"] != bundle:
+        raise ValueError("Wrong or incomplete bundle")
+    return index
+
+
 def pin(path, names, bundle=None):
     """Replace the selection explicitly. Never change the lock during sync."""
     if path.exists():
         validate(json.loads(path.read_bytes()))
     selected = {}
-    ref = f"download/bundle-v{bundle_version(bundle)}" if bundle else "latest/download"
-    index = json.loads(read_url(f"{BASE}/{ref}/versions.json", 1024 * 1024))
-    packages = validate(index)
-    if packages.keys() != PACKAGES or (bundle and index["bundle"] != bundle):
-        raise ValueError("Wrong or incomplete bundle")
+    index = release_index(bundle)
+    packages = index["packages"]
     for spec in names:
         name, sep, ver = spec.partition("@")
         if name not in packages or name in selected:

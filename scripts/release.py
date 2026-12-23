@@ -2,6 +2,7 @@
 import argparse
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -166,10 +167,8 @@ def publish(index, tag):
     download.validate(index)
     if index["packages"].keys() != download.PACKAGES:
         raise ValueError("Incomplete bundle")
-    assets = [DIST / name / (name + suffix) for name in sorted(download.PACKAGES)
-              for suffix in (".zip", ".manifest.json")]
-    folder = DIST / download.BUNDLE
-    assets += [folder / filename for filename in ("versions.json", "download.py", *NOTICES)]
+    release_notes.check_index(ROOT, index)
+    assets = [DIST / name / (name + ".zip") for name in sorted(download.PACKAGES)]
     releases = json.loads(run("gh", "api", "--paginate", "--slurp", "repos/{owner}/{repo}/releases?per_page=100"))
     existing = next((r for page in releases for r in page if r["tag_name"] == tag), None)
     if existing:
@@ -179,7 +178,6 @@ def publish(index, tag):
             raise ValueError(f"{tag} already exists with different assets. Bump its version.")
         print("Reusing", tag)
         return
-    assets += [DIST / "reports" / f for f in ("changes.json", "changes.md", "parameters.md", "release.md")]
     print(run("gh", "release", "create", tag, *map(str, assets), "--verify-tag", "--latest=true",
               "--title", f"Champions {download.BUNDLE} {index['bundle']}", "--notes-file", str(DIST / "reports/release.md")))
 
@@ -190,8 +188,11 @@ if __name__ == "__main__":
     mode.add_argument("--publish", metavar="BUNDLE_TAG")
     mode.add_argument("--check-release", action="store_true")
     mode.add_argument("--refresh-core", metavar="VERSION")
+    parser.add_argument('--write-index', action='store_true', help='Save the reviewed index with --check-release')
     parser.add_argument('--previous', type=Path, help='Compare against this earlier complete bundle')
     args = parser.parse_args()
+    if args.write_index and not args.check_release:
+        parser.error('--write-index requires --check-release')
     if args.refresh_core:
         refresh_core(args.refresh_core)
         sys.exit(0)
@@ -203,7 +204,12 @@ if __name__ == "__main__":
         previous = (release_notes.verified(args.previous) if args.previous else
                     release_notes.baseline(run, DIST / "baseline"))
         index = build(DIST, previous[1] if previous else None, initial=previous is None)
-        if not release_notes.generate(ROOT, DIST, previous, index):
+        changed = release_notes.generate(ROOT, DIST, previous, index)
+        if args.write_index:
+            release_notes.check_index(ROOT, index, write=True)
+        elif args.check_release and os.environ.get("GITHUB_REF", "").startswith("refs/tags/bundle-v"):
+            release_notes.check_index(ROOT, index)
+        if not changed:
             if args.publish:
                 publish(index, args.publish)
             print("Already released, verified unchanged packages")

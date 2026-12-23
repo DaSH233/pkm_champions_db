@@ -20,6 +20,17 @@ class ReleaseNotes(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'CHANGELOG'):
                     notes.summary(root, '1.3.1-r1')
 
+    def test_index_never_overwrites_different_metadata(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            index = dict(bundle='1.3.1-r1', schema=4)
+            with self.assertRaises(ValueError):
+                notes.check_index(root, index)
+            notes.check_index(root, index, write=True)
+            with self.assertRaises(ValueError):
+                notes.check_index(root, dict(index, schema=5), write=True)
+            notes.check_index(root, index)
+
     def test_baseline_required(self):
         run = Mock(return_value=json.dumps([[dict(tag_name='bundle-v6.0.0', draft=False, prerelease=True),
                                             dict(tag_name='rules-v5.0.0', draft=False, prerelease=False)]]))
@@ -41,6 +52,9 @@ class ReleaseNotes(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, patch.object(notes, 'verified') as verify:
             notes.baseline(run, Path(tmp))
             verify.assert_called_once_with(Path(tmp) / 'bundle-v1.3.1-r10/full.zip', '1.3.1-r10')
+            self.assertIn('repos/{owner}/{repo}/contents/versions/1.3.1-r10.json?ref=main', run.call_args_list[1].args)
+            self.assertEqual(run.call_args.args[-2:], ('--pattern', 'full.zip'))
+            self.assertNotIn('versions.json', run.call_args.args)
 
     def test_game_revisions_require_a_new_bundle(self):
         meta = dict(schema=5, capability=8, validator_sha256='a')
