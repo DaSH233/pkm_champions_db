@@ -33,6 +33,20 @@ class Locales(unittest.TestCase):
             self.assertEqual(len(names['species']), 254)
             self.assertEqual(len(data['move_classes']), 12)
 
+    def test_battle_stat_names_and_ui_labels(self):
+        ids = ('kougeki', 'bougyo', 'tokukou', 'tokubou', 'subayasa', 'meichu', 'kaihi')
+        for lang, values, ui_accuracy in [
+                ('sch', ['攻击', '防御', '特攻', '特防', '速度', '命中率', '闪避率'], '命中'),
+                ('tch', ['攻擊', '防禦', '特攻', '特防', '速度', '命中率', '閃避率'], '命中'),
+                ('usa', ['Attack', 'Defense', 'Sp. Atk', 'Sp. Def', 'Speed', 'accuracy', 'evasiveness'], 'Accuracy'),
+                ('jpn', ['攻撃', '防御', '特攻', '特防', '素早さ', '命中率', '回避率'], 'めいちゅう')]:
+            with self.subTest(language=lang):
+                data = self.data[lang]
+                self.assertEqual(data['names']['stats'], dict(zip(ids, values)))
+                self.assertEqual(self.report[lang]['counts']['names/stats'], 7)
+                ui = {r['label_name']: r['original_text'] for r in data['ui_rows'] if r['dataset'] == 'btl_app'}
+                self.assertEqual(ui['msg_ui_btl_meichu'], ui_accuracy)
+
     def test_battle_parameters(self):
         for lang, count in [('sch', 0), ('tch', 4), ('usa', 31), ('jpn', 8)]:
             self.assertNotIn('legacy_name_differences', self.report[lang])

@@ -16,6 +16,10 @@ LANGUAGES = {'sch': 'zh-Hans', 'tch': 'zh-Hant', 'usa': 'en-US', 'jpn': 'ja'}
 BATTLE = {'btl_set': 766, 'btl_std': 116, 'btl_attack_syn': 2}
 UI = {'btl_reception': 21, 'btl_preparation': 17, 'btl_pokeselect': 70, 'rank': 25,
       'btl_app': 70, 'btl_pokelist': 17, 'btl_result': 11, 'btl_condition': 6, 'btl_state_syn': 144}
+# MessageStudio Name.Status slots use battle labels, including the full
+# accuracy/evasiveness names. The btl_app menu labels remain in ui_rows.
+STATS = {'kougeki': 'Atk', 'bougyo': 'Def', 'tokukou': 'SpA', 'tokubou': 'SpD',
+         'subayasa': 'Spe', 'meichu': 'Acc', 'kaihi': 'Eva'}
 ENTITIES = {
     'moves': ('move_id', 'wazaname', 'wazainfo_syn'),
     'abilities': ('ability_id', 'tokusei', 'tokuseiinfo_syn'),
@@ -32,6 +36,7 @@ def reference():
     result = {
         'species': {n: p['names'] for n, p in dex.items()},
         'forms': {n + ':' + f: form['labels'] for n, p in dex.items() for f, form in p['forms'].items()},
+        'stats': STATS,
         **load('battle/types.json'),
     }
     for group, (key, _, _) in ENTITIES.items():
@@ -51,6 +56,9 @@ def convert(data, language, ref):
     forms = texts(data, 'zkn_form_syn')
     types = texts(data, 'typename')
     categories = texts(data, 'narrowdown')
+    stats = texts(data, 'btl_tag_status')
+    require(set(stats) == {f'btl_tag_status_{tag}' for tag in STATS.values()},
+            f'Unexpected battle stat labels: {language}')
     names = {
         'species': {n: mons[f'MONSNAME_{int(n):03}'] for n in ref['species']},
         'forms': {k: forms[f'ZKN_FORM_{int(k[:4]):03}_{k[5:]}'] for k in ref['forms']},
@@ -71,6 +79,7 @@ def convert(data, language, ref):
                 require(prefix == table.upper() and key in ref[group] and key not in by_id, label)
                 by_id[key] = value
             target[group] = by_id
+    names['stats'] = {key: stats[f'btl_tag_status_{tag}'] for key, tag in STATS.items()}
     variants = {k: v for k, v in texts(data, 'wazainfo_syn').items() if k.count('_') == 3}
     classes = texts(data, 'wazaclassification')
     return dict(language=language, names=names, descriptions=descriptions,
@@ -135,6 +144,7 @@ def coverage(locales, ref, source):
     reports = {}
     for lang, data in locales.items():
         require(data['language'] == lang, f'Wrong language: {lang}')
+        require(data['names']['stats'].keys() == STATS.keys(), f'Incomplete battle stat names: {lang}')
         counts, missing = {}, {}
         for section in ('names', 'descriptions'):
             groups = ref.keys() if section == 'names' else {'moves', 'abilities', 'held_items'}

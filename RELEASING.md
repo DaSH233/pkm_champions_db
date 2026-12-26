@@ -37,9 +37,9 @@ python3 -B scripts/derive.py --record-ids 1.3.1-r2 --reason "游戏调整原始�
 
 | 包 | 版本来源 | 当前版本 |
 | --- | --- | --- |
-| full | `release.json` 的 `bundle` | 1.3.1-r1 |
+| full | `release.json` 的 `bundle` | 1.3.1-r2 |
 | core | 根目录 `manifest.json` 的 `version` | 1.3.1-r13 |
-| text | `release.json` 的 `text` | 1.3.1-r13 |
+| text | `release.json` 的 `text` | 1.3.1-r14 |
 | icons | `release.json` 的 `icons` | 1.0.2 |
 | rules | `battle/rules/manifest.json` 的 `version` | 1.0.2 |
 | teams | `release.json` 的 `teams` | 1.0.2 |

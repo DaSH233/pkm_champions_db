@@ -10,16 +10,16 @@
 
 本版对应游戏 1.3.1（4119）。发布页仅提供下列六个数据 ZIP。每个包均包含许可和来源声明。变更见[更新日志](CHANGELOG.md)。
 
-**DB 1.3.1-r1** · [发布说明](https://github.com/DaSH233/pkm_champions_db/releases/tag/bundle-v1.3.1-r1) · [版本清单与 SHA-256](https://raw.githubusercontent.com/DaSH233/pkm_champions_db/main/versions/1.3.1-r1.json) · [下载脚本](https://raw.githubusercontent.com/DaSH233/pkm_champions_db/main/download.py)
+**DB 1.3.1-r2** · [发布说明](https://github.com/DaSH233/pkm_champions_db/releases/tag/bundle-v1.3.1-r2) · [版本清单与 SHA-256](https://raw.githubusercontent.com/DaSH233/pkm_champions_db/main/versions/1.3.1-r2.json) · [下载脚本](https://raw.githubusercontent.com/DaSH233/pkm_champions_db/main/download.py)
 
 | 数据包 | 数据包内容 | 固定版本下载 |
 | --- | --- | --- |
-| 基础数据 | 宝可梦图鉴、形态映射与变化条件，各形态的属性、种族值、体重、特性和可学招式，以及招式参数（威力、命中率、PP 等）、携带道具和性格修正 | [core.zip · 1.3.1-r13](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r1/core.zip) |
-| 游戏文本 | [简中、繁中、英文和日文](USAGE.md#读取多语言游戏文本)的实体名称、描述、战斗原文和游戏界面文本 | [text.zip · 1.3.1-r13](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r1/text.zip) |
-| 图标 | 宝可梦普通与异色图标各 422 张、178 张[游戏内道具图标](USAGE.md#显示道具图标)和属性图集 | [icons.zip · 1.0.2](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r1/icons.zip) |
-| 对战规则 | M-C、M-D 赛季规则、属性相克表、对战机制参数及招式、特性和道具的效果配置 | [rules.zip · 1.0.2](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r1/rules.zip) |
-| 实战队伍 | M-A 至 M-D 各赛季的单打和双打队伍，按赛季和对战模式分类 | [teams.zip · 1.0.2](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r1/teams.zip) |
-| 完整数据 | 包含以上五个数据包的全部内容及数据清单 | [full.zip · 1.3.1-r1](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r1/full.zip) |
+| 基础数据 | 宝可梦图鉴、形态映射与变化条件，各形态的属性、种族值、体重、特性和可学招式，以及招式参数（威力、命中率、PP 等）、携带道具和性格修正 | [core.zip · 1.3.1-r13](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r2/core.zip) |
+| 游戏文本 | [简中、繁中、英文和日文](USAGE.md#读取多语言游戏文本)的实体名称、描述、战斗原文和游戏界面文本 | [text.zip · 1.3.1-r14](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r2/text.zip) |
+| 图标 | 宝可梦普通与异色图标各 422 张、178 张[游戏内道具图标](USAGE.md#显示道具图标)和属性图集 | [icons.zip · 1.0.2](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r2/icons.zip) |
+| 对战规则 | M-C、M-D 赛季规则、属性相克表、对战机制参数及招式、特性和道具的效果配置 | [rules.zip · 1.0.2](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r2/rules.zip) |
+| 实战队伍 | M-A 至 M-D 各赛季的单打和双打队伍，按赛季和对战模式分类 | [teams.zip · 1.0.2](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r2/teams.zip) |
+| 完整数据 | 包含以上五个数据包的全部内容及数据清单 | [full.zip · 1.3.1-r2](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r2/full.zip) |
 
 ## 许可与来源
 

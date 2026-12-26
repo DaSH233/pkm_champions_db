@@ -1,8 +1,8 @@
-# Champions DB 1.3.1-r1
+# Champions DB 1.3.1-r2
 
 ## 当前版本
 
-Core 1.3.1-r13（schema 8），Rules 1.0.2（schema 5，capability 8），Teams 1.0.2（schema 4），Icons 1.0.2，Text 1.3.1-r13。full、core 和 text 共享游戏版本，各自维护修订号。
+Core 1.3.1-r13（schema 8），Rules 1.0.2（schema 5，capability 8），Teams 1.0.2（schema 4），Icons 1.0.2，Text 1.3.1-r14。full、core 和 text 共享游戏版本，各自维护修订号。
 
 版本索引与下载锁均使用 schema 4。`bundle` 是 full 版本，`packages` 按包名记录 `version`、`url`、`bytes` 和 `sha256`。索引包含 full 和五个子包，锁只包含选定的包。所有 URL 指向同一个 `bundle-vX.Y.Z-rN`。text、rules 和 teams 还记录 `requires_core`，与 core 同时选择时必须匹配。
 
@@ -23,6 +23,7 @@ Core 1.3.1-r13（schema 8），Rules 1.0.2（schema 5，capability 8），Teams 
 | --- | --- |
 | language | sch 简体中文、tch 繁体中文、usa 美式英文、jpn 日文 |
 | names.species、names.forms | 四位图鉴编号、游戏形态键（如 `0006:001`）。形态标签可为空字符串，此时仅显示物种名 |
+| names.stats | 战斗播报中 `Name.Status` 参数的名称，来自 `btl_tag_status` 正文。键依次为 `kougeki`（攻击）、`bougyo`（防御）、`tokukou`（特攻）、`tokubou`（特防）、`subayasa`（速度）、`meichu`（命中率）、`kaihi`（闪避率）。按键读取，界面短标签见 `ui_rows` 的 `btl_app` 表 |
 | names.moves、abilities、held_items、natures、types、categories | 对应数据库整数 ID 的十进制字符串。types 按数据库编号读取，游戏原表跳过 009。categories 的 0、1、2 分别为变化、物理、特殊 |
 | descriptions.moves、abilities、held_items | 同名实体编号，保留原始换行。缺少原文时不含该键 |
 | move_description_variants | 招式 174 仅提供 `WAZAINFO_SYN_174_00` 和 `WAZAINFO_SYN_174_01` 两种描述，按原标签读取 |
