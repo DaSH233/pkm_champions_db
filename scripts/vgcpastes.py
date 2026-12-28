@@ -19,10 +19,11 @@ def token(name):
 
 
 def lookup(core):
+    labels = catalog.load('battle/locales/usa.json')['names']
     names = {}
     for row in catalog.table('tests/reference/profiles.tsv'):
         number = row['dex_id']
-        species = core['dex'][number]['names']['en']
+        species = labels['species'][number]
         key = core['game_to_battle'][number + ':' + row['form_id']]
         for suffix in row['showdown_forme'].split(','):
             label = token(species + suffix)
@@ -30,7 +31,8 @@ def lookup(core):
     result = {'forms': names}
     abilities = {a for key in core['learnsets'] for a in core['battle_forms'][key]['ability_ids'].values()}
     for group, field in [('moves', 'move_id'), ('items', 'item_id'), ('abilities', 'ability_id')]:
-        result[group] = catalog.unique((token(r['names']['en']), r[field]) for r in core[group]
+        table = labels['held_items' if group == 'items' else group]
+        result[group] = catalog.unique((token(table[str(r[field])]), r[field]) for r in core[group]
                                        if (group != 'moves' or r['battle_supported'])
                                        and (group != 'abilities' or r[field] in abilities))
     return result

@@ -90,34 +90,32 @@ def delta(old, new):
             if old.get(k, '-') != new.get(k, '-')}
 
 
+ITEM_KINDS = {'树果': 'berry', '超级石': 'mega_stone', '属性增强道具': 'type_boost', '对战影响道具': 'battle'}
+
+
 def typed(name, rows):
-    numbers = {'moves': ('move_id', 'type_id', 'category_id', 'max_pp', 'power', 'accuracy'),
-               'abilities': ('common_count', 'hidden_count'), 'text': ('index', 'label_hash'), 'items': ()}
+    """Project the reviewed source tables onto the language-independent core schema."""
     result = []
     for record in rows:
-        row = dict(record)
-        for field in numbers[name]:
-            v = row[field]
-            row[field] = None if v == '' and field in ('power', 'accuracy') else int(v)
-        for field in ('available', 'in_text_export'):
-            if field in row:
-                require(row[field] in ('✔', '✘'), f'Bad flag {field}: {row[field]}')
-                row[field] = row[field] == '✔'
         if name == 'text':
+            row = dict(record)
+            for field in ('index', 'label_hash'):
+                row[field] = int(row[field])
             row['text_infos'] = json.loads(row.pop('text_infos_json'), object_pairs_hook=catalog.unique)
             require(isinstance(row['text_infos'], list), 'Invalid battle text')
             require(row.pop('language') == 'sch', 'Unexpected text language')
         else:
-            row['names'] = {lang: row.pop('name_' + lang) for lang in ('zh', 'en', 'ja')}
-            if row['description'] in ('', '--'):
-                row['description'] = None
+            require(record['in_text_export'] == '✔', f'Unexpected non-game entry in {name}')
             if name == 'moves':
-                row['battle_supported'] = row.pop('available')
+                row = {k: int(record[k]) for k in ('move_id', 'type_id', 'category_id', 'max_pp')}
+                for k in ('power', 'accuracy'):
+                    row[k] = None if record[k] == '' else int(record[k])
+                require(record['available'] in ('✔', '✘'), 'Invalid availability')
+                row['battle_supported'] = record['available'] == '✔'
             elif name == 'abilities':
-                row['ability_id'] = int(row['ability_id'])
-                del row['common_count'], row['hidden_count']
+                row = dict(ability_id=int(record['ability_id']))
             else:
-                row['item_id'] = int(row['item_id'])
+                row = dict(item_id=int(record['item_id']), kind=ITEM_KINDS[record['section']])
         result.append(row)
     return dict(language='sch', rows=result) if name == 'text' else result
 

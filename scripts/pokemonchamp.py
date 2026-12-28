@@ -14,7 +14,6 @@ HEADERS = {'Accept': 'text/html,application/xhtml+xml', 'Accept-Language': 'zh-C
 MODES = {'单打': 'singles', '双打': 'doubles', '待核验': 'unverified'}
 SEASONS = {**dict.fromkeys(('M-1','M-2'), 'ma'), **dict.fromkeys(('M-3','M-4','M-5'), 'mb'),
            **dict.fromkeys(('M-6','M-7','M-8'), 'mc'), 'M-9':'md'}
-NATURES = {r['names']['zh']: r['names']['en'] for r in catalog.load('battle/natures.json')}
 FIELDS = ('道具','特性','性格','努力值','能力值')
 
 
@@ -86,13 +85,20 @@ def stats(text, *, points=False):
 class Chinese:
     def __init__(self):
         self.converter = Converter()
-        core = self.converter.core
-        self.names = {r['names']['zh']: r['names']['en'] for r in core['dex'].values()}
-        self.moves = {norm(r['names']['zh']): r['names']['en'] for r in core['moves'] if r['battle_supported']}
+        zh = catalog.load('battle/locales/sch.json')['names']
+        en = catalog.load('battle/locales/usa.json')['names']
+
+        def translate(group, ids=None):
+            return {norm(label): en[group][key].replace('’', "'") for key, label in zh[group].items()
+                    if ids is None or key in ids}
+
+        self.names = translate('species')
+        self.natures = translate('natures')
+        self.moves = translate('moves', {str(r['move_id']) for r in self.converter.core['moves'] if r['battle_supported']})
         self.moves['地狱突刺'] = 'Throat Chop'
-        self.items = {norm(r['names']['zh']): r['names']['en'] for r in core['items']}
+        self.items = translate('held_items')
         self.items['凸凹头盔'] = 'Rocky Helmet'
-        self.abilities = {norm(r['names']['zh']): r['names']['en'] for r in core['abilities']}
+        self.abilities = translate('abilities')
         self.abilities['诅咒之躯'] = 'Cursed Body'
         self.prefixes = {}
         for m in self.moves:
@@ -116,7 +122,7 @@ class Chinese:
         item, ability, nature, points, actual = fields
         held = '' if item in ('无','无道具') else self.items.get(norm(item))
         aid = self.abilities.get(norm(ability))
-        nature = NATURES.get(norm(nature).split('(')[0])
+        nature = self.natures.get(norm(nature).split('(')[0])
         check(held is not None and aid and nature, 'labels')
         name = norm(name).removeprefix('超级')
         base, _, form = name.partition('(')
@@ -215,7 +221,7 @@ class Chinese:
 def matches_stats(base, sp, nature, observed):
     # Level 50 Champions. Nature indices follow atk/def/spe/spa/spd.
     order = (1, 2, 5, 3, 4)
-    up, down = divmod(list(NATURES.values()).index(nature), 5)
+    up, down = divmod(catalog.NATURE_NAMES.index(nature), 5)
     values = [base[0] + 75 + sp[0]]
     for i in range(1, 6):
         scale = 10 + (order[up] == i) - (order[down] == i)

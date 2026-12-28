@@ -20,7 +20,7 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(counts['forms'], counts['battle_forms'] + counts['cosmetic_aliases'] + counts['unconfirmed'])
         self.assertEqual(counts['selectable'], len(self.core['learnsets']))
         self.assertEqual(counts['battle_only'], len({r['to'] for r in self.core['changes']}))
-        self.assertEqual(self.dex['0026']['forms']['001']['labels']['en'], 'Alolan Form')
+        self.assertEqual(catalog.load('battle/locales/usa.json')['names']['forms']['0026:001'], 'Alolan Form')
         self.assertEqual(set(self.dex['0658']['forms']), {'000', '001', '003'})
         self.assertEqual(self.battle['0658:001']['ability_ids'], {'primary': 210})
         self.assertNotIn('000', self.dex['0670']['forms'])
@@ -34,15 +34,7 @@ class CatalogTests(unittest.TestCase):
         self.core['game_to_battle'] = dict(reversed(self.mapping.items()))
         self.core['dex'] = dict(reversed(self.dex.items()))
         for species in self.dex.values():
-            species['names'] = {}
             species['forms'] = dict(reversed(species['forms'].items()))
-            for form in species['forms'].values():
-                form['labels'] = {}
-                for appearance in form['appearances'].values():
-                    appearance['names'] = {}
-                    appearance['label'] = 'same'
-        for row in self.core['abilities']:
-            row['name_zh'] = row['name_en'] = 'same'
         catalog.validate(self.core, self.packs)
         self.assertEqual(before, verify_showdown.signatures(verify_showdown.snapshot(self.core, self.packs)))
 
@@ -60,7 +52,7 @@ class CatalogTests(unittest.TestCase):
         flowers = self.dex['0670']['forms']
         self.assertEqual(set(flowers), {'001', '002', '003', '004', '005', '006'})
         for fid, color in zip(('001', '002', '003', '004'), ('黄花', '橙花', '蓝花', '白花')):
-            self.assertEqual(flowers[fid]['labels']['zh'], color)
+            self.assertEqual(catalog.load('battle/locales/sch.json')['names']['forms']['0670:' + fid], color)
             self.assertEqual(self.mapping['0670:' + fid], '0670:000')
         self.assertEqual(self.battle['0670:000'], {'status': 'unavailable'})
         self.assertEqual(self.mapping['0670:005'], '0670:001')
@@ -203,7 +195,7 @@ class CatalogTests(unittest.TestCase):
     def test_nature_order_and_stat_indexes(self):
         rows = self.core['natures']
         self.assertEqual([r['nature_id'] for r in rows if r['increased_stat'] is None], [0, 6, 12, 18, 24])
-        self.assertEqual(rows[3]['names']['en'], 'Adamant')
+        self.assertEqual(catalog.load('battle/locales/usa.json')['names']['natures']['3'], 'Adamant')
         self.assertEqual((rows[3]['increased_stat'], rows[3]['decreased_stat']), (1, 3))
         rows[3]['decreased_stat'] = 5
         with self.assertRaisesRegex(ValueError, 'Invalid nature'):
@@ -220,8 +212,12 @@ class CatalogTests(unittest.TestCase):
         core = self.core
         for group in ('abilities', 'items', 'moves'):
             for row in core[group]:
-                self.assertEqual(set(row['names']), {'zh', 'ja', 'en'})
-                self.assertNotIn(row['description'], ('--', ''))
-        self.assertIsNone(core['moves'][0]['description'])
+                self.assertFalse({'names', 'description', 'in_text_export'} & row.keys())
+        self.assertNotIn('1', catalog.load('battle/locales/sch.json')['descriptions']['moves'])
+        for key in ('names', 'description', 'in_text_export'):
+            core['moves'][0][key] = None
+            with self.assertRaises(ValueError):
+                catalog.validate(core, self.packs)
+            del core['moves'][0][key]
         self.assertTrue(core['moves'][0]['battle_supported'])
         self.assertNotIn(1, self.packs['md']['allow']['moves'])

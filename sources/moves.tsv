@@ -145,7 +145,6 @@ move_id	name_zh	name_ja	name_en	type_id	category_id	max_pp	power	accuracy	descri
 144	变身	へんしん	Transform	0	0	12			会变身为和对手相同的宝可梦。 HP以外的能力也会变为相同。	✔	✔
 145	泡沫	あわ	Bubble	10	2	20	40	100		✘	✔
 146	迷昏拳	ピヨピヨパンチ	Dizzy Punch	0	1	12	70	100		✘	✔
-147	蘑菇孢子	キノコのほうし	Spore	11	0	16		100	会让对手陷入睡眠状态。对草属性的宝可梦将无效。	✘	✘
 148	闪光	フラッシュ	Flash	0	0	20		100		✘	✔
 149	精神波	サイコウェーブ	Psywave	13	2	16		100		✘	✔
 150	跃起	はねる	Splash	0	0	20				✘	✔

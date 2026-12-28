@@ -15,7 +15,10 @@ class Locales(unittest.TestCase):
         locales.verify()
         for lang, species, category, fire in [
                 ('sch', '喷火龙', '变化', '火'), ('tch', '噴火龍', '變化', '火'),
-                ('usa', 'Charizard', 'Status', 'Fire'), ('jpn', 'リザードン', '変化', 'ほのお')]:
+                ('usa', 'Charizard', 'Status', 'Fire'), ('jpn', 'リザードン', '変化', 'ほのお'),
+                ('kor', '리자몽', '변화', '불꽃'), ('fra', 'Dracaufeu', 'Statut', 'Feu'),
+                ('deu', 'Glurak', 'Status', 'Feuer'), ('ita', 'Charizard', 'Di stato', 'Fuoco'),
+                ('esp', 'Charizard', 'De estado', 'Fuego'), ('latam', 'Charizard', 'De estado', 'Fuego')]:
             data = self.data[lang]
             names = data['names']
             self.assertEqual(names['species']['0006'], species)
@@ -23,9 +26,11 @@ class Locales(unittest.TestCase):
             self.assertEqual(names['forms']['0006:000'], '')
             self.assertEqual(names['categories']['0'], category)
             self.assertEqual(names['types']['9'], fire)
-            self.assertEqual(self.report[lang]['missing']['names/types'], ['18'])
-            self.assertEqual(self.report[lang]['missing']['names/moves'], ['147'])
-            self.assertEqual(len(self.report[lang]['missing']['names/abilities']), 88)
+            self.assertFalse(any(key.startswith('names/') for key in self.report[lang]['missing']))
+            self.assertEqual((len(names['types']), len(names['moves']), len(names['abilities'])), (18, 834, 230))
+            self.assertNotIn('18', names['types'])
+            self.assertNotIn('147', names['moves'])
+            self.assertNotIn('76', names['abilities'])
             self.assertEqual(len(data['descriptions']['moves']), 494)
             self.assertEqual(set(data['move_description_variants']),
                              {'WAZAINFO_SYN_174_00', 'WAZAINFO_SYN_174_01'})
@@ -39,7 +44,18 @@ class Locales(unittest.TestCase):
                 ('sch', ['攻击', '防御', '特攻', '特防', '速度', '命中率', '闪避率'], '命中'),
                 ('tch', ['攻擊', '防禦', '特攻', '特防', '速度', '命中率', '閃避率'], '命中'),
                 ('usa', ['Attack', 'Defense', 'Sp. Atk', 'Sp. Def', 'Speed', 'accuracy', 'evasiveness'], 'Accuracy'),
-                ('jpn', ['攻撃', '防御', '特攻', '特防', '素早さ', '命中率', '回避率'], 'めいちゅう')]:
+                ('jpn', ['攻撃', '防御', '特攻', '特防', '素早さ', '命中率', '回避率'], 'めいちゅう'),
+                ('kor', ['공격', '방어', '특수공격', '특수방어', '스피드', '명중률', '회피율'], '명중'),
+                ('fra', ['Attaque', 'Défense', 'Attaque Spéciale', 'Défense Spéciale', 'Vitesse',
+                         'Précision', 'Esquive'], 'Précision'),
+                ('deu', ['Angriff', 'Verteidigung', 'Spezial-Angriff', 'Spezial-Verteidigung', 'Initiative',
+                         'Genauigkeit', 'Ausweichwert'], 'Genauigkeit'),
+                ('ita', ['Attacco', 'Difesa', 'Attacco Speciale', 'Difesa Speciale', 'Velocità',
+                         'precisione', 'elusione'], 'Precisione'),
+                ('esp', ['Ataque', 'Defensa', 'Ataque Especial', 'Defensa Especial', 'Velocidad',
+                         'Precisión', 'Evasión'], 'Precisión'),
+                ('latam', ['Ataque', 'Defensa', 'Ataque Especial', 'Defensa Especial', 'Velocidad',
+                           'Precisión', 'Evasión'], 'Precisión')]:
             with self.subTest(language=lang):
                 data = self.data[lang]
                 self.assertEqual(data['names']['stats'], dict(zip(ids, values)))
@@ -48,7 +64,8 @@ class Locales(unittest.TestCase):
                 self.assertEqual(ui['msg_ui_btl_meichu'], ui_accuracy)
 
     def test_battle_parameters(self):
-        for lang, count in [('sch', 0), ('tch', 4), ('usa', 31), ('jpn', 8)]:
+        for lang, count in [('sch', 0), ('tch', 4), ('usa', 31), ('jpn', 8), ('kor', 18),
+                            ('fra', 260), ('deu', 237), ('ita', 265), ('esp', 272), ('latam', 273)]:
             self.assertNotIn('legacy_name_differences', self.report[lang])
             self.assertEqual(len(self.report[lang]['parameter_differences']), count)
         key = 'btl_set/BTL_STRID_SET_ShireiTou'
@@ -56,13 +73,30 @@ class Locales(unittest.TestCase):
         self.assertEqual([x['Params'][0] for x in diff['localized']], [0, 1, 1])
         self.assertEqual([x['Params'][0] for x in diff['sch']], [0, 1])
 
+    def test_spanish_regions_keep_their_own_names_and_parameters(self):
+        for code, tag, move, slots in [('esp', 'es-ES', 'Danza Espada', [0, 1]),
+                                       ('latam', 'es-419', 'Danza de Espadas', [1])]:
+            with self.subTest(language=code):
+                self.assertEqual(locales.LANGUAGES[code], tag)
+                data = self.data[code]
+                self.assertEqual(data['names']['moves']['14'], move)
+                row = locales.index_rows(data['rows'], locales.BATTLE)['btl_set', 'BTL_STRID_SET_ChouhatuWarn']
+                self.assertEqual([p['Params'][0] for p in locales.parameters(row)], slots)
+
     def test_move_announcements(self):
         expected = {
             'sch': ('{0}使出了\n{1}！', '对手的{0}使出了\n{1}！'),
             'tch': ('{0}使出了\n{1}！', '對手的{0}使出了\n{1}！'),
             'usa': ('{0} used {1}!', 'The opposing {0} used {1}!'),
             'jpn': ('{0}の\n{1}！', '相手の　{0}の\n{1}！'),
+            'kor': ('{0}의\n{1}!', '상대 {0}의\n{1}!'),
+            'fra': ('{0} utilise {1} !', '{0} ennemi utilise {1} !'),
+            'deu': ('{0} setzt {1} ein!', '{0} (Gegner) setzt {1} ein!'),
+            'ita': ('{0} usa {1}!', '{0} avversario usa {1}!'),
+            'esp': ('¡{0} ha usado {1}!', '¡El {0} rival ha usado {1}!'),
+            'latam': ('¡{0} usó {1}!', '¡El {0} rival usó {1}!'),
         }
+        self.assertEqual(expected.keys(), self.data.keys())
         for lang, texts in expected.items():
             index = locales.index_rows(self.data[lang]['rows'], locales.BATTLE)
             for pos, side in enumerate(('M', 'E')):
@@ -80,7 +114,10 @@ class Locales(unittest.TestCase):
     def test_game_ui_by_dataset_and_label(self):
         for code, title, item in [
                 ('sch', 'COMMAND', '{0}的\n{1}'), ('tch', 'COMMAND', '{0}使用了\n{1}！'),
-                ('usa', 'MOVE TIME', '{0}’s\n{1}'), ('jpn', 'ＣＯＭＭＡＮＤ', '{0}の\n{1}')]:
+                ('usa', 'MOVE TIME', '{0}’s\n{1}'), ('jpn', 'ＣＯＭＭＡＮＤ', '{0}の\n{1}'),
+                ('kor', 'COMMAND', '{0}의\n{1}'), ('fra', 'ACTION', '{1}\n{0}'),
+                ('deu', 'Eingabezeit', '{1}\nvon {0}'), ('ita', 'Tempo turno', '{0} usa\n{1}'),
+                ('esp', 'Tiempo de turno:', '{1}\nde {0}'), ('latam', 'Tiempo de turno:', '{1}\nde {0}')]:
             rows = self.data[code]['ui_rows']
             index = locales.index_rows(rows, locales.UI)
             self.assertEqual(len(index), 381)

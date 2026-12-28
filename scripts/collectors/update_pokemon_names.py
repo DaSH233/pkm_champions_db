@@ -289,10 +289,11 @@ def enrich_entries(
 ) -> list[ChampionsEntry]:
     entries: list[ChampionsEntry] = []
     missing_names: list[str] = []
+    # These appearances use an unlabeled sprite in the icon source.
+    labels = load("battle/locales/sch.json")["names"]["forms"]
     base_form_aliases = {
-        number: {form["labels"]["zh"] for form in mon["forms"].values()
-                 if any(not a["label"] for a in form["appearances"].values())}
-        for number, mon in load("pokemon/dex.json").items()
+        number: {labels[number + ":" + fid] for fid in forms}
+        for number, forms in {"0778": ("000",), "0855": ("000", "001"), "1013": ("000", "001")}.items()
     }
 
     for row in champions_rows:

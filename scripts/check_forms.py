@@ -10,6 +10,8 @@ from scripts import catalog
 
 
 def compare(rows, core, partial=False):
+    labels = {lang: catalog.load(f'battle/locales/{code}.json')['names']['forms']
+              for lang, code in [('zh', 'sch'), ('en', 'usa'), ('ja', 'jpn')]}
     mapping = core['game_to_battle']
     current = {n + ':' + f: row for n, species in core['dex'].items()
                for f, row in species['forms'].items()}
@@ -41,7 +43,7 @@ def compare(rows, core, partial=False):
             continue
         row = incoming[key]
         form = current[key]
-        fields = [lang for lang in ('zh', 'en', 'ja') if lang in row and row[lang] != form['labels'][lang]]
+        fields = [lang for lang in ('zh', 'en', 'ja') if lang in row and row[lang] != labels[lang][key]]
         if 'normal_icons' in row:
             icons = {f"{k}:{v['normal_icon']}" for k, v in form['appearances'].items()}
             if set((row['normal_icons'] or '').split(',')) != (icons or {'-'}):

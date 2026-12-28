@@ -8,7 +8,7 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 import download
-from scripts import release
+from scripts import locales, release
 
 
 class Packages(unittest.TestCase):
@@ -159,12 +159,13 @@ class Packages(unittest.TestCase):
         download.pin(self.lock, ['text@' + self.index['packages']['text']['version']])
         text = download.sync(self.lock, self.cache)
         self.assertEqual({p.relative_to(text).as_posix() for p in text.rglob('*') if p.is_file()},
-                         {f'battle/locales/{lang}.json' for lang in ('sch', 'tch', 'usa', 'jpn', 'coverage')} |
+                         {f'battle/locales/{lang}.json' for lang in (*locales.LANGUAGES, 'coverage')} |
                          {f'licenses/text/{name}' for name in release.NOTICES})
         self.assertFalse((text / 'pokemon').exists())
         self.assertFalse((text / 'battle/moves.json').exists())
-        for lang in ('sch', 'tch', 'usa', 'jpn'):
+        for lang in locales.LANGUAGES:
             data = json.loads((text / f'battle/locales/{lang}.json').read_bytes())
+            self.assertEqual(data['language'], lang)
             self.assertEqual((len(data['rows']), len(data['ui_rows'])), (884, 381))
         download.pin(self.lock, ['core'])
         core = download.sync(self.lock, self.cache)

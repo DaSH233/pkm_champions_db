@@ -1,10 +1,10 @@
 {
   "schema": 5,
-  "version": "1.0.2",
-  "database": "1.3.1-r13",
+  "version": "2.0.0",
+  "database": "1.3.1-r14",
   "default": "md",
   "capability": 8,
-  "validator_sha256": "236308b94e8c020f7f4f366e80fe24412bcc5a609e2d60db29355e7d6f9bc707",
+  "validator_sha256": "c3f132a6a96fc6cd93b882f80e723400406eea9530500af817767663d3044cf9",
   "showdown": "24c80eefdadc02bbcac1d3a3e69c9f89dad244f7",
   "files": {
     "lab.json": "d38b487d7be384f845f9032462645cb74cda7ffe926764f470dbd9e4804850b7",
@@ -14,7 +14,7 @@
     "no_mega.json": "a3dfb0ffc05ec6617ef3cadc8da54626a9d64f93f2591d6077bb43e35018f4a5"
   },
   "resources": {
-    "battle/typechart.json": "9a2972aec302a896d521efb2265312aa216b7efcd22ce62495543e05977e4210",
+    "battle/typechart.json": "751871bc5eba81bb79c138f5053ad13fbf482e59d8d1e321823cab8fbe2b61f9",
     "battle/mechanics.json": "3a457109050939198e551f5c72a69c0f87b76872a6f2f2e157b3843b482c5790",
     "battle/effects/moves.json": "9b257c006e5255a03fead29ffa3c5c1789ad97fef8a169b5cdce0eadc55230bd",
     "battle/effects/abilities.json": "6f4336fe6573aaf449fc40bdc50fcb4e5f2ac2dae03626df3fdcbe6dc18a5fef",

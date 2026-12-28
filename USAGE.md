@@ -1,14 +1,16 @@
 # Champions DB 使用指南
 
-这份指南面向图鉴、配队工具和模拟器开发者，示例按组合包 1.3.1-r2 编写。只运行已安装的对战引擎时，SDK 已包含它构建时锁定的数据，无需再下载本库。
+这份指南面向图鉴、配队工具和模拟器开发者，示例按组合包 1.3.1-r3 编写。只运行已安装的对战引擎时，SDK 已包含它构建时锁定的数据，无需再下载本库。
 
 ## 选择下载方式
 
-- **完整数据**。下载 [full.zip · 1.3.1-r2](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r2/full.zip) 并解压，保留目录结构。在包含 `pokemon/` 和 `battle/` 的目录运行[查询示例](#从游戏形态查询战斗数据)。
-- **按需下载**。图鉴查询用 [core.zip](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r2/core.zip)，读取游戏文本加 [text.zip](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r2/text.zip)，展示图片加 [icons.zip](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r2/icons.zip)，查询组队限制加 [rules.zip](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r2/rules.zip)，抽取实战队伍加 [teams.zip](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r2/teams.zip)。将所选模块解压到同一个新目录。完整包已包含五个模块，无需重复下载。
+从 schema 9 起，core 只存结构数据。下文所有显示名称的示例均需同时解压同版 text。
+
+- **完整数据**。下载 [full.zip · 1.3.1-r3](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r3/full.zip) 并解压，保留目录结构。在包含 `pokemon/` 和 `battle/` 的目录运行[查询示例](#从游戏形态查询战斗数据)。
+- **按需下载**。图鉴查询用 [core.zip](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r3/core.zip)，读取游戏文本加 [text.zip](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r3/text.zip)，展示图片加 [icons.zip](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r3/icons.zip)，查询组队限制加 [rules.zip](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r3/rules.zip)，抽取实战队伍加 [teams.zip](https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r3/teams.zip)。将所选模块解压到同一个新目录。完整包已包含五个模块，无需重复下载。
 - **固定项目版本**。将仓库中的 [download.py](https://raw.githubusercontent.com/DaSH233/pkm_champions_db/main/download.py) 放入调用方项目，用 Python 3.10+ 运行。脚本只依赖标准库。下载器和[抽队脚本](scripts/sample_team.py) 不在数据 ZIP 内。
 
-手动下载时，请按 [版本清单](https://raw.githubusercontent.com/DaSH233/pkm_champions_db/main/versions/1.3.1-r2.json) 核对文件大小和 SHA-256。full 的版本由游戏版本和发布修订号组成，例如 `1.3.1-r2` 表示游戏 1.3.1 采用此规则后的第一次发布。所有 ZIP 都来自同一条 `bundle-vX.Y.Z-rN` 发布记录。每个 `<包名>.manifest.json` 列出对应 ZIP 内各文件的摘要。使用仓库源码时也可以[在本地打包](#本地使用)。
+手动下载时，请按 [版本清单](https://raw.githubusercontent.com/DaSH233/pkm_champions_db/main/versions/1.3.1-r3.json) 核对文件大小和 SHA-256。full 的版本由游戏版本和发布修订号组成，例如 `1.3.1-r3` 表示游戏 1.3.1 的第 3 个发布修订版。所有 ZIP 都来自同一条 `bundle-vX.Y.Z-rN` 发布记录。每个 `<包名>.manifest.json` 列出对应 ZIP 内各文件的摘要。使用仓库源码时也可以[在本地打包](#本地使用)。
 
 ### 许可文件
 
@@ -21,7 +23,7 @@
 下面的命令在存放 `download.py` 的目录执行。示例锁定组合包中的基础资料、文本、规则和队伍，不下载图片。
 
 ```sh
-python3 download.py lock core text rules teams --bundle 1.3.1-r2
+python3 download.py lock core text rules teams --bundle 1.3.1-r3
 python3 download.py sync
 python3 download.py verify
 ```
@@ -44,13 +46,13 @@ print(root)
 
 ```sh
 # 指定完整包版本，同时检查所选模块版本
-python3 download.py lock core@1.3.1-r13 text@1.3.1-r14 rules@1.0.2 teams@1.0.2 --bundle 1.3.1-r2
+python3 download.py lock core@1.3.1-r14 text@1.3.1-r15 rules@2.0.0 teams@1.0.3 --bundle 1.3.1-r3
 
 # 解析当前最新组合，保留四个模块
 python3 download.py lock core text rules teams
 
 # 切换到含图片的完整包
-python3 download.py lock full --bundle 1.3.1-r2
+python3 download.py lock full --bundle 1.3.1-r3
 ```
 
 `--bundle` 选择一条发布记录，省略时通过 GitHub API 查询 Latest 的标签，再从仓库 `versions/<版本>.json` 读取清单。`名称@版本` 用于核对该记录中的子包版本，版本不符时锁文件保持不变。完整包 `full` 只能单独选择。下载锁使用 schema 4，记录 bundle 和所选包。已有其他格式的锁时，请在 lock、sync 和 verify 命令中用 `--lock` 指定同一个新文件。
@@ -92,7 +94,7 @@ key = mapping[f"{dex_id}:{form_id}"]
 if key is None:
     raise ValueError("这个游戏形态没有对应的战斗资料")
 
-print(appearance["labels"]["zh"], key)  # 永恒之花 0670:001
+print(read("battle/locales/sch.json")["names"]["forms"][f"{dex_id}:{form_id}"], key)  # 永恒之花 0670:001
 print(forms[key]["stats"])             # [74, 65, 67, 125, 128, 92]
 ```
 
@@ -110,17 +112,17 @@ print(forms[key]["stats"])             # [74, 65, 67, 125, 128, 92]
 
 ### 显示道具图标
 
-使用 `battle/held_items.json` 中的整数 `item_id` 拼接 `icons/items/{item_id}.png`。图鉴中的 `icon_file` 保留来源文件名。DB 1.3.1-r2 的 178 张道具图标均来自游戏包，其中 93 张为 48×48，85 张为 128×128。请按实际图片尺寸等比缩放。
+使用 `battle/held_items.json` 中的整数 `item_id` 拼接 `icons/items/{item_id}.png`。DB 1.3.1-r3 的 178 张道具图标均来自游戏包，其中 93 张为 48×48，85 张为 128×128。请按实际图片尺寸等比缩放。
 
 ```python
 items = read("battle/held_items.json")
 feather = next(item for item in items if item["item_id"] == 2401)
-print(feather["names"]["zh"], root / "icons/items" / f"{feather['item_id']}.png")
+print(read("battle/locales/sch.json")["names"]["held_items"][str(feather["item_id"])], root / "icons/items" / f"{feather['item_id']}.png")
 ```
 
 ## 查询赛季准入和招式
 
-以下示例需要 `core` 和 `rules`。使用 M-D 基础规则，检查永恒之花是否可登记，并查出它在该赛季可以学习的招式名称。
+以下示例需要 `core`、`text` 和 `rules`。使用 M-D 基础规则，检查永恒之花是否可登记，并查出它在该赛季可以学习的招式名称。
 
 ```python
 rule = read("battle/rules/md.json")
@@ -128,7 +130,7 @@ allow = rule["allow"]
 selectable = forms[key]["status"] == "selectable" and key in allow["forms"]
 print(rule["format"], selectable, rule["mega"])  # M-D True True
 
-moves = {m["move_id"]: m["names"]["zh"] for m in read("battle/moves.json")}
+moves = {int(k): v for k, v in read("battle/locales/sch.json")["names"]["moves"].items()}
 learnsets = read("battle/learnsets.json")
 legal_ids = sorted(set(learnsets.get(key, [])) & set(allow["moves"]))
 print([moves[i] for i in legal_ids[:5]])
@@ -149,7 +151,7 @@ teams = read(entry["file"])
 team_id = random.Random(7).choice(sorted(teams))
 members = teams[team_id]["members"]
 print(team_id, [member["form"] for member in members])
-natures = {r["nature_id"]: r["names"]["zh"] for r in read("battle/natures.json")}
+natures = {int(k): v for k, v in read("battle/locales/sch.json")["names"]["natures"].items()}
 print(natures[members[0]["nature_id"]], members[0]["move_ids"])
 ```
 
@@ -164,10 +166,10 @@ python3 scripts/sample_team.py M-D --mode doubles --seed 7
 
 ## 读取多语言游戏文本
 
-text 包的游戏数据位于 `battle/locales/`，包括四份语言文件和覆盖报告。仅需文本时可单独运行以下命令。若已有其他模块，请在同一条 lock 命令中列出所有需要的模块。
+text 包的游戏数据位于 `battle/locales/`，包括 10 份语言文件和覆盖报告。用 `coverage.json` 的 `languages` 映射选择语言文件。西班牙语（西班牙）使用 `esp.json`，西班牙语（拉丁美洲）使用 `latam.json`。仅需文本时可单独运行以下命令。若已有其他模块，请在同一条 lock 命令中列出所有需要的模块。
 
 ```sh
-python3 download.py lock text --bundle 1.3.1-r2
+python3 download.py lock text --bundle 1.3.1-r3
 python3 download.py sync
 python3 download.py verify
 ```
@@ -178,16 +180,20 @@ python3 download.py verify
 import json
 from pathlib import Path
 
-for code in ("sch", "tch", "usa", "jpn"):
-    data = json.loads(Path(f"battle/locales/{code}.json").read_bytes())
+folder = Path("battle/locales")
+languages = json.loads((folder / "coverage.json").read_bytes())["languages"]
+for code, tag in languages.items():
+    data = json.loads((folder / f"{code}.json").read_bytes())
     messages = {(r["dataset"], r["label_name"]): r for r in data["rows"]}
     fainted = messages["btl_set", "BTL_STRID_SET_Dead"]
     ui = {(r["dataset"], r["label_name"]): r for r in data["ui_rows"]}
     title = ui["btl_app", "msg_ui_btl_command_00"]["original_text"]
-    print(code, data["names"]["species"]["0006"], fainted["original_text"], title)
+    print(tag, data["names"]["species"]["0006"], fainted["original_text"], title)
 ```
 
 能力变化播报用 `data["names"]["stats"]` 查询七项能力名称。例如日文的 `tokukou` 是「特攻」，状态详情页的 `ui["btl_app", "msg_ui_btl_tokukou"]["original_text"]` 是「とくこう」。
+
+两种西班牙语的招式名、播报和参数也会有差异。例如“挑衅”提示 `btl_set/BTL_STRID_SET_ChouhatuWarn` 在 `esp` 中使用 `{0}` 和 `{1}`，在 `latam` 中只使用 `{1}`。
 
 名称和描述可能缺失。先查 `battle/locales/coverage.json`，再由调用方决定如何回退。原文中的换行和标点均有保留。生成对战日志或解析 OCR 时应按对应语言的 `text_infos` 读取参数。详见[多语言字段](SCHEMA.md#多语言游戏文本)。
 

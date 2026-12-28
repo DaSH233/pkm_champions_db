@@ -99,7 +99,7 @@ def type_icons(textures, dest, source):
     from PIL import Image
 
     types = load('battle/types.json')['types']
-    expected = {f"ui_TypeIcon_01_{i + 1:02}_{types[str(i)]['en']}": i for i in range(18)}
+    expected = {f"ui_TypeIcon_01_{i + 1:02}_{types[str(i)]}": i for i in range(18)}
     tiles = unique((t.m_Name, t) for t in textures)
     require(tiles.keys() == expected.keys(), f'Review type icons: {tiles.keys() ^ expected.keys()}')
     path = dest / 'MST_SV.webp'

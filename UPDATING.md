@@ -8,19 +8,19 @@
 
 ```sh
 apk=/path/to/PokemonChampions-1.3.1-UnityData.apk
-# 预览四语文本与图标
+# 预览十语文本与图标
 python3 -B scripts/update_data.py --game-package "$apk" --only text,icons --offline --dry-run
 
 # 生成图鉴、基础表、文本和图标四组候选，后续按下文审核
 python3 -B scripts/update_data.py --game-package "$apk" --offline --stage dist/apk-review
 ```
 
-脚本从 APK 的 `assets/AssetAssistant/syn.bin` 解出资源目录，按已审核的游戏版本、构建号和目录 SHA-256 校验。只提取所选组需要的资源，四组共 8 个包。文件只写入临时副本，结束后自动清理。请将 APK、解包目录和原始导出留在仓库外。资源目录不匹配、同尺寸文件无法唯一定位、编号或纹理不匹配时停止，需人工复核。
+脚本从 APK 的 `assets/AssetAssistant/syn.bin` 解出资源目录，按已审核的游戏版本、构建号和目录 SHA-256 校验。只提取所选组需要的资源，四组共 14 个包（10 个语言包、1 个共用物种名包和 3 个图标包）。文件只写入临时副本，结束后自动清理。请将 APK、解包目录和原始导出留在仓库外。资源目录不匹配、同尺寸文件无法唯一定位、编号或纹理不匹配时停止，需人工复核。
 
 ## 快速核验
 
 ```sh
-# 验证现有来源锁、清单、编号、四语文本、图片、规则、队伍和本机已有的排位数据
+# 验证现有来源锁、清单、编号、十语文本、图片、规则、队伍和本机已有的排位数据
 python3 -B scripts/update_data.py --check
 # 离线重建全部可派生数据，检查能否复现
 python3 -B scripts/update_data.py --all --offline --check-updates
@@ -37,7 +37,7 @@ python3 -B scripts/update_data.py --all --offline --check-updates
 | pokemon | 游戏名称、形态标签和体重索引，按 DB 图鉴映射外观 | 新增形态、外观分组、游戏编号与战斗编号、特性触发条件 |
 | tables | 游戏文本配合已有战斗参数，按需从 Wiki 补充元数据。生成招式、特性、携带道具和性格名称 | 票券排除、缺失参数、可用性、属性分类和倍率表 |
 | showdown | 固定提交或导出 JSON，按现有映射生成战斗参数、学习表、可选资格和形态变化 | 分组冲突、赛季禁表、提交与学习表格式 |
-| text | 四语游戏原文、简中战斗 CSV、界面文本及覆盖报告 | 游戏构建、目录摘要、标签、行数和参数 |
+| text | 十语游戏原文、简中战斗 CSV、界面文本及覆盖报告 | 游戏构建、目录摘要、标签、行数和参数 |
 | icons | 游戏包普通与异色图片、属性图集和道具图标 | 来源索引、尺寸、错图、镜像和 PNG 摘要 |
 | rules | 经复核的赛季、白名单、实验规则和 Lua 文件，生成规则清单 | 正式赛季需显式列出准入项，上游新增内容不自动放行 |
 | effects | 从 Showdown 导出招式声明，导入特性、道具、招式参数、机制、交互和协议 | Native 回调、参数范围、能力版本和引擎回归 |
@@ -77,7 +77,7 @@ python3 -B scripts/update_data.py --check
 `--game-package`、`--game-dir`、`--text-export` 三选一。游戏包和解包目录均可独立离线工作，采集失败时不会自动转向网络。
 
 - `--game-dir` 指向含 `assets/AssetAssistant/syn/` 及 `assets/AssetAssistant/syn.bin` 或根目录 `catalog.json` 的解包目录。若已有 `catalog.json`，可运行 `python3 -B -m scripts.collectors.export_game_text /path/to/UnityData` 单独保留原文导出。
-- `--text-export` 可复用含 `source.json` 和 `sch/tch/usa/jpn` 四个语言 JSON 的完整导出，自动重算 CSV。它不含图片。
+- `--text-export` 可复用含 `source.json` 和[全部 10 种语言](SCHEMA.md#多语言游戏文本)的原始 JSON 导出，自动重算 CSV。它不含图片。
 - `--wiki` 联网读取 52poke，`--wiki-cache DIR` 改读 HTML 缓存。提供游戏包或游戏目录时，Wiki 只用于补充 tables 的招式参数等元数据，缓存需要 `champions_moves_page.html`、`champions_items_page.html`、`abilities_page.html`。也可用 `--tables-dir` 导入已合并的 `champions_moves.tsv`、`champions_items.tsv`、`abilities.tsv`。
 - 未提供游戏包或目录时，可显式选择 Wiki 采集图鉴或图标。pokemon 需要 `champions_page.html` 与 `national_dex_page.html`，icons 需要 `champions_page.html`。复用 HTML 时仍会下载图片，增加 `--offline` 后只处理图片索引和本地图片。
 - `--showdown-dir` 指向已审阅、提交匹配的本地 Showdown 工作树。需要 Bun，会执行该工作树中的代码。也可用 `--input` 提供已导出的快照和效果。新增行为需按[效果维护](RELEASING.md#参数协议与效果维护)在引擎中验证。

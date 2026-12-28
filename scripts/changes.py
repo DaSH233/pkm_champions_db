@@ -24,14 +24,14 @@ def tables(files):
     def read(path):
         return json.loads(files[path], object_pairs_hook=catalog.unique)
     schema = read('manifest.json')['schema']
-    catalog.require(schema == 8, 'Expected a schema 8 complete bundle')
+    catalog.require(schema in (8, 9), 'Expected a schema 8 or 9 complete bundle')
     data = {'mapping': read('pokemon/game_to_battle.json'), 'species': {}, 'appearances': {},
             'forms': read('battle/forms.json'), 'learnsets': read('battle/learnsets.json'),
             'types': read('battle/types.json'), 'typechart': read('battle/typechart.json'),
             'rules': {}, 'scripts': {}, 'teams': {}}
     data['natures'] = index_table(read('battle/natures.json'), 'nature_id')
     for number, row in read('pokemon/dex.json').items():
-        data['species'][number] = row['names']
+        data['species'][number] = row.get('names', {})
         for fid, value in row['forms'].items():
             data['appearances'][number + ':' + fid] = value
     for key, stem, field in [('moves', 'moves', 'move_id'), ('abilities', 'abilities', 'ability_id'),

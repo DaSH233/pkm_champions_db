@@ -1,0 +1,45 @@
+{
+  "bundle": "1.3.1-r3",
+  "packages": {
+    "core": {
+      "bytes": 46414,
+      "sha256": "813cd2efcb8ac10f072ea8b3f2c1728ff3781cb626971dde8b526c48414132f5",
+      "url": "https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r3/core.zip",
+      "version": "1.3.1-r14"
+    },
+    "full": {
+      "bytes": 15266658,
+      "sha256": "2f0f7ff77928a7c7b5328f0e83706878af4e1413d48ce36f13249aff21051af8",
+      "url": "https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r3/full.zip",
+      "version": "1.3.1-r3"
+    },
+    "icons": {
+      "bytes": 13761174,
+      "sha256": "06155cd18c0e0b52e8492a6ff3f78df86c773318014bc42c08150f2a1c31ce21",
+      "url": "https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r3/icons.zip",
+      "version": "1.0.3"
+    },
+    "rules": {
+      "bytes": 30133,
+      "requires_core": "1.3.1-r14",
+      "sha256": "87ea95ad6d004a1a376de8dae40d0e8bc68bd59932c0d1bf11c5b11cda6f920e",
+      "url": "https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r3/rules.zip",
+      "version": "2.0.0"
+    },
+    "teams": {
+      "bytes": 578982,
+      "requires_core": "1.3.1-r14",
+      "sha256": "daf16c95b10a36f4a867232720ee8ff674a608eac730034f67d4e127edb6c5ef",
+      "url": "https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r3/teams.zip",
+      "version": "1.0.3"
+    },
+    "text": {
+      "bytes": 822353,
+      "requires_core": "1.3.1-r14",
+      "sha256": "6cb131b90870db2d6256c810ec747b7cc18d686f5ae4455ede761e97d316319f",
+      "url": "https://github.com/DaSH233/pkm_champions_db/releases/download/bundle-v1.3.1-r3/text.zip",
+      "version": "1.3.1-r15"
+    }
+  },
+  "schema": 4
+}

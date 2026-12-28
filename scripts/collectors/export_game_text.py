@@ -6,8 +6,13 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import re
+import sys
 
-LANGUAGES = ("sch", "tch", "usa", "jpn")
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from scripts import locales
+
+LANGUAGES = tuple(locales.LANGUAGES)
 TABLES = (("moves", "wazaname", "wazainfo_syn"), ("items", "itemname", "iteminfo_syn"),
           ("abilities", "tokusei", "tokuseiinfo_syn"))
 

@@ -12,7 +12,10 @@ from scripts import catalog, derive
 from scripts.catalog import load, require
 
 DIRECTORY = ROOT / 'battle/locales'
-LANGUAGES = {'sch': 'zh-Hans', 'tch': 'zh-Hant', 'usa': 'en-US', 'jpn': 'ja'}
+LANGUAGES = {
+    'sch': 'zh-Hans', 'tch': 'zh-Hant', 'usa': 'en-US', 'jpn': 'ja',
+    'kor': 'ko', 'fra': 'fr', 'deu': 'de', 'ita': 'it', 'esp': 'es-ES', 'latam': 'es-419',
+}
 BATTLE = {'btl_set': 766, 'btl_std': 116, 'btl_attack_syn': 2}
 UI = {'btl_reception': 21, 'btl_preparation': 17, 'btl_pokeselect': 70, 'rank': 25,
       'btl_app': 70, 'btl_pokelist': 17, 'btl_result': 11, 'btl_condition': 6, 'btl_state_syn': 144}
@@ -26,7 +29,7 @@ ENTITIES = {
     'held_items': ('item_id', 'itemname', 'iteminfo_syn'),
     'natures': ('nature_id', 'seikaku', None),
 }
-# Game 1.3.1 skips type 009. Stellar (DB 18) is absent from typename.
+# Game 1.3.1 skips type 009.
 TYPES = {str(i): i if i < 9 else i + 1 for i in range(18)}
 CATEGORIES = {'0': 16, '1': 14, '2': 15}
 
@@ -34,13 +37,13 @@ CATEGORIES = {'0': 16, '1': 14, '2': 15}
 def reference():
     dex = load('pokemon/dex.json')
     result = {
-        'species': {n: p['names'] for n, p in dex.items()},
-        'forms': {n + ':' + f: form['labels'] for n, p in dex.items() for f, form in p['forms'].items()},
-        'stats': STATS,
-        **load('battle/types.json'),
+        'species': set(dex),
+        'forms': {n + ':' + f for n, p in dex.items() for f in p['forms']},
+        'stats': set(STATS),
+        **{k: set(rows) for k, rows in load('battle/types.json').items()},
     }
     for group, (key, _, _) in ENTITIES.items():
-        result[group] = {str(x[key]): x['names'] for x in load(f'battle/{group}.json')}
+        result[group] = {str(x[key]) for x in load(f'battle/{group}.json')}
     return result
 
 
@@ -60,8 +63,8 @@ def convert(data, language, ref):
     require(set(stats) == {f'btl_tag_status_{tag}' for tag in STATS.values()},
             f'Unexpected battle stat labels: {language}')
     names = {
-        'species': {n: mons[f'MONSNAME_{int(n):03}'] for n in ref['species']},
-        'forms': {k: forms[f'ZKN_FORM_{int(k[:4]):03}_{k[5:]}'] for k in ref['forms']},
+        'species': {n: mons[f'MONSNAME_{int(n):03}'] for n in sorted(ref['species'])},
+        'forms': {k: forms[f'ZKN_FORM_{int(k[:4]):03}_{k[5:]}'] for k in sorted(ref['forms'])},
         'types': {k: types[f'TYPENAME_{i:03}'] for k, i in TYPES.items()},
         'categories': {k: categories[f'narrowdown_s_{i}'] for k, i in CATEGORIES.items()},
     }
@@ -152,11 +155,12 @@ def coverage(locales, ref, source):
             for group, values in data[section].items():
                 key = section + '/' + group
                 expected = ref[group]
-                require(values.keys() <= expected.keys(), f'Unknown ID: {lang}/{key}')
+                require(values.keys() <= expected, f'Unknown ID: {lang}/{key}')
                 require(all(isinstance(v, str) and (v or group == 'forms') for v in values.values()),
                         f'Empty text: {lang}/{key}')
                 counts[key] = len(values)
-                absent = expected.keys() - values.keys()
+                absent = expected - values.keys()
+                require(section != 'names' or not absent, f'Missing {lang}/{key}: {sorted(absent)}')
                 if absent:
                     missing[key] = sorted(absent)
                 if lang != 'sch':

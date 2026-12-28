@@ -86,12 +86,12 @@ def build(version):
         raise ValueError('Missing or unused Lua file')
     chart = read(ROOT/'battle/typechart.json')
     rows = json.loads(chart, object_pairs_hook=unique)
-    if set(rows) != set(map(str, range(19))) or not all(isinstance(v, dict) and set(v) <= set(rows)
+    if set(rows) != set(map(str, range(18))) or not all(isinstance(v, dict) and set(v) <= set(rows)
                                  and all(type(x) in (int, float) and x in (0, 0.5, 2) for x in v.values())
                                  for v in rows.values()):
         raise ValueError('Unexpected type chart')
     core = json.loads(read(ROOT/'manifest.json'), object_pairs_hook=unique)
-    if core['schema'] != 8 or core['counts'] != counts():
+    if core['schema'] != 9 or core['counts'] != counts():
         raise ValueError('Core schema or counts mismatch')
     resources = {k: sha256(read(ROOT/k)).hexdigest() for k in mechanics.RESOURCES}
     coverage()

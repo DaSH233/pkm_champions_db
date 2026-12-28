@@ -55,15 +55,15 @@ class Accuracy(unittest.TestCase):
                              f"{key}, game weight index {expected['weight_index']}")
         self.assertEqual(missing, {('0670', f'{n:03}') for n in range(1, 5)} |
                          {('0778', '002'), ('0778', '003')})
-        self.assertEqual(dex['0479']['forms']['003']['labels']['zh'], '结冰洛托姆')
+        self.assertEqual(load('battle/locales/sch.json')['names']['forms']['0479:003'], '结冰洛托姆')
 
     def test_ability_ids_and_references(self):
         abilities = indexed(load('battle/abilities.json'), 'ability_id')
-        self.assertEqual(abilities[76,]['names']['en'], 'Air Lock')
-        self.assertEqual(abilities[76,]['names']['zh'], '气闸')
+        self.assertNotIn((76,), abilities)
+        zh = load('battle/locales/sch.json')['names']['abilities']
         for (key,) in abilities:
             self.assertIs(type(key), int)
-        actual = {k: r['names']['zh'] for k, r in abilities.items() if r['in_text_export'] is True}
+        actual = {k: zh[str(k[0])] for k in abilities}
         reference = indexed([dict(r, id=int(r['id'])) for r in rows(REF / 'abilities.tsv')], 'id')
         self.assertEqual(actual, {k: r['name_zh'] for k, r in reference.items()})
         for form in load('battle/forms.json').values():
@@ -82,15 +82,17 @@ class Accuracy(unittest.TestCase):
         mapping = load('pokemon/game_to_battle.json')
         profiles = load('battle/forms.json')
         found = set()
+        texts = {lang: load(f'battle/locales/{code}.json')['names']
+                 for lang, code in [('zh', 'sch'), ('en', 'usa'), ('ja', 'jpn')]}
         for number, species in dex.items():
-            self.assertNotIn('dex_id', species)
+            self.assertEqual(species.keys(), {'forms'})
             for lang in ('zh', 'ja', 'en'):
-                self.assertEqual(name(species['names'][lang]), name(names[number,][lang]), number)
+                self.assertEqual(name(texts[lang]['species'][number]), name(names[number,][lang]), number)
             for fid, form in species['forms'].items():
                 key = (number, fid)
                 self.assertNotIn('form_id', form)
                 label = labels.pop(key)
-                self.assertEqual(form['labels'], {lang: label[lang] for lang in ('zh', 'en', 'ja')})
+                self.assertEqual({k: t['forms'][number + ':' + fid] for k, t in texts.items()}, {lang: label[lang] for lang in ('zh', 'en', 'ja')})
                 battle = mapping[number + ':' + fid]
                 if battle is None:
                     self.assertEqual(form['status'], 'unconfirmed')
@@ -107,25 +109,28 @@ class Accuracy(unittest.TestCase):
     def test_move_parameters(self):
         moves = indexed(load('battle/moves.json'), 'move_id')
         reference = indexed([dict(r, id=int(r['id'])) for r in rows(REF / 'moves.tsv')], 'id')
-        self.assertEqual(moves.keys(), reference.keys())
-        lookup = load('battle/types.json')
-        for key, fields in reference.items():
-            move = moves[key]
-            self.assertEqual(name(move['names']['en']), fields['name_en'])
-            self.assertEqual(lookup['types'][str(move['type_id'])]['zh'], fields['type'])
-            self.assertEqual(lookup['categories'][str(move['category_id'])]['zh'], fields['category'])
+        self.assertEqual(reference.keys() - moves.keys(), {(147,)})
+        self.assertEqual(moves.keys(), reference.keys() - {(147,)})
+        lookup = load('battle/locales/sch.json')['names']
+        english = load('battle/locales/usa.json')['names']['moves']
+        for key, move in moves.items():
+            fields = reference[key]
+            self.assertEqual(name(english[str(key[0])]), fields['name_en'])
+            self.assertEqual(lookup['types'][str(move['type_id'])], fields['type'])
+            self.assertEqual(lookup['categories'][str(move['category_id'])], fields['category'])
             self.assertEqual(move['max_pp'], int(fields['pp']))
             self.assertEqual(move['power'], None if fields['power'] == '—' else int(fields['power']))
             self.assertEqual(move['accuracy'], None if fields['accuracy'] == '—' else int(fields['accuracy'].rstrip('%')))
 
     def test_item_icon_mapping(self):
+        item_names = load('battle/locales/sch.json')['names']['held_items']
         items = indexed(load('battle/held_items.json'), 'item_id')
         reference = indexed([dict(r, id=int(r['id'])) for r in rows(REF / 'items.tsv')], 'id')
         self.assertEqual(items.keys(), reference.keys())
         icons = ROOT / 'icons/items'
         self.assertEqual({p.stem for p in icons.glob('*.png')}, {str(k) for k, in items})
         for (key,), row in reference.items():
-            self.assertEqual(items[key,]['names']['zh'], row['name_zh'], key)
+            self.assertEqual(item_names[str(key)], row['name_zh'], key)
             self.assertRegex(row['source'], r'^Champions-[0-9]+\.[0-9]+\.[0-9]+$', key)
             data = (icons / f'{key}.png').read_bytes()
             self.assertTrue(data.startswith(b'\x89PNG\r\n\x1a\n'), key)
@@ -153,12 +158,12 @@ class Accuracy(unittest.TestCase):
 
     def test_type_matchups(self):
         types = load('battle/types.json')['types']
-        chart = {types[a]['en']: {types[b]['en']: v for b, v in row.items()}
+        chart = {types[a]: {types[b]: v for b, v in row.items()}
                  for a, row in load('battle/typechart.json').items()}
         expected = rows(REF / 'typechart.tsv')
         self.assertEqual(len(expected), 18)
-        self.assertEqual(set(chart), {r['attack'] for r in expected} | {'stellar'})
-        self.assertEqual(chart['stellar'], {})
+        self.assertEqual(set(chart), {r['attack'] for r in expected})
+        self.assertNotIn('stellar', chart)
         for row in expected:
             attack = row.pop('attack')
             actual = chart[attack]

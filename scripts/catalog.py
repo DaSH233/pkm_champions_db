@@ -107,26 +107,29 @@ def validate(core, packs, lock=None):
         n = row['move_id']
         require(type(n) is int and n > 0 and n not in moves, f'Bad move ID {n}')
         moves[n] = row
-    for row in (*moves.values(), *abilities.values(), *items.values()):
-        require(type(row['in_text_export']) is bool, 'Invalid text export flag')
-        require(set(row['names']) == {'zh','ja','en'} and all(row['names'].values()), 'Invalid names')
-        require(row['description'] is None or (isinstance(row['description'], str)
-                and row['description'] not in ('', '--')), 'Invalid description')
+    for row in abilities.values():
+        require(row.keys() == {'ability_id'}, 'Unexpected ability field')
+    for row in items.values():
+        require(row.keys() == {'item_id', 'kind'} and row['kind'] in {'berry', 'mega_stone', 'type_boost', 'battle'},
+                'Invalid held item')
     require(len(core['natures']) == 25, 'Expected 25 natures')
     for i, nature in enumerate(core['natures']):
         up, down = divmod(i, 5)
         order = (1, 2, 5, 3, 4)
         expected = (None, None) if up == down else (order[up], order[down])
         require(type(nature['nature_id']) is int and nature['nature_id'] == i
-                and nature['names']['en'] == NATURE_NAMES[i]
-                and set(nature['names']) == {'zh','en','ja'} and all(nature['names'].values())
+                and nature.keys() == {'nature_id', 'increased_stat', 'decreased_stat'}
                 and all(v is None or type(v) is int for v in (nature['increased_stat'], nature['decreased_stat']))
                 and (nature['increased_stat'], nature['decreased_stat']) == expected, f'Invalid nature {i}')
     types = set(range(18))
-    require(set(core['types']['types']) == set(map(str, range(19))) and
-            set(core['types']['categories']) == {'0', '1', '2'}, 'Invalid type or category index')
+    # Protocol tokens, in DB ID order. Display strings come from the language files.
+    type_ids = 'normal fighting flying poison ground rock bug ghost steel fire water grass electric psychic ice dragon dark fairy'
+    require(core['types'] == {
+        'types': {str(i): token for i, token in enumerate(type_ids.split())},
+        'categories': {'0': 'status', '1': 'physical', '2': 'special'}}, 'Invalid type or category index')
     for n, row in moves.items():
-        require(effects.integer(row['type_id'], 0, 17) and effects.integer(row['category_id'], 0, 2)
+        require(row.keys() == {'move_id', 'type_id', 'category_id', 'max_pp', 'power', 'accuracy', 'battle_supported'}
+                and effects.integer(row['type_id'], 0, 17) and effects.integer(row['category_id'], 0, 2)
                 and (row['power'] is None or effects.integer(row['power'], 1, 65535))
                 and (row['accuracy'] is None or effects.integer(row['accuracy'], 1, 100))
                 and type(row['battle_supported']) is bool and effects.integer(row['max_pp'], 1, 255), f'Invalid move {n}')
@@ -142,12 +145,12 @@ def validate(core, packs, lock=None):
             f'Missing mappings: {sorted(raw_keys - mapping.keys())}, '
             f'unknown game forms: {sorted(mapping.keys() - raw_keys)}')
     for n, species in sorted(dex.items()):
-        require(re.fullmatch(r'[0-9]{4}', n) and int(n) and 'dex_id' not in species
+        require(re.fullmatch(r'[0-9]{4}', n) and int(n) and species.keys() == {'forms'}
                 and species['forms'], f'Invalid dex_id {n}')
         for f, row in sorted(species['forms'].items()):
             key = n + ':' + f
             require(re.fullmatch(r'[0-9]{3}', f), f'Invalid form {key}')
-            fields = {'labels', 'appearances'}
+            fields = {'appearances'}
             target = mapping[key]
             if target is None:
                 require(row.keys() == fields | {'status'} and row['status'] == 'unconfirmed',
@@ -159,6 +162,7 @@ def validate(core, packs, lock=None):
                         f'Invalid battle reference {key} -> {target}')
                 sources.setdefault(target, []).append(f)
             for appearance in row['appearances'].values():
+                require(appearance.keys() == {'normal_icon', 'shiny_icon'}, f'Unexpected appearance field {key}')
                 for kind in ('normal', 'shiny'):
                     filename = appearance[kind + '_icon']
                     require(re.fullmatch(r'[A-Za-z0-9_]+[.]png', filename), f'Invalid icon path {key}')
@@ -178,7 +182,7 @@ def validate(core, packs, lock=None):
                 and type(row['weight_hg']) is int and row['weight_hg'] > 0, f'Invalid stats or weight {key}')
         slots = row['ability_ids']
         require('primary' in slots and slots.keys() <= {'primary', 'secondary', 'hidden'}
-                and all(type(a) is int and abilities.get(a, {}).get('in_text_export') is True for a in slots.values()),
+                and all(type(a) is int and a in abilities for a in slots.values()),
                 f'Invalid ability slots {key}')
         require(1 <= len(row['type_ids']) <= 2, f'Invalid type count {key}')
         references(row['type_ids'], types, key)

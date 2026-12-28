@@ -148,11 +148,11 @@ class Updates(unittest.TestCase):
             root = Path(tmp)
             data = catalog.load('sources/held_items.json')
             removed = data.pop()
-            data[0]['description'] = 'changed'
+            data[0]['section'] = '超级石'
             derive.save(root / 'held_items.json', data)
             diff = changes.candidate_directory(root)
             self.assertIn(['items', removed['item_id']], [r['path'] for r in diff])
-            self.assertIn(['items', data[0]['item_id'], 'description'], [r['path'] for r in diff])
+            self.assertIn(['items', data[0]['item_id'], 'kind'], [r['path'] for r in diff])
 
     def test_typed_outputs(self):
         for row in self.core['moves']:
@@ -164,13 +164,13 @@ class Updates(unittest.TestCase):
             self.assertNotIn('common_count', row)
             self.assertNotIn('hidden_count', row)
         for name in ('items', 'moves', 'abilities'):
-            self.assertTrue(all(type(row['in_text_export']) is bool for row in self.core[name]))
+            self.assertTrue(all('in_text_export' not in row for row in self.core[name]))
 
     def test_report_compares_fields_and_persists_previous(self):
         files = release.sources()[1]['full']
         old = changes.tables(files)
         new = deepcopy(old)
-        for group, field in [('items', 'description'), ('moves', 'power'), ('abilities', 'description'),
+        for group, field in [('items', 'kind'), ('moves', 'power'), ('abilities', 'ability_id'),
                              ('rules', 'max_turns')]:
             next(iter(new[group].values()))[field] = 'changed'
         new['learnsets']['0670:001'].pop()

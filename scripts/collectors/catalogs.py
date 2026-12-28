@@ -50,8 +50,8 @@ def ability_rows(rows):
 
 
 def move_rows(rows):
-    types = load('battle/types.json')
-    lookup = {group: {r['zh']: k for k, r in values.items()} for group, values in types.items()}
+    types = load('battle/locales/sch.json')['names']
+    lookup = {group: {v: k for k, v in types[group].items()} for group in ('types', 'categories')}
     result = []
     for row in rows:
         key = row.pop('id')
@@ -69,12 +69,12 @@ def collect_tables(cache, cached, folder, tmp):
     pages = {key: wiki.load_page(key, cache, cached, 30, 3) for key in wiki.PAGES} if cache else {}
     moves = wiki.apply_move_description_variants(table(folder / 'moves.csv'),
                                                 table(folder / 'move_description_variants.csv'))
-    types = load('battle/types.json')
+    types = load('battle/locales/sch.json')['names']
     previous = []
     for row in table('sources/moves.tsv'):
         previous.append(wiki.MoveRow(id=row.pop('move_id'), pp=row.pop('max_pp'),
-                                     type=types['types'][row.pop('type_id')]['zh'],
-                                     category=types['categories'][row.pop('category_id')]['zh'],
+                                     type=types['types'][row.pop('type_id')],
+                                     category=types['categories'][row.pop('category_id')],
                                      **row))
     if pages:
         raw_moves = wiki.parse_moves(pages['moves'])
@@ -95,9 +95,12 @@ def collect_tables(cache, cached, folder, tmp):
 
 
 def import_tables(path, folder):
-    moves = move_rows(table(path / 'champions_moves.tsv'))
-    abilities = ability_rows(table(path / 'abilities.tsv'))
-    items = [dict(item_id=row.pop('id'), **row) for row in table(path / 'champions_items.tsv')
+    def exported(filename):
+        return [row for row in table(path / filename) if row['in_text_export'] == '✔']
+
+    moves = move_rows(exported('champions_moves.tsv'))
+    abilities = ability_rows(exported('abilities.tsv'))
+    items = [dict(item_id=row.pop('id'), **row) for row in exported('champions_items.tsv')
              if row['section'] != '票券']
     for rows, key in [(items, 'item_id'), (moves, 'move_id')]:
         catalog.unique((int(r[key]), r) for r in rows)
@@ -114,19 +117,19 @@ def game_labels(folder, groups):
         return
     dex = load('pokemon/dex.json')
     natures = load('battle/natures.json')
-    for lang, key in [('zh', 'sch'), ('en', 'usa'), ('ja', 'jpn')]:
+    for key in locales.LANGUAGES:
         data = load(folder / (key + '.json'))
         if 'tables' in groups:
             labels = export_game_text.texts(data['seikaku'])
             for nature in natures:
-                nature['names'][lang] = labels.pop(f"SEIKAKU_{nature['nature_id']:03}")
+                labels.pop(f"SEIKAKU_{nature['nature_id']:03}")
             require(not labels, f'Review new natures: {labels.keys()}')
         if 'pokemon' not in groups:
             continue
         labels = export_game_text.texts(data['zkn_form_syn'])
         for number, mon in dex.items():
-            for fid, form in mon['forms'].items():
-                form['labels'][lang] = labels.pop(f'ZKN_FORM_{int(number):03}_{fid}')
+            for fid in mon['forms']:
+                labels.pop(f'ZKN_FORM_{int(number):03}_{fid}')
         # These four Flabébé labels are present in the catalog without a DB form.
         unknown = labels.keys() - {f'ZKN_FORM_669_{i:03}' for i in range(1, 5)}
         require(not unknown, f'Review new form IDs: {sorted(unknown)}')
@@ -136,9 +139,6 @@ def game_labels(folder, groups):
                         for r in table('tests/reference/weights.tsv') if r['weight_index'] != '-'}
             delta = [k for k in weights.keys() | expected.keys() if weights.get(k) != expected.get(k)]
             require(not delta, f'Review weight indices and values: {sorted(delta)}')
-    for path, rows in [('battle/natures.json', natures), ('pokemon/dex.json', dex)]:
-        if rows != load(path):
-            derive.save(Path(path), rows)
 
 
 def pokemon(folder, champions=None, national=None):
@@ -151,19 +151,9 @@ def pokemon(folder, champions=None, national=None):
                  for form in mon['forms'].values() for a in form['appearances'].values()}
         actual = {(r.number, r.normal_icon, r.shiny_icon) for r in entries}
         require(actual == known, f'Review dex appearances and mappings: {sorted(actual ^ known)}')
-    for number, mon in dex.items():
+    for number in dex:
         source = game.get(number) or lookup.get(number)
-        require(source, f'Missing species name: {number}')
-        for lang, old in mon['names'].items():
-            value = getattr(source, lang).replace("’", "'")
-            require(value, f'Empty name: {number}/{lang}')
-            for form in mon['forms'].values():
-                for appearance in form['appearances'].values():
-                    if appearance['names'][lang] == old:
-                        appearance['names'][lang] = value
-            mon['names'][lang] = value
-    if dex != load('pokemon/dex.json'):
-        derive.save(Path('pokemon/dex.json'), dex)
+        require(source and source.zh and source.en and source.ja, f'Missing species name: {number}')
 
 
 def collect(args, tmp):

@@ -6,7 +6,7 @@
 
 `sources.lock.json` 记录游戏版本及构建号、Showdown 提交和四类语义摘要、正式赛季参数、编号基准摘要、来源与参考文件的 SHA-256。常规校验和打包离线执行，不会替你接受数据变更。来源文件在 `sources/`，独立参考表在 `tests/reference/`。只要来源有变化，先审阅再刷新清单。
 
-1. 在当前 DB 上对比新资料。形态表使用下文的 `check_forms.py`。以下三条命令分别用于候选资料目录、Showdown 导出、完整包，任选相应输入。输出 JSON，退出码 0 表示无差异，1 表示发现差异。目录内识别 `moves.tsv`、`abilities.tsv`、`held_items.json`、`text.csv`、`showdown.json` 及 `battle/rules/*.json` 预设。目录模式只核对已提供的表，每张表应提供全量记录。完整包模式使用根清单 schema 8，可检查整表删除、图片摘要、规则脚本和形态关系。
+1. 在当前 DB 上对比新资料。形态表使用下文的 `check_forms.py`。以下三条命令分别用于候选资料目录、Showdown 导出、完整包，任选相应输入。输出 JSON，退出码 0 表示无差异，1 表示发现差异。目录内识别 `moves.tsv`、`abilities.tsv`、`held_items.json`、`text.csv`、`showdown.json` 及 `battle/rules/*.json` 预设。目录模式只核对已提供的表，每张表应提供全量记录。完整包模式使用根清单 schema 9，可检查整表删除、图片摘要、规则脚本和形态关系。
 
 ```sh
 python3 -B scripts/changes.py /tmp/new-inputs
@@ -29,7 +29,7 @@ python3 -B scripts/derive.py --record-ids 1.3.1-r2 --reason "游戏调整原始�
 | battle/learnsets.json | Showdown 每个游戏形态的学习表和 game_to_battle.json |
 | pokemon/form_changes.json | Showdown 变化关系及道具、游戏形态映射、sources/ability_changes.json 中按游戏目标键复核的触发特性 |
 | battle/moves.json、abilities.json、held_items.json | sources 中的同名来源表，统一数字、布尔值、空值和文本结构 |
-| battle/locales/ | [四语游戏原文导出](#重建四语游戏文本)，用 sources/text.csv 独立复核简中战斗文本 |
+| battle/locales/ | [十语游戏原文导出](#重建十语游戏文本)，用 sources/text.csv 独立复核简中战斗文本 |
 
 ## 版本约定
 
@@ -37,12 +37,12 @@ python3 -B scripts/derive.py --record-ids 1.3.1-r2 --reason "游戏调整原始�
 
 | 包 | 版本来源 | 当前版本 |
 | --- | --- | --- |
-| full | `release.json` 的 `bundle` | 1.3.1-r2 |
-| core | 根目录 `manifest.json` 的 `version` | 1.3.1-r13 |
-| text | `release.json` 的 `text` | 1.3.1-r14 |
-| icons | `release.json` 的 `icons` | 1.0.2 |
-| rules | `battle/rules/manifest.json` 的 `version` | 1.0.2 |
-| teams | `release.json` 的 `teams` | 1.0.2 |
+| full | `release.json` 的 `bundle` | 1.3.1-r3 |
+| core | 根目录 `manifest.json` 的 `version` | 1.3.1-r14 |
+| text | `release.json` 的 `text` | 1.3.1-r15 |
+| icons | `release.json` 的 `icons` | 1.0.3 |
+| rules | `battle/rules/manifest.json` 的 `version` | 2.0.0 |
+| teams | `release.json` 的 `teams` | 1.0.3 |
 
 full 版本格式为 `X.Y.Z-rN`。前三段必须与 `sources.lock.json` 的 `game.version` 相同。首次启用本规则从 r1 开始。同一游戏版本每次正式发布将 N 加一，多个子包一起变更也只加一次。游戏升级时重置为 r1，例如 1.3.1-r2 → 1.4.0-r1。仅构建号变化仍按同一游戏版本递增。本地预览和内容一致的重试不消耗修订号。打包时校验游戏版本，发布预检拒绝回退、跳号和同版修改。
 
@@ -52,8 +52,8 @@ Rules、Teams 和 Icons 各自使用 X.Y.Z。不兼容的格式或协议变更�
 
 ### 本地构建
 
-1. 修改基础表、文本或图标后，运行 `python3 -B scripts/release.py --refresh-core 1.3.1-r13`，把参数换成目标 core 版本。命令刷新根清单中的文件摘要与数量。文本按 UTF-8 读取，CRLF 转 LF 后计算 SHA-256。图标或图片来源索引变化时递增 icons。
-2. 规则、属性表或依赖的 core 版本改变时，在仓库根目录运行 `python3 scripts/rules.py --write 1.0.2`，把示例版本换成新的规则版本。打包前会核对依赖和规则清单。
+1. 修改基础表、文本或图标后，运行 `python3 -B scripts/release.py --refresh-core 1.3.1-r14`，把参数换成目标 core 版本。命令刷新根清单中的文件摘要与数量。文本按 UTF-8 读取，CRLF 转 LF 后计算 SHA-256。图标或图片来源索引变化时递增 icons。
+2. 规则、属性表或依赖的 core 版本改变时，在仓库根目录运行 `python3 scripts/rules.py --write 2.0.0`，把示例版本换成新的规则版本。打包前会核对依赖和规则清单。
 3. 更新 bundle 和各变更子包的版本，同步更新 README、使用指南、字段文档和上表，以及对应版本的[更新日志](#正式版本与更新日志)。运行以下命令检查内容和生成本地预览。不要提交 `dist/`。
 
 ```sh
@@ -94,7 +94,7 @@ git push origin refs/tags/bundle-v1.3.1-r1
 
 ### 清单的区别
 
-根目录 schema 8 清单覆盖基础表、游戏文本和图片，规则清单覆盖规则、属性表、招式、特性、道具效果和机制参数。本地 ZIP 同级的发行版清单只覆盖对应 ZIP，清单本身无需放入解压目录。完整包附带原始根清单和规则清单。
+根目录 schema 9 清单覆盖基础表、游戏文本和图片，规则清单覆盖规则、属性表、招式、特性、道具效果和机制参数。本地 ZIP 同级的发行版清单只覆盖对应 ZIP，清单本身无需放入解压目录。完整包附带原始根清单和规则清单。
 
 ## 许可文件与发布检查
 
@@ -217,13 +217,13 @@ python3 -B scripts/check_forms.py /tmp/new-game-forms.tsv
 
 按[游戏图标和来源核对](UPDATING.md#游戏图标和来源核对)从本地 UnityData APK 生成候选。核对宝可梦图标的性别、异色和共用外观，检查属性图集末三格仍与原件一致。确认识别应用可用后再应用。图标或来源索引变化需按版本约定更新 icons 和 full。
 
-## 重建四语游戏文本
+## 重建十语游戏文本
 
-使用 [统一更新入口](UPDATING.md) 从 Android UnityData APK、已解包目录或已导出的四语 JSON 重建。下面两种命令任选一种。导出按资源路径区分同名宝可梦名称表。
+使用 [统一更新入口](UPDATING.md) 从 Android UnityData APK、已解包目录或已导出的十语 JSON 重建。下面两种命令任选一种。导出按资源路径区分同名宝可梦名称表。
 
 ```sh
 python3 -B scripts/update_data.py --only text --offline --game-package /path/to/UnityData.apk --stage dist/text-review
 python3 -B scripts/update_data.py --only text --offline --text-export /path/to/text_data_export --check-updates
 ```
 
-检查 `sources/text.csv`、四语 `rows`、`ui_rows` 和 `coverage.json` 的缺项、标签及参数差异。战斗原文来自 `btl_set`、`btl_std` 和 `btl_attack_syn`，界面原文来自 [9 张界面表](SCHEMA.md#多语言游戏文本)。应用后用 `python3 -B scripts/locales.py` 离线复核。游戏换版时重新核对目录摘要、属性编号、分类标签、数据集和行数。
+检查 `sources/text.csv`、十语 `rows`、`ui_rows` 和 `coverage.json` 的缺项、标签及参数差异。战斗原文来自 `btl_set`、`btl_std` 和 `btl_attack_syn`，界面原文来自 [9 张界面表](SCHEMA.md#多语言游戏文本)。应用后用 `python3 -B scripts/locales.py` 离线复核。游戏换版时重新核对目录摘要、属性编号、分类标签、数据集和行数。

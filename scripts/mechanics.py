@@ -339,7 +339,7 @@ def effect_coverage(abilities, items, parameters, moves, transitions, core, inte
 
 
 def berry_ids(held_items):
-    return {str(r['item_id']) for r in held_items if r['section'] == '树果'}
+    return {str(r['item_id']) for r in held_items if r['kind'] == 'berry'}
 
 
 def validate_interactions(data, moves, items, berries):

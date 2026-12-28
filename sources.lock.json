@@ -39,11 +39,11 @@
   },
   "files": {
     "icons/pokemon/manifest.tsv": "be95d9e49531564d8920010e89351717d3ea5a0309983032e780bf576db1ce69",
-    "sources/abilities.tsv": "af0be1be6961269865103ec231851a2f5a0432ea7cfb815137bb87c97009519a",
+    "sources/abilities.tsv": "50283c9b0472975de00306d4c4f0ec0a872f47701d6797fef8ddee34cfd24311",
     "sources/ability_changes.json": "5f0b138ad56179c2358245efc4b1961b18f7d635488af4071404998b032de8c7",
     "sources/held_items.json": "717ade7986a96c68b950bde9c1b68d45c496cd1debf825a1f9a0bae32ba71596",
     "sources/identities.json": "0f80957f90feb57eaf8bc0610adc581522fb560305bc8549aefca6eedb6cf252",
-    "sources/moves.tsv": "3c9a720120cc996ac29951fa8c0b4c3757455fbe57e69e61a5843a9c19c335b1",
+    "sources/moves.tsv": "f57dacb6c6a84391353c4a490e4b9f300f5eccbefb704e4eed5a695b3188662c",
     "sources/showdown.json": "284c05d3d24ed1e2383105bfe8f10dd0a947dcbbf7ed3e0c401fc060b5196564",
     "sources/text.csv": "a6b6f04525a6f5043a8cde101a0e6b9f76776fdfa0c5160205a438164ec175bf",
     "tests/reference/abilities.tsv": "73fa6b4e6ccb1c77e677b032faa51b7bffeadabf82623f1ff403f52a56b40f44",

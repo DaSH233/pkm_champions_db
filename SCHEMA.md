@@ -1,8 +1,8 @@
-# Champions DB 1.3.1-r2
+# Champions DB 1.3.1-r3
 
 ## 当前版本
 
-Core 1.3.1-r13（schema 8），Rules 1.0.2（schema 5，capability 8），Teams 1.0.2（schema 4），Icons 1.0.2，Text 1.3.1-r14。full、core 和 text 共享游戏版本，各自维护修订号。
+Core 1.3.1-r14（schema 9），Rules 2.0.0（schema 5，capability 8），Teams 1.0.3（schema 4），Icons 1.0.3，Text 1.3.1-r15。full、core 和 text 共享游戏版本，各自维护修订号。
 
 版本索引与下载锁均使用 schema 4。`bundle` 是 full 版本，`packages` 按包名记录 `version`、`url`、`bytes` 和 `sha256`。索引包含 full 和五个子包，锁只包含选定的包。所有 URL 指向同一个 `bundle-vX.Y.Z-rN`。text、rules 和 teams 还记录 `requires_core`，与 core 同时选择时必须匹配。
 
@@ -17,11 +17,24 @@ Core 1.3.1-r13（schema 8），Rules 1.0.2（schema 5，capability 8），Teams 
 
 ## 多语言游戏文本
 
-`text.zip` 可单独使用，也随 `full.zip` 分发。游戏数据包含 `battle/locales/` 下的五个文件，许可文件位于 `licenses/text/`。`sch.json`、`tch.json`、`usa.json` 和 `jpn.json` 分别收录简体中文、繁体中文、英文和日文原文，`coverage.json` 汇总覆盖情况。参见[读取示例](USAGE.md#读取多语言游戏文本)。
+`text.zip` 可单独使用，也随 `full.zip` 分发。游戏原文位于 `battle/locales/{语言代号}.json`，`coverage.json` 汇总覆盖情况。许可文件位于 `licenses/text/`。参见[读取示例](USAGE.md#读取多语言游戏文本)。
+
+| 语言 | 游戏资源代号 | 语言标签 |
+| --- | --- | --- |
+| 简体中文 | sch | zh-Hans |
+| 繁体中文 | tch | zh-Hant |
+| 美式英语 | usa | en-US |
+| 日语 | jpn | ja |
+| 韩语 | kor | ko |
+| 法语 | fra | fr |
+| 德语 | deu | de |
+| 意大利语 | ita | it |
+| 西班牙语（西班牙） | esp | es-ES |
+| 西班牙语（拉丁美洲） | latam | es-419 |
 
 | 字段 | 键和含义 |
 | --- | --- |
-| language | sch 简体中文、tch 繁体中文、usa 美式英文、jpn 日文 |
+| language | 上表的游戏资源代号，与文件名一致。对应的语言标签见 `coverage.json` 的 `languages` |
 | names.species、names.forms | 四位图鉴编号、游戏形态键（如 `0006:001`）。形态标签可为空字符串，此时仅显示物种名 |
 | names.stats | 战斗播报中 `Name.Status` 参数的名称，来自 `btl_tag_status` 正文。键依次为 `kougeki`（攻击）、`bougyo`（防御）、`tokukou`（特攻）、`tokubou`（特防）、`subayasa`（速度）、`meichu`（命中率）、`kaihi`（闪避率）。按键读取，界面短标签见 `ui_rows` 的 `btl_app` 表 |
 | names.moves、abilities、held_items、natures、types、categories | 对应数据库整数 ID 的十进制字符串。types 按数据库编号读取，游戏原表跳过 009。categories 的 0、1、2 分别为变化、物理、特殊 |
@@ -31,7 +44,7 @@ Core 1.3.1-r13（schema 8），Rules 1.0.2（schema 5，capability 8），Teams 
 | rows | 884 条战斗原文，含 `btl_set` 766 条、`btl_std` 116 条和 `btl_attack_syn` 2 条。按 dataset 和 label_name 配对，保留各自的 index、label_hash、original_text 和 text_infos |
 | ui_rows | 与 rows 同格式，每种语言 381 条游戏界面文本。保留全半角、换行、占位符和控制信息 |
 
-`btl_attack_syn` 中的 `ATKMSG_M_0001_syn` 和 `ATKMSG_E_0001_syn` 分别用于我方和对手的招式播报。四种语言中 `{0}` 都是宝可梦的显示名称，`{1}` 都是招式名。换行和全角空格以各语言原文为准。
+`btl_attack_syn` 中的 `ATKMSG_M_0001_syn` 和 `ATKMSG_E_0001_syn` 分别用于我方和对手的招式播报。全部 10 种语言中 `{0}` 都是宝可梦的显示名称，`{1}` 都是招式名。换行和全角空格以各语言原文为准。
 
 界面文本覆盖 `btl_reception`、`btl_preparation`、`btl_pokeselect`、`rank`、`btl_app`、`btl_pokelist`、`btl_result`、`btl_condition` 和 `btl_state_syn`。用 `dataset` 和 `label_name` 共同定位，勿按行号或显示文字跨语言关联。比如 `btl_app/msg_ui_btl_item` 的繁中原文与特性横幅不同。
 
@@ -74,7 +87,7 @@ def battle_key(number, form_id):
     return game_to_battle[f"{number}:{form_id}"]
 
 original = dex["0676"]["forms"]["001"]
-assert original["labels"]["zh"] == "心形造型"
+assert read("battle/locales/sch.json")["names"]["forms"]["0676:001"] == "心形造型"
 key = battle_key("0676", "001")
 assert key == battle_key("0676", "009") == "0676:000"
 assert key in eligible["selectable"]
@@ -92,7 +105,7 @@ assert "0670:000" not in eligible["selectable"]
 - 战斗键由全国编号和三位战斗编号组成。只做一次转换。例如原始键 `0670:005` 对应战斗键 `0670:001`。将结果再次送入映射表会误读为黄花。学习表、形态变化和白名单中的战斗键可直接使用。
 - 多个外观可以指向同一战斗键。由战斗键无法反推出玩家选择的外观，保存队伍时应保留原始 form_id、性别和异色标记。训练或随机组队需要按战斗身份去重时，直接枚举 eligibility 的 selectable 列表。
 - `battle/forms.json` 记录种族值、属性、特性、体重和参战状态。每个战斗键只保存一条记录。stats 依次为 HP、攻击、防御、特攻、特防、速度。weight_hg 为整数，每单位 100 克。type_ids 为有序属性编号。ability_ids 用 primary、secondary、hidden 标记特性槽。
-- 图鉴保留物种名称 names、形态标签 labels 和外观 appearances。default 或 M、F 分别指定默认或性别外观。图片分别位于 icons/pokemon/normal 和 icons/pokemon/shiny。火炎狮的普通形态有两种性别外观。谜拟丘现形缺少独立图标，appearances 为空。共用图标不决定战斗身份。
+- 图鉴仅保留形态键、未确认状态和外观 appearances。显示名称和形态标签取自 text。default 或 M、F 分别指定默认或性别外观。图片分别位于 icons/pokemon/normal 和 icons/pokemon/shiny。火炎狮的普通形态有两种性别外观。谜拟丘现形缺少独立图标，appearances 为空。共用图标不决定战斗身份。
 
 ## 已核验的外观分组
 
@@ -132,16 +145,16 @@ assert "0670:000" not in eligible["selectable"]
 | 文件 | 键及取值 |
 | --- | --- |
 | battle/natures.json | 整数 nature_id 为 0–24。increased_stat 和 decreased_stat 是 stats 的下标 0–5，中性性格的两项均为 null。0 是有效编号 |
-| battle/abilities.json | 整数 ability_id。气闸编号为 76。灾祸之鼎、剑、简、玉依次为 284–287 |
-| battle/held_items.json | 整数 item_id。图像使用 icons/items/{item_id}.png，icon_file 保留来源文件名 |
-| battle/locales/{sch,tch,usa,jpn}.json | index 与 label_hash 为整数，text_infos 是结构化数组，original_text 保留原文和换行 |
-| battle/types.json | 属性 type_id 为整数 0–17，18 为星晶占位。category_id 的 0、1、2 分别为变化、物理、特殊 |
+| battle/abilities.json | 整数 ability_id。编号可不连续。灾祸之鼎、剑、简、玉依次为 284–287 |
+| battle/held_items.json | 整数 item_id。图像使用 icons/items/{item_id}.png。kind 使用 berry、mega_stone、battle 或 type_boost |
+| battle/locales/{语言代号}.json | index 与 label_hash 为整数，text_infos 是结构化数组，original_text 保留原文和换行 |
+| battle/types.json | 属性 type_id 为整数 0–17，值为稳定的协议标识。category_id 的 0、1、2 分别为变化、物理、特殊 |
 | battle/typechart.json | 规则包的属性倍率表，攻击为行、防御为列，JSON 键为编号的十进制字符串，缺省倍率 1 |
 | battle/moves.json | move_id、type_id、category_id 和 max_pp 均为整数。max_pp 已按 Champions 计算，不能重复加成。power 和 accuracy 为 null 时表示没有固定值，命中率使用整数百分数 |
 | battle/learnsets.json | 每个可选战斗键对应已展开、去重、升序的整数招式列表。对战中变化的形态沿用进场配招 |
 | battle/rules/ | [赛季预设、白名单和实验定义](battle/rules/README.md) |
 
-招式、特性和道具的名称按 `names.zh`、`names.en`、`names.ja` 读取，缺失的描述为 null。`in_text_export` 仅标记原文收录情况。`battle_supported` 反映基础招式状态。522 个标记可用的招式中，520 个出现在学习表中。拍击和挣扎没有当前可选形态的学习记录。组队时检查形态学习表和赛季规则。若需要判断多个招式、特性、道具组合及事件执行，仍需对战引擎。
+核心表不存显示文本。按 ID 从 `battle/locales/{code}.json` 的 `names` 与 `descriptions` 读取名称和描述，缺失的描述不含对应键。`battle_supported` 反映基础招式状态。522 个标记可用的招式中，520 个出现在学习表中。拍击和挣扎没有当前可选形态的学习记录。组队时检查形态学习表和赛季规则。若需要判断多个招式、特性、道具组合及事件执行，仍需对战引擎。
 
 ## 来源与核验
 
