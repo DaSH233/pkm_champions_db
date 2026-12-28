@@ -205,6 +205,10 @@ if __name__ == "__main__":
                     release_notes.baseline(run, DIST / "baseline"))
         index = build(DIST, previous[1] if previous else None, initial=previous is None)
         changed = release_notes.generate(ROOT, DIST, previous, index)
+        assets = [DIST / name / (name + ".zip") for name in sorted(download.PACKAGES)]
+        if changed:
+            assets.append(DIST / "reports/release.md")
+        subprocess.run([sys.executable, "-B", ROOT / ".githooks/privacy.py", "files", *assets], check=True)
         if args.write_index:
             release_notes.check_index(ROOT, index, write=True)
         elif args.check_release and os.environ.get("GITHUB_REF", "").startswith("refs/tags/bundle-v"):

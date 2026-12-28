@@ -1,0 +1,24 @@
+name: Privacy
+on:
+  workflow_call:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+    tags-ignore: ['bundle-v*']
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check Git identities, messages and all reachable file revisions
+        run: python3 -B .githooks/privacy.py history
+      - name: Test commit and push guards in isolated repositories
+        run: python3 -B .githooks/test_privacy.py

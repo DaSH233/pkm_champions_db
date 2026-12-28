@@ -8,3 +8,15 @@ text_data_export/
 # Locally refreshed in-game statistics, excluded from public packages
 /meta/manifest.json
 /meta/m?/m*/
+
+# Local credentials and Git backups
+.env
+.env.*
+!.env.example
+!.env.template
+!.env.sample
+*.p12
+*.pfx
+*.key
+*.pem
+*.bundle
