@@ -138,3 +138,21 @@ class Locales(unittest.TestCase):
         row['original_text'] = '{1} fainted!'
         with self.assertRaisesRegex(ValueError, 'Parameter mismatch'):
             locales.parameters(row)
+
+    def test_entrance_title_labels_and_slots(self):
+        for code, data in self.data.items():
+            with self.subTest(language=code):
+                rows = data['title_rows']
+                index = locales.check_titles(rows)
+                self.assertEqual(len(index), 112)
+                self.assertIn(('another_name_syn', 'another_name_syn_00'), index)
+                owner = index['another_name', 'msg_another_name_110']['original_text']
+                self.assertEqual(owner.index('{0}') < owner.index('{1}'),
+                                 code in {'deu', 'fra', 'ita', 'esp', 'latam'})
+        for code, text in [('sch', '狂暴的{0}'), ('usa', '{0} the Rampaging')]:
+            index = locales.check_titles(self.data[code]['title_rows'])
+            self.assertEqual(index['another_name', 'msg_another_name_85']['original_text'], text)
+        bad = deepcopy(rows)
+        locales.parameters(bad[0])[0]['TagId'] = 0
+        with self.assertRaisesRegex(ValueError, 'Invalid entrance title slots'):
+            locales.check_titles(bad)

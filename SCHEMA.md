@@ -1,8 +1,8 @@
-# Champions DB 1.3.1-r3
+# Champions DB 1.3.1-r4
 
 ## 当前版本
 
-Core 1.3.1-r14（schema 9），Rules 2.0.0（schema 5，capability 8），Teams 1.0.3（schema 4），Icons 1.0.3，Text 1.3.1-r15。full、core 和 text 共享游戏版本，各自维护修订号。
+Core 1.3.1-r14（schema 9），Rules 2.0.0（schema 5，capability 8），Teams 1.0.3（schema 4），Icons 1.0.3，Text 1.3.1-r16。full、core 和 text 共享游戏版本，各自维护修订号。
 
 版本索引与下载锁均使用 schema 4。`bundle` 是 full 版本，`packages` 按包名记录 `version`、`url`、`bytes` 和 `sha256`。索引包含 full 和五个子包，锁只包含选定的包。所有 URL 指向同一个 `bundle-vX.Y.Z-rN`。text、rules 和 teams 还记录 `requires_core`，与 core 同时选择时必须匹配。
 
@@ -42,13 +42,14 @@ Core 1.3.1-r14（schema 9），Rules 2.0.0（schema 5，capability 8），Teams 
 | move_description_variants | 招式 174 仅提供 `WAZAINFO_SYN_174_00` 和 `WAZAINFO_SYN_174_01` 两种描述，按原标签读取 |
 | move_classes | 游戏 `wazaclassification` 的 12 个招式分类标签，如拳类、声音类 |
 | rows | 884 条战斗原文，含 `btl_set` 766 条、`btl_std` 116 条和 `btl_attack_syn` 2 条。按 dataset 和 label_name 配对，保留各自的 index、label_hash、original_text 和 text_infos |
+| title_rows | 与 rows 同格式，每种语言 112 条宝可梦出场称号。取 `another_name` 的 111 条和 `another_name_syn` 的 1 条，使用 `dataset/label_name` 作为跨语言称号 ID。所有模板的 `{0}` 表示宝可梦，`msg_another_name_110` 另有训练家参数 `{1}`，顺序因语言而异 |
 | ui_rows | 与 rows 同格式，每种语言 381 条游戏界面文本。保留全半角、换行、占位符和控制信息 |
 
 `btl_attack_syn` 中的 `ATKMSG_M_0001_syn` 和 `ATKMSG_E_0001_syn` 分别用于我方和对手的招式播报。全部 10 种语言中 `{0}` 都是宝可梦的显示名称，`{1}` 都是招式名。换行和全角空格以各语言原文为准。
 
 界面文本覆盖 `btl_reception`、`btl_preparation`、`btl_pokeselect`、`rank`、`btl_app`、`btl_pokelist`、`btl_result`、`btl_condition` 和 `btl_state_syn`。用 `dataset` 和 `label_name` 共同定位，勿按行号或显示文字跨语言关联。比如 `btl_app/msg_ui_btl_item` 的繁中原文与特性横幅不同。
 
-`battle/locales/coverage.json` 记录游戏版本、资源摘要、语言映射、战斗与界面文本数量和各语言的 reports。counts 按表计数，missing 列出各表未收录的数据库编号（招式 174 的两种描述另存）。parameter_differences 和 ui_parameter_differences 分别按战斗与界面数据集及标签保存简中及当前语言的有序参数。读取时不要假定各语言使用相同数量和顺序的占位符。
+`battle/locales/coverage.json` 记录游戏版本、资源摘要、语言映射、战斗与界面文本数量和各语言的 reports。counts 按表计数，missing 列出各表未收录的数据库编号（招式 174 的两种描述另存）。titles 记录各称号表数量。parameter_differences、ui_parameter_differences 和 title_parameter_differences 分别按战斗、界面与称号数据集及标签保存简中及当前语言的有序参数。读取时不要假定各语言使用相同数量和顺序的占位符。
 
 ## 队伍清单与字段
 

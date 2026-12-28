@@ -37,9 +37,9 @@ python3 -B scripts/derive.py --record-ids 1.3.1-r2 --reason "游戏调整原始�
 
 | 包 | 版本来源 | 当前版本 |
 | --- | --- | --- |
-| full | `release.json` 的 `bundle` | 1.3.1-r3 |
+| full | `release.json` 的 `bundle` | 1.3.1-r4 |
 | core | 根目录 `manifest.json` 的 `version` | 1.3.1-r14 |
-| text | `release.json` 的 `text` | 1.3.1-r15 |
+| text | `release.json` 的 `text` | 1.3.1-r16 |
 | icons | `release.json` 的 `icons` | 1.0.3 |
 | rules | `battle/rules/manifest.json` 的 `version` | 2.0.0 |
 | teams | `release.json` 的 `teams` | 1.0.3 |
@@ -226,4 +226,4 @@ python3 -B scripts/update_data.py --only text --offline --game-package /path/to/
 python3 -B scripts/update_data.py --only text --offline --text-export /path/to/text_data_export --check-updates
 ```
 
-检查 `sources/text.csv`、十语 `rows`、`ui_rows` 和 `coverage.json` 的缺项、标签及参数差异。战斗原文来自 `btl_set`、`btl_std` 和 `btl_attack_syn`，界面原文来自 [9 张界面表](SCHEMA.md#多语言游戏文本)。应用后用 `python3 -B scripts/locales.py` 离线复核。游戏换版时重新核对目录摘要、属性编号、分类标签、数据集和行数。
+检查 `sources/text.csv`、十语 `rows`、`ui_rows`、`title_rows` 和 `coverage.json` 的缺项、标签及参数差异。战斗原文来自 `btl_set`、`btl_std` 和 `btl_attack_syn`，出场称号来自 `another_name` 和 `another_name_syn`，界面原文来自 [9 张界面表](SCHEMA.md#多语言游戏文本)。应用后用 `python3 -B scripts/locales.py` 离线复核。游戏换版时重新核对目录摘要、属性编号、分类标签、数据集和行数。

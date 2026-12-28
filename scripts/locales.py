@@ -17,6 +17,7 @@ LANGUAGES = {
     'kor': 'ko', 'fra': 'fr', 'deu': 'de', 'ita': 'it', 'esp': 'es-ES', 'latam': 'es-419',
 }
 BATTLE = {'btl_set': 766, 'btl_std': 116, 'btl_attack_syn': 2}
+TITLES = {'another_name': 111, 'another_name_syn': 1}
 UI = {'btl_reception': 21, 'btl_preparation': 17, 'btl_pokeselect': 70, 'rank': 25,
       'btl_app': 70, 'btl_pokelist': 17, 'btl_result': 11, 'btl_condition': 6, 'btl_state_syn': 144}
 # MessageStudio Name.Status slots use battle labels, including the full
@@ -87,7 +88,8 @@ def convert(data, language, ref):
     classes = texts(data, 'wazaclassification')
     return dict(language=language, names=names, descriptions=descriptions,
                 move_description_variants=variants, move_classes=classes,
-                rows=export_rows(data, BATTLE), ui_rows=export_rows(data, UI))
+                rows=export_rows(data, BATTLE), ui_rows=export_rows(data, UI),
+                title_rows=export_rows(data, TITLES))
 
 
 def export_rows(data, datasets):
@@ -126,6 +128,21 @@ def compare_parameters(base, rows, datasets):
     return changes
 
 
+def check_titles(rows):
+    # The trainer slot can precede or follow the Pokémon slot.
+    expected = {('another_name', f'msg_another_name_{i:02}') for i in range(111)}
+    expected.add(('another_name_syn', 'another_name_syn_00'))
+    index = index_rows(rows, TITLES)
+    require(index.keys() == expected, 'Unexpected entrance title labels')
+    for key, row in index.items():
+        slots = [(tag['TagGroupId'], tag['TagId'], tag['Params'][0]) for tag in parameters(row)]
+        wanted = [(1, 2, 0)]
+        if key[1] == 'msg_another_name_110':
+            wanted.append((1, 0, 1))
+        require(sorted(slots) == sorted(wanted), f'Invalid entrance title slots: {key}')
+    return index
+
+
 def check_catalog(digest):
     lock = load('sources.lock.json')
     game = lock['game']
@@ -142,6 +159,7 @@ def coverage(locales, ref, source):
     require(locales['sch']['rows'] == original, 'Simplified Chinese battle text changed')
     base = index_rows(original, BATTLE)
     ui = index_rows(locales['sch']['ui_rows'], UI)
+    titles = check_titles(locales['sch']['title_rows'])
     game = check_catalog(source['catalog_sha256'])
     require(set(source['bundles_sha256']) == set(LANGUAGES) | {'monsname'}, 'Missing language bundle')
     reports = {}
@@ -170,10 +188,12 @@ def coverage(locales, ref, source):
             counts[key] = len(data[key])
             require(data[key].keys() == locales['sch'][key].keys() and all(data[key].values()),
                     f'Invalid {lang}/{key}')
+        check_titles(data['title_rows'])
         reports[lang] = dict(counts=counts, missing=missing,
                              parameter_differences=compare_parameters(base, data['rows'], BATTLE),
-                             ui_parameter_differences=compare_parameters(ui, data['ui_rows'], UI))
-    return dict(game=game, source=source, languages=LANGUAGES, battle=BATTLE, ui=UI, reports=reports)
+                             ui_parameter_differences=compare_parameters(ui, data['ui_rows'], UI),
+                             title_parameter_differences=compare_parameters(titles, data['title_rows'], TITLES))
+    return dict(game=game, source=source, languages=LANGUAGES, battle=BATTLE, ui=UI, titles=TITLES, reports=reports)
 
 
 def verify():
@@ -210,4 +230,4 @@ if __name__ == '__main__':
     elif args.write:
         parser.error('--write needs --source')
     verify()
-    print('Verified', len(LANGUAGES), 'languages,', sum(BATTLE.values()), 'battle and', sum(UI.values()), 'UI labels each')
+    print('Verified', len(LANGUAGES), 'languages,', sum(BATTLE.values()), 'battle and', sum(UI.values()), 'UI and', sum(TITLES.values()), 'entrance title labels each')
