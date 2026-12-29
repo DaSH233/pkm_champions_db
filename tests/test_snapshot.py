@@ -10,6 +10,17 @@ from scripts import release, snapshot
 
 
 class SnapshotTests(unittest.TestCase):
+    def test_local_delivery_has_verified_consumer_locks(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            release.build_local(root)
+            index = json.loads((root / "full/versions.json").read_bytes())
+            for target, names in (("engine", {"core", "text", "teams", "rules"}), ("logs", {"core", "text", "icons"})):
+                lock = json.loads((root / f"{target}.lock.json").read_bytes())
+                self.assertEqual(lock["packages"], {name: index["packages"][name] for name in names})
+            with self.assertRaises(ValueError):
+                release.build_local(root)
+
     def test_inputs_track_actual_module_members(self):
         parts = {"text": {"licenses/text/DATA_LICENSE.md": b"original"}}
         before = release.fingerprint(({"text": "1"}, parts))

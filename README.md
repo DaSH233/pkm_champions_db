@@ -24,6 +24,8 @@
 
 Snapshot 标题为 `Champions DB <游戏版本>-r<修订号>-dev.N`。清单中的 bundle 使用下一修订号，N 取 Champions data 的 `GITHUB_RUN_NUMBER`，重跑沿用原序号。与正式包相同的模块保留正式版本。CI 在同一周期内沿用内容未变的模块测试版本，按核心包实际版本填写 `requires_core`。
 
+在 DB 仓库中用 `python3 -B scripts/release.py --local dist/local-preview` 离线构建六个 ZIP，校验摘要和隐私后生成 `engine.lock.json` 与 `logs.lock.json`。目标目录必须为空或尚未创建。无需其他仓库。
+
 本地用完整 Git 历史运行 `python3 -B scripts/release.py --snapshot build`，在 `dist/snapshot/` 检查六个包和发布说明。预览不读取线上测试记录。未指定运行序号时仅本地预览使用上个正式标签之后的提交数，发布必须提供运行序号。
 
 | 数据包 | 数据包内容 | 固定版本下载 |

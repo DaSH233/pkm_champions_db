@@ -161,6 +161,24 @@ def build(dest, previous=None, *, initial=False, prepared=None):
     return index
 
 
+def build_local(dest):
+    """Produce a verified bundle and the module subsets used by local clients."""
+    if dest.is_symlink() or (dest.exists() and (not dest.is_dir() or any(dest.iterdir()))):
+        raise ValueError("Choose a new or empty local output directory")
+    index = build(dest, initial=True)
+    assets = []
+    for name, entry in index["packages"].items():
+        path = dest / name / (name + ".zip")
+        if path.stat().st_size != entry["bytes"] or sha256(path.read_bytes()).hexdigest() != entry["sha256"]:
+            raise ValueError("Local module differs from its manifest: " + name)
+        assets.append(path)
+    subprocess.run([sys.executable, "-B", ROOT / ".githooks/privacy.py", "files", *assets], cwd=ROOT, check=True)
+    for target, names in (("engine", ("core", "text", "teams", "rules")), ("logs", ("core", "text", "icons"))):
+        lock = dict(index, packages={name: index["packages"][name] for name in names})
+        download.validate(lock)
+        (dest / f"{target}.lock.json").write_bytes(download.encoded(lock))
+
+
 def run(*cmd):
     return subprocess.check_output(cmd, cwd=ROOT, text=True).strip()
 
@@ -198,6 +216,7 @@ def publish(index, tag, *, merged=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--local", metavar="DIR", type=Path, help="Build offline modules and local locks")
     mode.add_argument("--fingerprint", action="store_true")
     parser.add_argument("--force-build", action="store_true")
     mode.add_argument("--snapshot", choices=("build", "publish"))
@@ -210,6 +229,10 @@ def main():
     args = parser.parse_args()
     if args.write_index and not args.check_release:
         parser.error('--write-index requires --check-release')
+    if args.local is not None:
+        if args.previous or args.stable_gate or args.force_build:
+            parser.error("--local cannot select a release baseline")
+        return build_local(args.local)
     if args.fingerprint:
         print(fingerprint())
         return
