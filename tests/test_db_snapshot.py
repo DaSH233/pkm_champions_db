@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import Mock, patch
 from tempfile import TemporaryDirectory
 
-from scripts import release, snapshot
+from scripts import build_db as release, db_snapshot as snapshot
 
 
 class SnapshotTests(unittest.TestCase):

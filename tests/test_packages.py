@@ -8,7 +8,7 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 import download
-from scripts import locales, release, snapshot_gate
+from scripts import locales, build_db as release, release_gate
 
 
 class Packages(unittest.TestCase):
@@ -24,26 +24,26 @@ class Packages(unittest.TestCase):
         paths = [self.dist / name / (name + ".zip") for name in self.index["packages"]]
         prior = self.index, self.dist / "full/full.zip"
         with tempfile.TemporaryDirectory() as tmp, patch.object(release, "DIST", Path(tmp)), \
-                patch.object(release.sys, "argv", ["release.py", "--publish-merged"]) as argv, \
+                patch.object(release.sys, "argv", ["publish_db.py", "--publish-merged"]) as argv, \
                 patch.object(release.release_notes, "baseline", return_value=prior) as download, \
-                patch.object(snapshot_gate, "stable_baseline") as remote, \
+                patch.object(release_gate, "stable_baseline") as remote, \
                 patch.object(release.guard, "clean", return_value="a"*40), \
                 patch.object(release.guard, "check_head"), patch.object(release.guard, "audit"), \
                 patch.object(release, "publish") as publish:
             def baseline(proposed):
                 self.assertEqual(proposed, tag)
-                return tag, snapshot_gate.asset_hashes(paths), None, None
+                return tag, release_gate.asset_hashes(paths), None, None
             remote.side_effect = baseline
-            with patch.object(snapshot_gate, "stable_plan", wraps=snapshot_gate.stable_plan) as plan:
-                release.main()
+            with patch.object(release_gate, "stable_plan", wraps=release_gate.stable_plan) as plan:
+                release.main(publishing=True)
                 inputs = plan.call_args.args[1]
             remote.side_effect = None
-            remote.return_value = tag, snapshot_gate.asset_hashes(paths), inputs, snapshot_gate.payload(paths)
+            remote.return_value = tag, release_gate.asset_hashes(paths), inputs, release_gate.payload(paths)
             with patch.object(release, "build") as build:
-                release.main()
+                release.main(publishing=True)
                 build.assert_not_called()
             argv.append("--force-build")
-            release.main()
+            release.main(publishing=True)
             self.assertEqual(download.call_count, 2)
             publish.assert_not_called()
 

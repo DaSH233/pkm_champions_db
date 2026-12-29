@@ -16,17 +16,17 @@
 
 **DB 1.3.1-r4** · [发布说明](https://github.com/DaSH233/pkm_champions_db/releases/tag/bundle-v1.3.1-r4) · [版本清单与 SHA-256](https://raw.githubusercontent.com/DaSH233/pkm_champions_db/main/versions/1.3.1-r4.json) · [下载脚本](https://raw.githubusercontent.com/DaSH233/pkm_champions_db/main/download.py)
 
-开发和联调可读取 [Snapshot 清单](https://github.com/DaSH233/pkm_champions_db/releases/download/snapshot/manifest.json)。本机用 `python3 -B scripts/release.py --snapshot build` 预览。推送 dev 并获发布授权后运行 `python3 -B scripts/release.py --snapshot publish`，仅在交付内容变化时更新同一个公开的 `snapshot` 预发布，最后上传清单。正式版通过 PR 合入 `main` 后发布，使用 `bundle-v*` 和固定版本清单。测试包会被覆盖，复现实验时同时保存清单和按 SHA-256 缓存的 ZIP。
+开发和联调可读取 [Snapshot 清单](https://github.com/DaSH233/pkm_champions_db/releases/download/snapshot/manifest.json)。本机用 `python3 -B scripts/build_db.py --snapshot build` 预览。推送 dev 并获发布授权后运行 `python3 -B scripts/publish_db.py --snapshot publish`，仅在交付内容变化时更新同一个公开的 `snapshot` 预发布，最后上传清单。正式版通过 PR 合入 `main` 后发布，使用 `bundle-v*` 和固定版本清单。测试包会被覆盖，复现实验时同时保存清单和按 SHA-256 缓存的 ZIP。
 
-用 `python3 -B scripts/release.py --fingerprint` 查看已校验的各模块文件、许可及版本摘要。Snapshot 还核对正式基线和打包脚本。输入未变时跳过打包。构建后按六份 ZIP 的成员内容、模块版本及正式基线判断是否需要发布，忽略 ZIP 时间戳、提交号及流水号。本机在发布命令后加 `--force-build` 可以强制重建，相同内容仍不覆盖旧包。
+用 `python3 -B scripts/build_db.py --fingerprint` 查看已校验的各模块文件、许可及版本摘要。Snapshot 还核对正式基线和打包脚本。输入未变时跳过打包。构建后按六份 ZIP 的成员内容、模块版本及正式基线判断是否需要发布，忽略 ZIP 时间戳、提交号及流水号。本机在发布命令后加 `--force-build` 可以强制重建，相同内容仍不覆盖旧包。
 
-向 main 提交 PR 时，`python3 -B scripts/release.py --check-release --stable-gate` 比较最近正式版的打包输入和已提交的版本索引。输入未变跳过分发打包，构建后六份 ZIP 内容相同跳过发布。变更须通过模块版本、修订号、迁移说明和索引检查。只有 dev 合入 main 后才能创建正式版。在已审核合并的 main 提交上，经授权用 `python3 -B scripts/release.py --publish-merged` 发布。详见 [本地流程](RELEASING.md)。
+向 main 提交 PR 时，`python3 -B scripts/build_db.py --check-release --stable-gate` 比较最近正式版的打包输入和已提交的版本索引。输入未变跳过分发打包，构建后六份 ZIP 内容相同跳过发布。变更须通过模块版本、修订号、迁移说明和索引检查。只有 dev 合入 main 后才能创建正式版。在已审核合并的 main 提交上，经授权用 `python3 -B scripts/publish_db.py --publish-merged` 发布。详见 [本地流程](RELEASING.md)。
 
 Snapshot 标题为 `Champions DB <游戏版本>-r<修订号>-dev.N`。清单中的 bundle 使用下一修订号，本地预览序号仅供参考，发布时从现有标题续号，首次取 1。与正式包相同的模块保留正式版本。脚本在同一周期内沿用内容未变的模块测试版本，按核心包实际版本填写 `requires_core`。
 
-在 DB 仓库中用 `python3 -B scripts/release.py --local dist/local-preview` 离线构建六个 ZIP，校验摘要和隐私后生成 `engine.lock.json` 与 `logs.lock.json`。目标目录必须为空或尚未创建。无需其他仓库。
+在 DB 仓库中用 `python3 -B scripts/build_db.py --local dist/local-preview` 离线构建六个 ZIP，校验摘要和隐私后生成 `engine.lock.json` 与 `logs.lock.json`。目标目录必须为空或尚未创建。无需其他仓库。
 
-本地用完整 Git 历史运行 `python3 -B scripts/release.py --snapshot build`，在 `dist/snapshot/` 检查六个包和发布说明。预览不读取线上测试记录。未指定运行序号时仅本地预览使用上个正式标签之后的提交数，发布必须提供运行序号。
+本地用完整 Git 历史运行 `python3 -B scripts/build_db.py --snapshot build`，在 `dist/snapshot/` 检查六个包和发布说明。预览不读取线上测试记录。未指定运行序号时仅本地预览使用上个正式标签之后的提交数，发布必须提供运行序号。
 
 | 数据包 | 数据包内容 | 固定版本下载 |
 | --- | --- | --- |

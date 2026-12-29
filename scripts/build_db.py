@@ -1,4 +1,4 @@
-"""Build and publish all validated archives in a single bundle release."""
+"""Build and check Champions DB bundles without uploading."""
 import argparse
 from hashlib import sha256
 import json
@@ -13,7 +13,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import download
-from scripts import release_guard as guard, release_notes, rules, catalog as db, changes, derive, locales, team_pool, export_protocol
+from scripts import publish_guard as guard, release_notes, rules, catalog as db, changes, derive, locales, team_pool, export_protocol
 
 DIST = ROOT / "dist"
 NOTICES = ("LICENSE", "DATA_LICENSE.md", "THIRD_PARTY_NOTICES")
@@ -213,20 +213,35 @@ def publish(index, tag, *, merged=False):
 
     guard.readback(tag, commit, assets)
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    mode = parser.add_mutually_exclusive_group()
+def main(*, publishing=False):
+    description = "Publish a verified DB Snapshot or reviewed merge" if publishing else __doc__
+    parser = argparse.ArgumentParser(description=description, allow_abbrev=False)
+    parser.add_argument("--force-build", action="store_true")
+    mode = parser.add_mutually_exclusive_group(required=publishing)
+    if publishing:
+        mode.add_argument("--snapshot", choices=("publish",))
+        mode.add_argument("--publish-merged", action="store_true")
+        parser.set_defaults(local=None, fingerprint=False, stable_gate=False, check_release=False,
+                            refresh_core=None, write_index=False, previous=None)
+    else:
+        build_options(parser, mode)
+    args = parser.parse_args()
+    return execute(parser, args)
+
+
+def build_options(parser, mode):
+    parser.set_defaults(publish_merged=False)
     mode.add_argument("--local", metavar="DIR", type=Path, help="Build offline modules and local locks")
     mode.add_argument("--fingerprint", action="store_true")
-    parser.add_argument("--force-build", action="store_true")
-    mode.add_argument("--snapshot", choices=("build", "publish"))
+    mode.add_argument("--snapshot", choices=("build",))
     parser.add_argument("--stable-gate", action="store_true")
-    mode.add_argument("--publish-merged", action="store_true")
     mode.add_argument("--check-release", action="store_true")
     mode.add_argument("--refresh-core", metavar="VERSION")
     parser.add_argument('--write-index', action='store_true', help='Save the reviewed index with --check-release')
     parser.add_argument('--previous', type=Path, help='Compare against this earlier complete bundle')
-    args = parser.parse_args()
+
+
+def execute(parser, args):
     if args.snapshot or args.publish_merged or args.check_release:
         guard.local()
     if args.publish_merged or args.check_release:
@@ -243,7 +258,7 @@ def main():
         print(fingerprint())
         return
     if args.snapshot:
-        from scripts import snapshot
+        from scripts import db_snapshot as snapshot
         prepared = sources()
         snapshot.generate(ROOT, DIST / "snapshot", run,
                           lambda *a, **kw: build(*a, **kw, prepared=prepared),
@@ -260,7 +275,7 @@ def main():
         gated = args.stable_gate or args.publish_merged
         prepared = None
         if gated:
-            from scripts import snapshot_gate
+            from scripts import release_gate
             if args.previous or args.write_index:
                 parser.error("Stable checks require the published baseline and committed index")
             prepared = sources()
@@ -270,9 +285,9 @@ def main():
             if not (ROOT / index_path).is_file():
                 parser.error(f"Commit {index_path} using --check-release --write-index before merging")
             reviewed = load(index_path)
-            script = sha256(read("scripts/release.py")).hexdigest()
-            inputs = snapshot_gate.digest([fingerprint(prepared), reviewed, script])
-            _, rebuild = snapshot_gate.stable_plan(tag, inputs, args.force_build)
+            script = sha256(read("scripts/build_db.py")).hexdigest()
+            inputs = release_gate.digest([fingerprint(prepared), reviewed, script])
+            _, rebuild = release_gate.stable_plan(tag, inputs, args.force_build)
             if not rebuild:
                 print("Stable inputs and reviewed index unchanged", tag)
                 return
@@ -289,7 +304,7 @@ def main():
             release_notes.check_index(ROOT, index)
         if gated:
             notes = DIST / "reports/release.md" if args.publish and changed else None
-            publishable = snapshot_gate.stable_compare(tag, inputs, packages, notes=notes, commit=guard.clean() if notes else None)
+            publishable = release_gate.stable_compare(tag, inputs, packages, notes=notes, commit=guard.clean() if notes else None)
         subprocess.run([sys.executable, "-B", ROOT / ".githooks/privacy.py", "files", *assets], check=True)
         if gated:
             if not publishable:

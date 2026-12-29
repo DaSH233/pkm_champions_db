@@ -66,7 +66,7 @@ python3 download.py lock full --bundle 1.3.1-r4
 在仓库根目录直接运行[查询示例](#从游戏形态查询战斗数据)，或用 Python 3.10 及以上版本生成与发行包相同结构的文件。
 
 ```sh
-python3 -B scripts/release.py
+python3 -B scripts/build_db.py
 ```
 
 完整包在 `dist/full/full.zip`，模块包在 `dist/<模块名>/<模块名>.zip`。版本索引和 SHA-256 见 `dist/full/versions.json`，各包的逐文件清单位于对应 ZIP 同级目录。参数报告和变更报告在 `dist/reports/`。与上一版对比请参考[发布预检](RELEASING.md#正式版本与更新日志)。本地打包不会上传文件。

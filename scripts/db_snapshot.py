@@ -1,4 +1,4 @@
-"""Rolling prerelease metadata. Archive bytes are built by release.py."""
+"""Rolling prerelease metadata. Archive bytes are built by build_db.py."""
 from copy import deepcopy
 from hashlib import sha256
 import json
@@ -7,7 +7,7 @@ import subprocess
 import sys
 
 import download
-from scripts import release_guard as guard, snapshot_gate as gate
+from scripts import publish_guard as guard, release_gate as gate
 
 
 def next_version(previous, current):
@@ -83,8 +83,8 @@ def generate(root, dist, run, build, *, upload, inputs, force=False):
     count = None if upload else run('git', 'rev-list', '--count', tag + '..HEAD')
     prior = None
     if upload:
-        inputs = gate.digest([inputs, stable, sha256((root / 'scripts/release.py').read_bytes()).hexdigest(),
-                              sha256((root / 'scripts/snapshot.py').read_bytes()).hexdigest()])
+        inputs = gate.digest([inputs, stable, sha256((root / 'scripts/build_db.py').read_bytes()).hexdigest(),
+                              sha256((root / 'scripts/db_snapshot.py').read_bytes()).hexdigest()])
         last_inputs, last_content = gate.baseline()
         if not force and inputs == last_inputs:
             print('Snapshot inputs unchanged. Skipping build.')

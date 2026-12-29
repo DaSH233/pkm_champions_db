@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
 
-from scripts import catalog, changes, check_forms, derive, release
+from scripts import catalog, changes, check_forms, derive, build_db as release
 
 
 class Rules(unittest.TestCase):

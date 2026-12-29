@@ -52,32 +52,32 @@ Rules、Teams 和 Icons 各自使用 X.Y.Z。不兼容的格式或协议变更�
 
 ### 本地构建
 
-1. 修改基础表、文本或图标后，运行 `python3 -B scripts/release.py --refresh-core 1.3.1-r14`，把参数换成目标 core 版本。命令刷新根清单中的文件摘要与数量。文本按 UTF-8 读取，CRLF 转 LF 后计算 SHA-256。图标或图片来源索引变化时递增 icons。
+1. 修改基础表、文本或图标后，运行 `python3 -B scripts/build_db.py --refresh-core 1.3.1-r14`，把参数换成目标 core 版本。命令刷新根清单中的文件摘要与数量。文本按 UTF-8 读取，CRLF 转 LF 后计算 SHA-256。图标或图片来源索引变化时递增 icons。
 2. 规则、属性表或依赖的 core 版本改变时，在仓库根目录运行 `python3 scripts/rules.py --write 2.0.0`，把示例版本换成新的规则版本。打包前会核对依赖和规则清单。
 3. 更新 bundle 和各变更子包的版本，同步更新 README、使用指南、字段文档和上表，以及对应版本的[更新日志](#正式版本与更新日志)。运行以下命令检查内容和生成本地预览。不要提交 `dist/`。
 
 ```sh
 python3 -B scripts/rules.py
 python3 -B -m unittest discover -s tests -v
-python3 -B scripts/release.py
+python3 -B scripts/build_db.py
 cat dist/full/versions.json
 ```
 
-打包自动在 `dist/reports/` 写入 `changes.json` 和 `changes.md`。更换版本时将本地上一版完整包保留为 `previous.zip`，相同版本重复打包沿用该基准。也可运行 `python3 -B scripts/release.py --previous /path/to/full.zip` 显式选取旧版完整包。报告和逐文件清单仅保留在本地。`release.md` 用作 GitHub Release 正文。规则预设按原文件比较，招式学习记录分别列出新增与移除的编号。
+打包自动在 `dist/reports/` 写入 `changes.json` 和 `changes.md`。更换版本时将本地上一版完整包保留为 `previous.zip`，相同版本重复打包沿用该基准。也可运行 `python3 -B scripts/build_db.py --previous /path/to/full.zip` 显式选取旧版完整包。报告和逐文件清单仅保留在本地。`release.md` 用作 GitHub Release 正文。规则预设按原文件比较，招式学习记录分别列出新增与移除的编号。
 
 ### 正式版本与更新日志
 
 在[更新日志](CHANGELOG.md)顶部为目标版本增加唯一的二级标题，例如 `## 1.3.1-r1`。标题下用列表写本次新增、修复和变更。下载锁 schema 变化、子包不兼容变更或规则协议变化时，在最后的 `### 迁移` 下写明操作步骤。GitHub Release 正文只取本版更新内容。迁移步骤留在更新日志中，下载入口和许可说明见 README。预览无需推送标签。
 
-运行 `python3 -B scripts/release.py --check-release` 通过已认证的 gh 获取最新正式完整包，核对摘要和版本。按游戏版本和修订号的数值排序，排除草稿和预发布。切换到游戏版本规则时，以 2.0.0 为基线。离线预检可指定同目录带有 `versions.json` 的完整包。
+运行 `python3 -B scripts/build_db.py --check-release` 通过已认证的 gh 获取最新正式完整包，核对摘要和版本。按游戏版本和修订号的数值排序，排除草稿和预发布。切换到游戏版本规则时，以 2.0.0 为基线。离线预检可指定同目录带有 `versions.json` 的完整包。
 
 ```sh
-python3 -B scripts/release.py --check-release --previous dist/baseline/bundle-v2.0.0/full.zip
+python3 -B scripts/build_db.py --check-release --previous dist/baseline/bundle-v2.0.0/full.zip
 ```
 
-核对 `dist/reports/release.md` 和 `changes.json`。预检新版本时运行 `python3 -B scripts/release.py --check-release --write-index`，将生成的 `versions/<版本>.json` 与本次更新一起提交。脚本不会覆盖已有的不同清单。若尚未发布的候选有调整，请先复核并更新对应清单。已发布的清单不得改写。发布作业会校验仓库中的清单与实际 ZIP 的版本、大小、SHA-256 和依赖一致。
+核对 `dist/reports/release.md` 和 `changes.json`。预检新版本时运行 `python3 -B scripts/build_db.py --check-release --write-index`，将生成的 `versions/<版本>.json` 与本次更新一起提交。脚本不会覆盖已有的不同清单。若尚未发布的候选有调整，请先复核并更新对应清单。已发布的清单不得改写。发布作业会校验仓库中的清单与实际 ZIP 的版本、大小、SHA-256 和依赖一致。
 
-与 SDK 联动时先完成本地联合验证，等线上版本清单和 ZIP 可用后再推送 SDK 更新。Actions 仅运行部分测试。先启用本仓库 .githooks 并配置 GitHub noreply 身份。用 `python3 -B scripts/release.py --snapshot build` 本地试编，推送到 dev 后经授权用 `python3 -B scripts/release.py --snapshot publish` 构建、检查并更新公开预发布。正式发布前在 `dev` 准备好版本、变更日志和精确索引，提交到 `main` 的 PR。禁止直接推送 `main` 或手动推送正式标签。本机用 `python3 -B scripts/release.py --check-release --stable-gate` 全查历史、核对版本与产物。审核合并后获授权运行 `python3 -B scripts/release.py --publish-merged` 在干净的合并提交上创建正式标签和 Release，内容未变时跳过。发布后将 `main` 合回 `dev`，让下一轮测试版本从新标签开始计数。
+与 SDK 联动时先完成本地联合验证，等线上版本清单和 ZIP 可用后再推送 SDK 更新。Actions 仅运行部分测试。先启用本仓库 .githooks 并配置 GitHub noreply 身份。用 `python3 -B scripts/build_db.py --snapshot build` 本地试编，推送到 dev 后经授权用 `python3 -B scripts/publish_db.py --snapshot publish` 构建、检查并更新公开预发布。正式发布前在 `dev` 准备好版本、变更日志和精确索引，提交到 `main` 的 PR。禁止直接推送 `main` 或手动推送正式标签。本机用 `python3 -B scripts/build_db.py --check-release --stable-gate` 全查历史、核对版本与产物。审核合并后获授权运行 `python3 -B scripts/publish_db.py --publish-merged` 在干净的合并提交上创建正式标签和 Release，内容未变时跳过。发布后将 `main` 合回 `dev`，让下一轮测试版本从新标签开始计数。
 
 在本机运行 `python3 -B -m unittest discover -s tests`，先验证数据准确性和文件清单，再测试锁定与下载。预检通过后只上传 `full.zip`、`core.zip`、`text.zip`、`icons.zip`、`rules.zip` 和 `teams.zip`，设为 Latest。下载器从 main 分支获取，版本清单按版本号存放在 `versions/`，许可文件随每个 ZIP 分发。GitHub 自动生成的源码下载项不属于上传附件。版本索引内的全部 ZIP 地址均为 `releases/download/bundle-vX.Y.Z-rN/<包名>.zip`。本机 gh 需具备对应的仓库权限。
 
@@ -169,7 +169,7 @@ python3 -B scripts/sample_team.py M-C --mode doubles
 
 `sources/pokemonchamp.json.gz` 按赛制保存每支队伍的编号、模式、月赛、公开租借码（如有）、六只成员的卡片字段 `card` 和转换结果 `sets`。未能转换时记录 `parse_error`。标注待核验的队伍保留为 `unverified`，不猜测对战模式。快照总数等于清单 `sources.pokemonchamp.unverified` 各赛制的编号数加上各个池的该来源候选数。只有通过配置和规则检查、去重后的队伍进入抽样池。
 
-一起审阅 `sources/vgcpastes/`、`sources/battleteamtrace.json.gz`、`sources/pokemonchamp.json.gz` 和 `teams/` 的改动。两个新增来源保存标准化记录，不保存网页。仅 `teams/` 下的清单、队伍和来源说明进入发布包。检查[各池统计](teams/manifest.json)，尤其是收录数下降时。队伍内容或 core 依赖改变时递增 release.json 的 teams 和 bundle，按上文测试并运行 `python3 -B scripts/release.py`。仅更新队伍无需变更规则版本。
+一起审阅 `sources/vgcpastes/`、`sources/battleteamtrace.json.gz`、`sources/pokemonchamp.json.gz` 和 `teams/` 的改动。两个新增来源保存标准化记录，不保存网页。仅 `teams/` 下的清单、队伍和来源说明进入发布包。检查[各池统计](teams/manifest.json)，尤其是收录数下降时。队伍内容或 core 依赖改变时递增 release.json 的 teams 和 bundle，按上文测试并运行 `python3 -B scripts/build_db.py`。仅更新队伍无需变更规则版本。
 
 ## 赛季与招式维护
 

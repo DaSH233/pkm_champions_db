@@ -203,7 +203,7 @@ if __name__ == '__main__':
     if args.candidate.is_dir():
         rows = candidate_directory(args.candidate.resolve())
     elif args.candidate.suffix == '.zip':
-        from scripts import release
+        from scripts import build_db as release
         current = release.sources()[1]['full']
         rows = compare(tables(current), tables(read_zip(args.candidate)))
     else:

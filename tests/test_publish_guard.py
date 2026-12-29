@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from scripts import release_guard as guard
+from scripts import publish_guard as guard
 
 
 class PublisherTests(unittest.TestCase):

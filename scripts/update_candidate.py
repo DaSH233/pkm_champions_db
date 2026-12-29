@@ -6,7 +6,7 @@ import re
 import subprocess
 import sys
 
-from scripts import catalog, derive, locales, release, rules, update_meta, update_teams
+from scripts import catalog, derive, locales, build_db as release, rules, update_meta, update_teams
 from scripts.catalog import ROOT, load, require
 from scripts.collectors import catalogs, update_champions_icons
 

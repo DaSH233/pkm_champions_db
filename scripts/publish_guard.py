@@ -6,9 +6,9 @@ import subprocess
 import sys
 
 if __package__:
-    from . import snapshot_gate as gate
+    from . import release_gate as gate
 else:
-    import snapshot_gate as gate
+    import release_gate as gate
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO = "DaSH233/pkm_champions_db"
