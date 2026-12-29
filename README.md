@@ -16,9 +16,15 @@
 
 **DB 1.3.1-r4** · [发布说明](https://github.com/DaSH233/pkm_champions_db/releases/tag/bundle-v1.3.1-r4) · [版本清单与 SHA-256](https://raw.githubusercontent.com/DaSH233/pkm_champions_db/main/versions/1.3.1-r4.json) · [下载脚本](https://raw.githubusercontent.com/DaSH233/pkm_champions_db/main/download.py)
 
-开发和联调可读取 [Snapshot 清单](https://github.com/DaSH233/pkm_champions_db/releases/download/snapshot/manifest.json)。推送或合并到 `dev` 并通过检查后，CI 更新同一个公开的 `snapshot` 预发布，最后上传清单。正式版通过 PR 合入 `main` 后发布，使用 `bundle-v*` 和固定版本清单。测试包会被覆盖，复现实验时同时保存清单和按 SHA-256 缓存的 ZIP。
+开发和联调可读取 [Snapshot 清单](https://github.com/DaSH233/pkm_champions_db/releases/download/snapshot/manifest.json)。推送或合并到 `dev` 并通过检查后，CI 在交付内容变化时更新同一个公开的 `snapshot` 预发布，最后上传清单。正式版通过 PR 合入 `main` 后发布，使用 `bundle-v*` 和固定版本清单。测试包会被覆盖，复现实验时同时保存清单和按 SHA-256 缓存的 ZIP。
 
-本地用完整 Git 历史运行 `python3 -B scripts/release.py --snapshot build`，在 `dist/snapshot/` 检查六个包和发布说明。清单中的 bundle 采用上一个正式标签之后的下一修订号加 `-dev.N`，N 为该标签到当前提交之间的提交数。与正式包相同的模块保留正式版本。CI 在同一周期内沿用内容未变的模块测试版本，按核心包实际版本填写 `requires_core`。本地预览不读取线上测试记录。
+用 `python3 -B scripts/release.py --fingerprint` 查看已校验的各模块文件、许可及版本摘要。Snapshot 还核对正式基线和打包脚本。输入未变时跳过打包。构建后按六份 ZIP 的成员内容、模块版本及正式基线判断是否需要发布，忽略 ZIP 时间戳、提交号及流水号。手动在 dev 运行 Champions data 并勾选 `force_snapshot` 可以强制重建，相同内容仍不覆盖旧包。
+
+向 main 提交 PR 时，`python3 -B scripts/release.py --check-release --stable-gate` 比较最近正式版的打包输入和已提交的版本索引。输入未变跳过分发打包，构建后六份 ZIP 内容相同跳过发布。变更须通过模块版本、修订号、迁移说明和索引检查。只有 dev 合入 main 后才能创建正式版。手动在 main 勾选 `force_stable` 仅强制重建验证。
+
+Snapshot 标题为 `Champions DB <游戏版本>-r<修订号>-dev.N`。清单中的 bundle 使用下一修订号，N 取 Champions data 的 `GITHUB_RUN_NUMBER`，重跑沿用原序号。与正式包相同的模块保留正式版本。CI 在同一周期内沿用内容未变的模块测试版本，按核心包实际版本填写 `requires_core`。
+
+本地用完整 Git 历史运行 `python3 -B scripts/release.py --snapshot build`，在 `dist/snapshot/` 检查六个包和发布说明。预览不读取线上测试记录。未指定运行序号时仅本地预览使用上个正式标签之后的提交数，发布必须提供运行序号。
 
 | 数据包 | 数据包内容 | 固定版本下载 |
 | --- | --- | --- |

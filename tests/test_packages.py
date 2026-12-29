@@ -8,7 +8,7 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 import download
-from scripts import locales, release
+from scripts import locales, release, snapshot_gate
 
 
 class Packages(unittest.TestCase):
@@ -18,6 +18,32 @@ class Packages(unittest.TestCase):
         cls.addClassCleanup(cls.tmp.cleanup)
         cls.dist = Path(cls.tmp.name) / "dist"
         cls.index = release.build(cls.dist)
+
+    def test_stable_gate_uses_reviewed_index_and_six_verified_packages(self):
+        tag = "bundle-v" + self.index["bundle"]
+        paths = [self.dist / name / (name + ".zip") for name in self.index["packages"]]
+        prior = self.index, self.dist / "full/full.zip"
+        with tempfile.TemporaryDirectory() as tmp, patch.object(release, "DIST", Path(tmp)), \
+                patch.object(release.sys, "argv", ["release.py", "--publish-merged"]) as argv, \
+                patch.object(release.release_notes, "baseline", return_value=prior) as download, \
+                patch.object(snapshot_gate, "stable_baseline") as remote, \
+                patch.object(release, "publish") as publish:
+            def baseline(proposed):
+                self.assertEqual(proposed, tag)
+                return tag, snapshot_gate.asset_hashes(paths), None, None
+            remote.side_effect = baseline
+            with patch.object(snapshot_gate, "stable_plan", wraps=snapshot_gate.stable_plan) as plan:
+                release.main()
+                inputs = plan.call_args.args[1]
+            remote.side_effect = None
+            remote.return_value = tag, snapshot_gate.asset_hashes(paths), inputs, snapshot_gate.payload(paths)
+            with patch.object(release, "build") as build:
+                release.main()
+                build.assert_not_called()
+            argv.append("--force-build")
+            release.main()
+            self.assertEqual(download.call_count, 2)
+            publish.assert_not_called()
 
     def test_first_release_ignores_cached_preview(self):
         with tempfile.TemporaryDirectory() as temp:

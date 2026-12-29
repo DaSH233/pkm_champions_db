@@ -6,6 +6,15 @@ on:
   push:
     branches: [dev]
   workflow_dispatch:
+    inputs:
+      force_stable:
+        description: Rebuild and verify main without publishing
+        type: boolean
+        default: false
+      force_snapshot:
+        description: Rebuild dev Snapshot and publish only if delivery contents changed
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -44,14 +53,21 @@ jobs:
         run: python3 -B -m unittest discover -s tests -v
 
       - name: Check versions and preview release notes
-        if: env.FULL == 'true'
+        if: env.FULL == 'true' && github.event.action != 'closed' && !(github.ref == 'refs/heads/dev' && inputs.force_snapshot)
         env:
+          STABLE: ${{ github.base_ref == 'main' || github.ref == 'refs/heads/main' }}
+          FORCE: ${{ inputs.force_stable }}
           GH_TOKEN: ${{ github.token }}
-        run: python3 -B scripts/release.py --check-release
+        shell: bash
+        run: |
+          flags=()
+          if [[ "$STABLE" == true ]]; then flags+=(--stable-gate); fi
+          if [[ "$FORCE" == true && "$GITHUB_REF" == refs/heads/main ]]; then flags+=(--force-build); fi
+          python3 -B scripts/release.py --check-release "${flags[@]}"
 
   release:
     needs: check
-    if: github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged && github.base_ref == 'main' && github.repository == 'DaSH233/pkm_champions_db'
+    if: github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged && github.base_ref == 'main' && github.head_ref == 'dev' && github.event.pull_request.head.repo.full_name == github.repository && github.repository == 'DaSH233/pkm_champions_db'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     concurrency: champions-release
@@ -69,7 +85,7 @@ jobs:
 
   snapshot:
     needs: check
-    if: github.event_name == 'push' && github.ref == 'refs/heads/dev' && github.repository == 'DaSH233/pkm_champions_db'
+    if: (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.force_snapshot)) && github.ref == 'refs/heads/dev' && github.repository == 'DaSH233/pkm_champions_db'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     concurrency: champions-snapshot
@@ -83,4 +99,9 @@ jobs:
       - name: Refresh rolling snapshot after validation
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 -B scripts/release.py --snapshot publish
+          FORCE: ${{ inputs.force_snapshot }}
+        run: |
+          flags=()
+          if [[ "$FORCE" == true ]]; then flags+=(--force-build); fi
+          python3 -B scripts/release.py --snapshot publish "${flags[@]}"
+        shell: bash

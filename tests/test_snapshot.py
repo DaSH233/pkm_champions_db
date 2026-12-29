@@ -1,12 +1,55 @@
 from copy import deepcopy
 import json
+import os
 from pathlib import Path
 import unittest
+from unittest.mock import Mock, patch
+from tempfile import TemporaryDirectory
 
-from scripts import snapshot
+from scripts import release, snapshot
 
 
 class SnapshotTests(unittest.TestCase):
+    def test_inputs_track_actual_module_members(self):
+        parts = {"text": {"licenses/text/DATA_LICENSE.md": b"original"}}
+        before = release.fingerprint(({"text": "1"}, parts))
+        parts["text"]["licenses/text/DATA_LICENSE.md"] = b"updated"
+        self.assertNotEqual(before, release.fingerprint(({"text": "1"}, parts)))
+
+    @patch.dict(os.environ, GITHUB_RUN_NUMBER="34")
+    def test_snapshot_skips_build_and_unchanged_payload(self):
+        root = Path(__file__).resolve().parents[1]
+        stable = (root / "versions/1.3.1-r4.json").read_text()
+        build = Mock(return_value=json.loads(stable))
+        def run(*args):
+            return {"describe": "bundle-v1.3.1-r4", "rev-parse": "a" * 40, "show": stable,
+                    "rev-list": "4", "api": "[]"}[args[1]]
+        with TemporaryDirectory() as tmp, patch.object(snapshot.gate, "baseline", return_value=(None, None)) as prior, \
+                patch.object(snapshot.gate, "payload", return_value="d" * 64), \
+                patch.object(snapshot.subprocess, "run"), patch.object(snapshot, "publish") as publish, \
+                patch.object(snapshot.gate, "record") as record:
+            def attempt(force=False):
+                snapshot.generate(root, Path(tmp), run, build, upload=True, inputs="b" * 64, force=force)
+            attempt()
+            self.assertEqual(publish.call_args.args[2]["bundle"], "1.3.1-r5-dev.34")
+            prior.return_value = record.call_args.args
+            os.environ["GITHUB_RUN_NUMBER"] = "35"
+            attempt()
+            self.assertEqual(build.call_count, 1)
+            attempt(force=True)
+            self.assertEqual(build.call_count, 2)
+            publish.assert_called_once()
+            record.assert_called_once()
+
+    def test_snapshot_number_retries_and_regressions(self):
+        root = Path(__file__).resolve().parents[1]
+        stable = json.loads((root / "versions/1.3.1-r4.json").read_bytes())
+        first = snapshot.manifest(stable, stable, "34", "a" * 40)
+        self.assertEqual(snapshot.manifest(stable, stable, "34", "a" * 40, first), first)
+        for number in ("", "0", "034", "ab12", "33", "34"):
+            with self.subTest(number=number), self.assertRaises(ValueError):
+                snapshot.manifest(stable, stable, number, "b" * 40, first)
+
     def test_rolling_versions(self):
         root = Path(__file__).resolve().parents[1]
         stable = json.loads((root / 'versions/1.3.1-r4.json').read_bytes())
@@ -35,6 +78,7 @@ class SnapshotTests(unittest.TestCase):
         commands.clear()
         snapshot.publish(run, Path('dist'), index, 'notes', None)
         self.assertEqual(commands[-1][:4], ('gh', 'release', 'create', 'snapshot'))
+        self.assertEqual(commands[-1][commands[-1].index('--title') + 1], 'Champions DB 1.3.1-r5-dev.2')
         commands.clear()
         snapshot.publish(run, Path('dist'), dict(index, commit='older'), 'notes', {})
         self.assertEqual(len(commands), 1)

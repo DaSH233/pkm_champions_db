@@ -118,8 +118,16 @@ def sources():
     return versions, parts
 
 
-def build(dest, previous=None, *, initial=False):
-    versions, parts = sources()
+def fingerprint(prepared=None):
+    versions, parts = prepared or sources()
+    # Use the same validated, partitioned bytes as build(), including all notices.
+    members = {name: {key: sha256(raw).hexdigest() for key, raw in files.items()}
+               for name, files in parts.items()}
+    return sha256(download.encoded([versions, members])).hexdigest()
+
+
+def build(dest, previous=None, *, initial=False, prepared=None):
+    versions, parts = prepared or sources()
     dest.mkdir(parents=True, exist_ok=True)
     changes.report(dest, parts[download.BUNDLE], versions[download.BUNDLE], previous, initial=initial)
     (dest / "reports").mkdir(exist_ok=True)
@@ -187,10 +195,13 @@ def publish(index, tag, *, merged=False):
               "--title", f"Champions {download.BUNDLE} {index['bundle']}", "--notes-file", str(DIST / "reports/release.md")))
 
 
-if __name__ == "__main__":
+def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--fingerprint", action="store_true")
+    parser.add_argument("--force-build", action="store_true")
     mode.add_argument("--snapshot", choices=("build", "publish"))
+    parser.add_argument("--stable-gate", action="store_true")
     mode.add_argument("--publish-merged", action="store_true")
     mode.add_argument("--check-release", action="store_true")
     mode.add_argument("--refresh-core", metavar="VERSION")
@@ -199,33 +210,72 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.write_index and not args.check_release:
         parser.error('--write-index requires --check-release')
+    if args.fingerprint:
+        print(fingerprint())
+        return
     if args.snapshot:
         from scripts import snapshot
-        snapshot.generate(ROOT, DIST / "snapshot", run, build, upload=args.snapshot == "publish")
-        sys.exit(0)
+        prepared = sources()
+        snapshot.generate(ROOT, DIST / "snapshot", run,
+                          lambda *a, **kw: build(*a, **kw, prepared=prepared),
+                          upload=args.snapshot == "publish", inputs=fingerprint(prepared),
+                          force=args.force_build)
+        return
     if args.refresh_core:
         refresh_core(args.refresh_core)
-        sys.exit(0)
+        return
     args.publish = "bundle-v" + load("release.json")["bundle"] if args.publish_merged else None
     if args.publish and args.previous:
         parser.error("Published releases require the official baseline")
     if args.publish or args.check_release:
+        gated = args.stable_gate or args.publish_merged
+        prepared = None
+        if gated:
+            from scripts import snapshot_gate
+            if args.previous or args.write_index:
+                parser.error("Stable checks require the published baseline and committed index")
+            prepared = sources()
+            bundle = prepared[0][download.BUNDLE]
+            tag = "bundle-v" + bundle
+            index_path = f"versions/{bundle}.json"
+            if not (ROOT / index_path).is_file():
+                parser.error(f"Commit {index_path} using --check-release --write-index before merging")
+            reviewed = load(index_path)
+            script = sha256(read("scripts/release.py")).hexdigest()
+            inputs = snapshot_gate.digest([fingerprint(prepared), reviewed, script])
+            _, rebuild = snapshot_gate.stable_plan(tag, inputs, args.force_build)
+            if not rebuild:
+                print("Stable inputs and reviewed index unchanged", tag)
+                return
         previous = (release_notes.verified(args.previous) if args.previous else
                     release_notes.baseline(run, DIST / "baseline"))
-        index = build(DIST, previous[1] if previous else None, initial=previous is None)
+        index = build(DIST, previous[1] if previous else None, initial=previous is None,
+                      prepared=prepared)
         changed = release_notes.generate(ROOT, DIST, previous, index)
-        assets = [DIST / name / (name + ".zip") for name in sorted(download.PACKAGES)]
-        if changed:
-            assets.append(DIST / "reports/release.md")
-        subprocess.run([sys.executable, "-B", ROOT / ".githooks/privacy.py", "files", *assets], check=True)
+        packages = [DIST / name / (name + ".zip") for name in sorted(download.PACKAGES)]
+        assets = [*packages, DIST / "reports/release.md"] if changed else packages
         if args.write_index:
             release_notes.check_index(ROOT, index, write=True)
-        elif args.check_release and os.environ.get("GITHUB_BASE_REF") == "main":
+        elif gated or (args.check_release and os.environ.get("GITHUB_BASE_REF") == "main"):
             release_notes.check_index(ROOT, index)
+        if gated:
+            notes = DIST / "reports/release.md" if args.publish and changed else None
+            publishable = snapshot_gate.stable_compare(tag, inputs, packages, notes=notes)
+        subprocess.run([sys.executable, "-B", ROOT / ".githooks/privacy.py", "files", *assets], check=True)
+        if gated:
+            if not publishable:
+                print("Stable delivery unchanged")
+                return
+            if not changed:
+                raise ValueError("Stable release differs from the reviewed bundle")
         if not changed:
             print("Already released, verified unchanged packages")
-            sys.exit(0)
+            return
     else:
         index = build(DIST, args.previous)
     if args.publish:
         publish(index, args.publish, merged=True)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,11 +1,14 @@
 """Rolling prerelease metadata. Archive bytes are built by release.py."""
 from copy import deepcopy
+from hashlib import sha256
 import json
+import os
 import re
 import subprocess
 import sys
 
 import download
+from scripts import snapshot_gate as gate
 
 
 def next_version(previous, current):
@@ -19,14 +22,19 @@ def next_version(previous, current):
 
 
 def manifest(index, stable, count, commit, prior=None):
-    if count < 1 or not re.fullmatch('[0-9a-f]{40}', commit):
-        raise ValueError('Expected a commit after the stable tag')
+    if not re.fullmatch('[0-9a-f]{40}', commit):
+        raise ValueError('Invalid snapshot commit')
     result = deepcopy(index)
-    suffix = f'-dev.{count}'
-    bundle = next_version(stable['bundle'], index['bundle']) + suffix
+    base = next_version(stable['bundle'], index['bundle'])
+    bundle = gate.snapshot_version(base, count)
+    suffix = bundle.removeprefix(base)
     result.update(channel='snapshot', bundle=bundle, base_version=stable['bundle'], commit=commit)
     packages = result['packages']
     earlier = prior['packages'] if prior and prior['base_version'] == stable['bundle'] else {}
+    if earlier:
+        last_run = int(prior['bundle'].partition('-dev.')[2])
+        if int(count) < last_run or (int(count) == last_run and prior['commit'] != commit):
+            raise ValueError('Snapshot run number would regress or reuse a published version')
     for name, entry in packages.items():
         previous = stable['packages'][name]
         if name == 'full':
@@ -48,13 +56,13 @@ def publish(run, dist, index, notes, prior):
     commit = index['commit']
     if run('gh', 'api', 'repos/{owner}/{repo}/commits/dev', '--jq', '.sha') != commit:
         print('Skipping superseded snapshot')
-        return
-    args = ['--title', index['bundle'], '--notes-file', str(notes), '--prerelease', '--latest=false']
+        return False
+    args = ['--title', 'Champions DB ' + index['bundle'], '--notes-file', str(notes), '--prerelease', '--latest=false']
     assets = [str(dist / name / (name + '.zip')) for name in sorted(download.PACKAGES)]
     path = str(dist / 'manifest.json')
     if prior is None:
         run('gh', 'release', 'create', 'snapshot', '--target', commit, *args, *assets, path)
-        return
+        return True
     # Re-upload all files on retry, including any interrupted uploads.
     run('gh', 'release', 'upload', 'snapshot', '--clobber', *assets)
     run('gh', 'api', '--method', 'PATCH', 'repos/{owner}/{repo}/git/refs/tags/snapshot',
@@ -62,18 +70,28 @@ def publish(run, dist, index, notes, prior):
     run('gh', 'release', 'edit', 'snapshot', *args)
     # Consumers only switch locks once all three archives match this index.
     run('gh', 'release', 'upload', 'snapshot', '--clobber', path)
+    return True
 
 
-def generate(root, dist, run, build, *, upload):
+def generate(root, dist, run, build, *, upload, inputs, force=False):
     tag = run('git', 'describe', '--tags', '--abbrev=0', '--match', 'bundle-v*-r*', 'HEAD^')
     commit = run('git', 'rev-parse', 'HEAD')
     stable = json.loads(run('git', 'show', f'{tag}:versions/{tag[8:]}.json'))
     download.validate(stable)
     if tag != 'bundle-v' + stable['bundle']:
         raise ValueError('Stable index/tag mismatch')
-    count = int(run('git', 'rev-list', '--count', tag + '..HEAD'))
+    # A local preview may lack Actions context. Never publish a commit count.
+    count = os.environ.get('GITHUB_RUN_NUMBER', '')
+    if not count and not upload:
+        count = run('git', 'rev-list', '--count', tag + '..HEAD')
     prior = None
     if upload:
+        inputs = gate.digest([inputs, stable, sha256((root / 'scripts/release.py').read_bytes()).hexdigest(),
+                              sha256((root / 'scripts/snapshot.py').read_bytes()).hexdigest()])
+        last_inputs, last_content = gate.baseline()
+        if not force and inputs == last_inputs:
+            print('Snapshot inputs unchanged. Skipping build.')
+            return
         releases = json.loads(run('gh', 'api', '--paginate', '--slurp',
                                   'repos/{owner}/{repo}/releases?per_page=100'))
         entry = next((r for page in releases for r in page if r['tag_name'] == 'snapshot'), None)
@@ -85,7 +103,8 @@ def generate(root, dist, run, build, *, upload):
             if any(a['name'] == 'manifest.json' and a['state'] == 'uploaded' for a in entry['assets']):
                 prior = json.loads(run('gh', 'release', 'download', 'snapshot',
                                        '--pattern', 'manifest.json', '--output', '-'))
-    index = manifest(build(dist, initial=True), stable, count, commit, prior)
+    built = build(dist, initial=True)
+    index = manifest(built, stable, count, commit, prior)
     path = dist / 'manifest.json'
     path.write_bytes(download.encoded(index))
     notes = dist / 'snapshot.md'
@@ -95,4 +114,10 @@ def generate(root, dist, run, build, *, upload):
     assets = [dist / name / (name + '.zip') for name in sorted(download.PACKAGES)]
     subprocess.run([sys.executable, '-B', root / '.githooks/privacy.py', 'files', *assets, path, notes], check=True)
     if upload:
-        publish(run, dist, index, notes, prior)
+        # Build number and commit change for every push, even for identical data.
+        versions = {name: item['version'] for name, item in built['packages'].items()}
+        content = gate.digest([gate.payload(assets), versions, stable, built['schema']])
+        if content == last_content:
+            print('Snapshot payload unchanged. Skipping publication.')
+        elif publish(run, dist, index, notes, prior):
+            gate.record(inputs, content, expected=commit)
