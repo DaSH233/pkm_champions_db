@@ -98,6 +98,15 @@ class Hooks(unittest.TestCase):
         self.stage('credential', '.env')
         self.git('commit', '-m', 'private file', fail='private file')
 
+    def test_full_audit_includes_unpushed_annotated_tags(self):
+        self.git('commit', '--allow-empty', '-m', 'base')
+        self.git('tag', '-a', 'bad', '-m', PRIVATE)
+        result = subprocess.run([os.sys.executable, '-B', '.githooks/privacy.py', 'history'],
+                                cwd=self.root, env=self.env, capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('email address', result.stderr)
+        self.assertNotIn(PRIVATE, result.stderr)
+
     def test_bad_tagger(self):
         self.git('init', '-q', '--bare', 'remote.git')
         self.git('commit', '--allow-empty', '-m', 'base')

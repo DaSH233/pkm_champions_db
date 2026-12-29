@@ -27,6 +27,8 @@ class Packages(unittest.TestCase):
                 patch.object(release.sys, "argv", ["release.py", "--publish-merged"]) as argv, \
                 patch.object(release.release_notes, "baseline", return_value=prior) as download, \
                 patch.object(snapshot_gate, "stable_baseline") as remote, \
+                patch.object(release.guard, "clean", return_value="a"*40), \
+                patch.object(release.guard, "check_head"), patch.object(release.guard, "audit"), \
                 patch.object(release, "publish") as publish:
             def baseline(proposed):
                 self.assertEqual(proposed, tag)
@@ -70,7 +72,7 @@ class Packages(unittest.TestCase):
         tag = "bundle-v" + index["bundle"]
         with patch.object(release, "run", side_effect=["head", "", "[[]]", "created"]) as run, \
                 patch.object(release, "DIST", self.dist), \
-                patch.dict(release.os.environ, GITHUB_REF="refs/heads/main", GITHUB_SHA="head"), \
+                patch.object(release.guard, "check_head"), patch.object(release.guard, "readback"), \
                 patch.object(release.release_notes, "check_index") as check:
             release.publish(index, tag, merged=True)
             check.assert_called_once_with(release.ROOT, index)
@@ -79,7 +81,7 @@ class Packages(unittest.TestCase):
             self.assertEqual(args[args.index("--target") + 1], "head")
             self.assertNotIn("--prerelease", args)
         with patch.object(release, "run", side_effect=["head", ""]), \
-                patch.dict(release.os.environ, GITHUB_REF="refs/heads/dev", GITHUB_SHA="head"):
+                patch.object(release.guard, "check_head", side_effect=ValueError("merged main")):
             with self.assertRaisesRegex(ValueError, "merged main"):
                 release.publish(index, tag, merged=True)
 
@@ -113,8 +115,11 @@ class Packages(unittest.TestCase):
                 return args[3]
 
             release.release_notes.check_index(dist, index, write=True)
-            with patch.object(release, "run", commands), patch.object(release, "DIST", dist), patch.object(release, "ROOT", dist):
+            with (patch.object(release, "run", commands), patch.object(release, "DIST", dist),
+                  patch.object(release, "ROOT", dist), patch.object(release.guard, "check_head"),
+                  patch.object(release.guard, "readback") as readback):
                 release.publish(index, tag)
+                readback.assert_called_once()
             self.assertEqual(created, [tag])
 
     def setUp(self):
@@ -375,7 +380,8 @@ class Packages(unittest.TestCase):
                 download.unpack([archive], self.cache)
         self.assertFalse((self.base / "outside").exists())
 
-    def test_published_hash_guard(self):
+    @patch.object(release.guard, "check_head")
+    def test_published_hash_guard(self, check_head):
         tag = "bundle-v" + self.index["bundle"]
         assets = [{"name": p.name, "digest": "sha256:" + sha256(p.read_bytes()).hexdigest()}
                   for name in self.index["packages"] for p in (self.dist / name).glob("*.zip")]

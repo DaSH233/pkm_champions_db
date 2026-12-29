@@ -2,13 +2,12 @@
 from copy import deepcopy
 from hashlib import sha256
 import json
-import os
 import re
 import subprocess
 import sys
 
 import download
-from scripts import snapshot_gate as gate
+from scripts import release_guard as guard, snapshot_gate as gate
 
 
 def next_version(previous, current):
@@ -80,10 +79,8 @@ def generate(root, dist, run, build, *, upload, inputs, force=False):
     download.validate(stable)
     if tag != 'bundle-v' + stable['bundle']:
         raise ValueError('Stable index/tag mismatch')
-    # A local preview may lack Actions context. Never publish a commit count.
-    count = os.environ.get('GITHUB_RUN_NUMBER', '')
-    if not count and not upload:
-        count = run('git', 'rev-list', '--count', tag + '..HEAD')
+    # An offline preview has no authority to allocate a published number.
+    count = None if upload else run('git', 'rev-list', '--count', tag + '..HEAD')
     prior = None
     if upload:
         inputs = gate.digest([inputs, stable, sha256((root / 'scripts/release.py').read_bytes()).hexdigest(),
@@ -92,9 +89,8 @@ def generate(root, dist, run, build, *, upload, inputs, force=False):
         if not force and inputs == last_inputs:
             print('Snapshot inputs unchanged. Skipping build.')
             return
-        releases = json.loads(run('gh', 'api', '--paginate', '--slurp',
-                                  'repos/{owner}/{repo}/releases?per_page=100'))
-        entry = next((r for page in releases for r in page if r['tag_name'] == 'snapshot'), None)
+        entry = gate.api("releases/tags/snapshot")
+        count = guard.next_number(entry, "Champions DB")
         if entry:
             if not entry['prerelease'] or entry['draft']:
                 raise ValueError('Expected a public snapshot prerelease')
@@ -119,5 +115,10 @@ def generate(root, dist, run, build, *, upload, inputs, force=False):
         content = gate.digest([gate.payload(assets), versions, stable, built['schema']])
         if content == last_content:
             print('Snapshot payload unchanged. Skipping publication.')
-        elif publish(run, dist, index, notes, prior):
+        else:
+            guard.check_head(commit, False)
+            guard.check_snapshot(entry, commit)
+            if not publish(run, dist, index, notes, prior):
+                raise ValueError("dev changed during build")
+            guard.readback("snapshot", commit, [*assets, path])
             gate.record(inputs, content, expected=commit)

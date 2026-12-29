@@ -14,7 +14,7 @@ MARK = re.compile(r"<!-- pkm-snapshot-v1 (" + HEX + ") (" + HEX + ") (" + HEX + 
 
 
 def snapshot_version(base, number=None):
-    """Use the workflow run number, which stays fixed across retries."""
+    """Local publishers supply the next sequence number explicitly."""
     if number is None:
         number = os.environ.get("GITHUB_RUN_NUMBER", "")
     if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-r[1-9][0-9]*)?", base):
@@ -230,7 +230,7 @@ def legacy_payload(tag, hashes, paths):
         return payload(copies)
 
 
-def stable_compare(tag, inputs, paths, *, assets=None, notes=None):
+def stable_compare(tag, inputs, paths, *, assets=None, notes=None, commit=None):
     if not re.fullmatch(HEX, inputs):
         raise ValueError("Invalid input digest")
     last, old, _, prior = stable_baseline(tag)
@@ -246,8 +246,11 @@ def stable_compare(tag, inputs, paths, *, assets=None, notes=None):
     if last and version_key(tag) <= version_key(last):
         raise ValueError(f"Delivery contents changed. Bump the version above {last} before merging.")
     if notes is not None:
-        commit = os.environ["GITHUB_SHA"]
-        if os.environ["GITHUB_REF"] != "refs/heads/main" or api("commits/main")["sha"] != commit:
+        if commit is None:
+            if os.environ["GITHUB_REF"] != "refs/heads/main":
+                raise ValueError("Expected the current main commit")
+            commit = os.environ["GITHUB_SHA"]
+        if api("commits/main")["sha"] != commit:
             raise ValueError("Expected the current main commit")
         stamp = digest([tag, commit, hashes])
         with notes.open("a", encoding="utf8") as stream:

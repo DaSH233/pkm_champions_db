@@ -27,7 +27,6 @@ class SnapshotTests(unittest.TestCase):
         parts["text"]["licenses/text/DATA_LICENSE.md"] = b"updated"
         self.assertNotEqual(before, release.fingerprint(({"text": "1"}, parts)))
 
-    @patch.dict(os.environ, GITHUB_RUN_NUMBER="34")
     def test_snapshot_skips_build_and_unchanged_payload(self):
         root = Path(__file__).resolve().parents[1]
         stable = (root / "versions/1.3.1-r4.json").read_text()
@@ -38,13 +37,13 @@ class SnapshotTests(unittest.TestCase):
         with TemporaryDirectory() as tmp, patch.object(snapshot.gate, "baseline", return_value=(None, None)) as prior, \
                 patch.object(snapshot.gate, "payload", return_value="d" * 64), \
                 patch.object(snapshot.subprocess, "run"), patch.object(snapshot, "publish") as publish, \
-                patch.object(snapshot.gate, "record") as record:
+                patch.object(snapshot.guard, "check_head"), patch.object(snapshot.guard, "readback"), \
+                patch.object(snapshot.gate, "api", return_value=None), patch.object(snapshot.gate, "record") as record:
             def attempt(force=False):
                 snapshot.generate(root, Path(tmp), run, build, upload=True, inputs="b" * 64, force=force)
             attempt()
-            self.assertEqual(publish.call_args.args[2]["bundle"], "1.3.1-r5-dev.34")
+            self.assertEqual(publish.call_args.args[2]["bundle"], "1.3.1-r5-dev.1")
             prior.return_value = record.call_args.args
-            os.environ["GITHUB_RUN_NUMBER"] = "35"
             attempt()
             self.assertEqual(build.call_count, 1)
             attempt(force=True)

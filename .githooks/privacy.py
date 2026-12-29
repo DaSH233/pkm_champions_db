@@ -131,17 +131,29 @@ def check_objects(entries):
             raise Violation('Cannot read Git objects')
 
 
-def history(tip, old=None):
+def history(tip, old=None, *, full=False):
     if git('rev-parse', '--is-shallow-repository').strip() == b'true':
         raise Violation('Full Git history required. Run git fetch --unshallow.')
     tags = []
     while git('cat-file', '-t', tip).strip() == b'tag':
         tags.append(('tag ' + tip[:10], tip.encode()))
         tip = git('cat-file', 'tag', tip).splitlines()[0].split()[1].decode()
-    args = [tip + '^{commit}']
-    if old and subprocess.run(['git', 'rev-parse', '--quiet', '--verify', old + '^{commit}'],
-                              stdout=subprocess.DEVNULL).returncode == 0:
-        args.append('^' + old)
+    args = [tip + "^{commit}"]
+    rules = ['.githooks']
+    if old and subprocess.run(["git", "rev-parse", "--quiet", "--verify", old + "^{commit}"],
+                               stdout=subprocess.DEVNULL).returncode == 0:
+        # A changed policy must also cover files that didn't change in this push.
+        if git("diff", "--name-only", old, tip, "--", *rules):
+            full = True
+        else:
+            args.append("^" + old)
+    if full:
+        args.extend(["--branches", "--remotes", "--tags"])
+        for row in git("for-each-ref", "--format=%(objecttype) %(objectname) %(refname)", "refs/tags").splitlines():
+            kind, oid, ref = row.split(b" ", 2)
+            inspect("tag name", ref)
+            if kind == b"tag":
+                tags.append(("tag " + oid[:10].decode(), oid))
     commits = git('rev-list', *args)
     raw = git('diff-tree', '--stdin', '--root', '-r', '-m', '--no-commit-id', '--no-renames',
               '--raw', '--no-abbrev', '-z', data=commits)
@@ -168,9 +180,7 @@ def main():
                 inspect('ref name', os.fsencode(ref))
                 history(tip, base if base.strip('0') else None)
     elif args.mode == 'history':
-        ref = os.environ.get('GITHUB_REF', '')
-        tip = ref if ref.startswith('refs/tags/') else 'HEAD'
-        history(git('rev-parse', '--verify', tip).decode().strip())
+        history(git("rev-parse", "--verify", "HEAD").decode().strip(), full=True)
     else:
         if not args.files:
             cli.error('expected at least one release file')

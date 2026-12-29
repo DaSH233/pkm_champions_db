@@ -13,7 +13,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import download
-from scripts import release_notes, rules, catalog as db, changes, derive, locales, team_pool, export_protocol
+from scripts import release_guard as guard, release_notes, rules, catalog as db, changes, derive, locales, team_pool, export_protocol
 
 DIST = ROOT / "dist"
 NOTICES = ("LICENSE", "DATA_LICENSE.md", "THIRD_PARTY_NOTICES")
@@ -188,8 +188,7 @@ def publish(index, tag, *, merged=False):
         raise ValueError("Tag must match release.json bundle")
     commit = run("git", "rev-parse", "HEAD")
     tags = set(run("git", "tag", "--list").splitlines())
-    if merged and (os.environ.get("GITHUB_REF") != "refs/heads/main" or os.environ.get("GITHUB_SHA") != commit):
-        raise ValueError("Expected the merged main commit")
+    guard.check_head(commit, True)
     if tag not in tags and not merged:
         raise ValueError("Expected checkout of bundle tag")
     if tag in tags and run("git", "rev-parse", tag + "^{commit}") != commit:
@@ -212,9 +211,10 @@ def publish(index, tag, *, merged=False):
     print(run("gh", "release", "create", tag, *map(str, assets), *target, "--latest=true",
               "--title", f"Champions {download.BUNDLE} {index['bundle']}", "--notes-file", str(DIST / "reports/release.md")))
 
+    guard.readback(tag, commit, assets)
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--local", metavar="DIR", type=Path, help="Build offline modules and local locks")
     mode.add_argument("--fingerprint", action="store_true")
@@ -227,6 +227,12 @@ def main():
     parser.add_argument('--write-index', action='store_true', help='Save the reviewed index with --check-release')
     parser.add_argument('--previous', type=Path, help='Compare against this earlier complete bundle')
     args = parser.parse_args()
+    if args.snapshot or args.publish_merged or args.check_release:
+        guard.local()
+    if args.publish_merged or args.check_release:
+        guard.audit()
+    if args.publish_merged or args.snapshot == "publish":
+        guard.check_head(guard.clean(), args.publish_merged)
     if args.write_index and not args.check_release:
         parser.error('--write-index requires --check-release')
     if args.local is not None:
@@ -283,7 +289,7 @@ def main():
             release_notes.check_index(ROOT, index)
         if gated:
             notes = DIST / "reports/release.md" if args.publish and changed else None
-            publishable = snapshot_gate.stable_compare(tag, inputs, packages, notes=notes)
+            publishable = snapshot_gate.stable_compare(tag, inputs, packages, notes=notes, commit=guard.clean() if notes else None)
         subprocess.run([sys.executable, "-B", ROOT / ".githooks/privacy.py", "files", *assets], check=True)
         if gated:
             if not publishable:
@@ -296,6 +302,7 @@ def main():
             return
     else:
         index = build(DIST, args.previous)
+        guard.audit(*(DIST / name / (name + ".zip") for name in sorted(download.PACKAGES)))
     if args.publish:
         publish(index, args.publish, merged=True)
 

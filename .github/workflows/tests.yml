@@ -1,0 +1,28 @@
+name: Champions data tests
+on:
+  push:
+    branches: [dev]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - run: python3 -B scripts/rules.py
+      - name: Check version rules
+        run: |
+          python3 -B -m unittest discover -s tests -p test_release_notes.py
+      - name: Check offline collection and reviewed updates
+        run: |
+          python3 -B -m unittest discover -s tests -p test_static_data_merge.py
+          python3 -B -m unittest discover -s tests -p test_game_text_export.py
+          python3 -B -m unittest discover -s tests -p test_game_package.py
+          python3 -B -m unittest discover -s tests -p test_update_data.py
