@@ -13,7 +13,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import download
-from scripts import publish_guard as guard, release_notes, rules, catalog as db, changes, derive, locales, team_pool, export_protocol
+from scripts import build_checks, publish_guard as guard, release_notes, rules, catalog as db, changes, derive, locales, team_pool, export_protocol
 
 DIST = ROOT / "dist"
 NOTICES = ("LICENSE", "DATA_LICENSE.md", "THIRD_PARTY_NOTICES")
@@ -259,6 +259,7 @@ def execute(parser, args):
         return
     if args.snapshot:
         from scripts import db_snapshot as snapshot
+        build_checks.check()
         prepared = sources()
         snapshot.generate(ROOT, DIST / "snapshot", run,
                           lambda *a, **kw: build(*a, **kw, prepared=prepared),
@@ -272,6 +273,7 @@ def execute(parser, args):
     if args.publish and args.previous:
         parser.error("Published releases require the official baseline")
     if args.publish or args.check_release:
+        build_checks.check(stable=True)
         gated = args.stable_gate or args.publish_merged
         prepared = None
         if gated:

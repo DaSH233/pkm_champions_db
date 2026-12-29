@@ -29,6 +29,7 @@ class Packages(unittest.TestCase):
                 patch.object(release_gate, "stable_baseline") as remote, \
                 patch.object(release.guard, "clean", return_value="a"*40), \
                 patch.object(release.guard, "check_head"), patch.object(release.guard, "audit"), \
+                patch.object(release.build_checks, "check") as checks, \
                 patch.object(release, "publish") as publish:
             def baseline(proposed):
                 self.assertEqual(proposed, tag)
@@ -44,6 +45,8 @@ class Packages(unittest.TestCase):
                 build.assert_not_called()
             argv.append("--force-build")
             release.main(publishing=True)
+            self.assertEqual(checks.call_count, 3)
+            checks.assert_called_with(stable=True)
             self.assertEqual(download.call_count, 2)
             publish.assert_not_called()
 
