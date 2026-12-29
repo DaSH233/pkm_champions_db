@@ -157,12 +157,16 @@ def run(*cmd):
     return subprocess.check_output(cmd, cwd=ROOT, text=True).strip()
 
 
-def publish(index, tag):
+def publish(index, tag, *, merged=False):
     if tag != "bundle-v" + download.bundle_version(index["bundle"]):
         raise ValueError("Tag must match release.json bundle")
     commit = run("git", "rev-parse", "HEAD")
     tags = set(run("git", "tag", "--list").splitlines())
-    if tag not in tags or run("git", "rev-parse", tag + "^{commit}") != commit:
+    if merged and (os.environ.get("GITHUB_REF") != "refs/heads/main" or os.environ.get("GITHUB_SHA") != commit):
+        raise ValueError("Expected the merged main commit")
+    if tag not in tags and not merged:
+        raise ValueError("Expected checkout of bundle tag")
+    if tag in tags and run("git", "rev-parse", tag + "^{commit}") != commit:
         raise ValueError("Expected checkout of bundle tag")
     download.validate(index)
     if index["packages"].keys() != download.PACKAGES:
@@ -178,14 +182,16 @@ def publish(index, tag):
             raise ValueError(f"{tag} already exists with different assets. Bump its version.")
         print("Reusing", tag)
         return
-    print(run("gh", "release", "create", tag, *map(str, assets), "--verify-tag", "--latest=true",
+    target = ["--verify-tag"] if tag in tags else ["--target", commit]
+    print(run("gh", "release", "create", tag, *map(str, assets), *target, "--latest=true",
               "--title", f"Champions {download.BUNDLE} {index['bundle']}", "--notes-file", str(DIST / "reports/release.md")))
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--publish", metavar="BUNDLE_TAG")
+    mode.add_argument("--snapshot", choices=("build", "publish"))
+    mode.add_argument("--publish-merged", action="store_true")
     mode.add_argument("--check-release", action="store_true")
     mode.add_argument("--refresh-core", metavar="VERSION")
     parser.add_argument('--write-index', action='store_true', help='Save the reviewed index with --check-release')
@@ -193,14 +199,17 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.write_index and not args.check_release:
         parser.error('--write-index requires --check-release')
+    if args.snapshot:
+        from scripts import snapshot
+        snapshot.generate(ROOT, DIST / "snapshot", run, build, upload=args.snapshot == "publish")
+        sys.exit(0)
     if args.refresh_core:
         refresh_core(args.refresh_core)
         sys.exit(0)
+    args.publish = "bundle-v" + load("release.json")["bundle"] if args.publish_merged else None
     if args.publish and args.previous:
         parser.error("Published releases require the official baseline")
     if args.publish or args.check_release:
-        if args.publish and args.publish != "bundle-v" + load("release.json")["bundle"]:
-            parser.error("Tag must match release.json bundle")
         previous = (release_notes.verified(args.previous) if args.previous else
                     release_notes.baseline(run, DIST / "baseline"))
         index = build(DIST, previous[1] if previous else None, initial=previous is None)
@@ -211,14 +220,12 @@ if __name__ == "__main__":
         subprocess.run([sys.executable, "-B", ROOT / ".githooks/privacy.py", "files", *assets], check=True)
         if args.write_index:
             release_notes.check_index(ROOT, index, write=True)
-        elif args.check_release and os.environ.get("GITHUB_REF", "").startswith("refs/tags/bundle-v"):
+        elif args.check_release and os.environ.get("GITHUB_BASE_REF") == "main":
             release_notes.check_index(ROOT, index)
         if not changed:
-            if args.publish:
-                publish(index, args.publish)
             print("Already released, verified unchanged packages")
             sys.exit(0)
     else:
         index = build(DIST, args.previous)
     if args.publish:
-        publish(index, args.publish)
+        publish(index, args.publish, merged=True)

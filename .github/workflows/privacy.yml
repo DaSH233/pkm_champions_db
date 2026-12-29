@@ -3,8 +3,8 @@ on:
   workflow_call:
   workflow_dispatch:
   push:
-    branches-ignore: [main]
-    tags-ignore: ['bundle-v*']
+    branches-ignore: [dev]
+    tags: ['**']
 
 permissions:
   contents: read

@@ -77,16 +77,11 @@ python3 -B scripts/release.py --check-release --previous dist/baseline/bundle-v2
 
 核对 `dist/reports/release.md` 和 `changes.json`。预检新版本时运行 `python3 -B scripts/release.py --check-release --write-index`，将生成的 `versions/<版本>.json` 与本次更新一起提交。脚本不会覆盖已有的不同清单。若尚未发布的候选有调整，请先复核并更新对应清单。已发布的清单不得改写。发布作业会校验仓库中的清单与实际 ZIP 的版本、大小、SHA-256 和依赖一致。
 
-与 SDK 联动时先完成本地联合验证，等线上版本清单和 ZIP 可用后再推送 SDK 更新。正式发布时，提交并推送到 main，确认检查通过后给同一提交打标签。以下命令以 1.3.1-r1 为例。
-
-```sh
-git tag bundle-v1.3.1-r1
-git push origin refs/tags/bundle-v1.3.1-r1
-```
+与 SDK 联动时先完成本地联合验证，等线上版本清单和 ZIP 可用后再推送 SDK 更新。推送或合并到 `dev` 后自动更新公开的 `snapshot` 预发布。正式发布前在 `dev` 准备好版本、变更日志和精确索引，提交到 `main` 的 PR。禁止直接推送 `main` 或手动推送正式标签。合并后工作流在受检的合并提交上创建正式标签和 Release，内容未变时跳过。发布后将 `main` 合回 `dev`，让下一轮测试版本从新标签开始计数。
 
 [GitHub Actions](https://github.com/DaSH233/pkm_champions_db/actions/workflows/release.yml) 先验证数据准确性和文件清单，再测试锁定与下载。预检通过后只上传 `full.zip`、`core.zip`、`text.zip`、`icons.zip`、`rules.zip` 和 `teams.zip`，设为 Latest。下载器从 main 分支获取，版本清单按版本号存放在 `versions/`，许可文件随每个 ZIP 分发。GitHub 自动生成的源码下载项不属于上传附件。版本索引内的全部 ZIP 地址均为 `releases/download/bundle-vX.Y.Z-rN/<包名>.zip`。发布仅使用仓库自带的工作流令牌。
 
-网络失败时可重跑失败的标签工作流。若发现同名草稿，先检查上传情况并清理未发布的草稿，再重跑。若已发布文件摘要冲突，检查版本号、数据和压缩环境，保留旧附件并使用新版本。不要移动已发布标签。历史构建按固定 URL 及锁文件校验，无需访问 Latest。
+网络失败时可重跑失败的合并发布工作流。若发现同名草稿，先检查上传情况并清理未发布的草稿，再重跑。若已发布文件摘要冲突，检查版本号、数据和压缩环境，保留旧附件并使用新版本。不要移动已发布标签。历史构建按固定 URL 及锁文件校验，无需访问 Latest。
 
 ### 构建目录
 
@@ -105,7 +100,7 @@ git push origin refs/tags/bundle-v1.3.1-r1
 
 ## 数据核验
 
-运行 `python3 -B tests/test_accuracy.py -v` 可以单独检查游戏数据。普通 main 推送与拉取请求只检查规则、README 下载链接和版本约定。推送 bundle-v 标签或手动运行工作流时才执行完整测试和发布预检。手动运行不会发布。发布任务必须等待检查通过。核验只使用标准库，参考文件保存在 `tests/reference/`，不随数据包分发。更新游戏版本时单独审阅来源和差异，不能把待检查的表直接复制为参考值。
+运行 `python3 -B tests/test_accuracy.py -v` 可以单独检查游戏数据。普通 dev 推送与面向 dev 的拉取请求检查规则、README 下载链接和版本约定。面向 main 的拉取请求、合并或手动运行工作流时才执行完整测试和发布预检。手动运行不会发布。发布任务必须等待检查通过。核验只使用标准库，参考文件保存在 `tests/reference/`，不随数据包分发。更新游戏版本时单独审阅来源和差异，不能把待检查的表直接复制为参考值。
 
 - `weights.tsv` 保留 Android 1.3.1 的形态键、原始体重索引和重量。图鉴按四位全国编号和三位形态编号组织。须先将 ZKN_WEIGHT 的[游戏内部编号](https://bulbapedia.bulbagarden.net/wiki/List_of_Pok%C3%A9mon_by_index_number_in_Generation_IX)映射到全国编号，再以全国编号、形态编号匹配 ZKN_FORM。参考表中 `-` 代表无体重来源。427 项有值的体重均与对应形态的 Showdown 记录核对。
 - `abilities.tsv` 使用同版游戏文本中的 230 个特性编号和简中名称。参考表中的三位特性编号按整数与数据库匹配。气闸沿用 [PokéAPI 的 76 号](https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/abilities.csv)。

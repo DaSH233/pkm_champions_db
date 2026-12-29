@@ -39,6 +39,24 @@ class Packages(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "initial modules"):
                 release.release_notes.generate(release.ROOT, dest, None, current)
 
+    def test_merge_creates_a_new_release_at_the_checked_main_commit(self):
+        index = self.index
+        tag = "bundle-v" + index["bundle"]
+        with patch.object(release, "run", side_effect=["head", "", "[[]]", "created"]) as run, \
+                patch.object(release, "DIST", self.dist), \
+                patch.dict(release.os.environ, GITHUB_REF="refs/heads/main", GITHUB_SHA="head"), \
+                patch.object(release.release_notes, "check_index") as check:
+            release.publish(index, tag, merged=True)
+            check.assert_called_once_with(release.ROOT, index)
+            args = run.call_args.args
+            self.assertEqual(args[:4], ("gh", "release", "create", tag))
+            self.assertEqual(args[args.index("--target") + 1], "head")
+            self.assertNotIn("--prerelease", args)
+        with patch.object(release, "run", side_effect=["head", ""]), \
+                patch.dict(release.os.environ, GITHUB_REF="refs/heads/dev", GITHUB_SHA="head"):
+            with self.assertRaisesRegex(ValueError, "merged main"):
+                release.publish(index, tag, merged=True)
+
     def test_one_release_with_only_six_zip_assets(self):
         index = json.loads((self.dist / "full/versions.json").read_bytes())
         tag = "bundle-v" + index["bundle"]

@@ -74,19 +74,20 @@ class Hooks(unittest.TestCase):
     def test_push_checks_middle_commit_even_if_tip_is_clean(self):
         self.git('init', '-q', '--bare', 'remote.git')
         self.git('commit', '--allow-empty', '-m', 'base')
-        self.git('push', 'remote.git', 'main')
+        self.git('push', 'remote.git', 'main', fail="Direct pushes to main")
+        self.git('push', 'remote.git', 'main:refs/heads/dev')
         self.stage(LOCAL)
         self.git('commit', '--no-verify', '-m', 'leak')
         self.stage('clean')
         self.git('commit', '-m', 'fixed')
-        self.git('push', 'remote.git', 'main', fail='local path')
+        self.git('push', 'remote.git', 'main:refs/heads/dev', fail='local path')
         self.git('push', 'remote.git', 'main:refs/heads/another', fail='local path')
 
     def test_push_checks_email_in_earlier_commit(self):
         self.git('init', '-q', '--bare', 'remote.git')
         self.git('commit', '--no-verify', '--allow-empty', '-m', 'first', GIT_AUTHOR_EMAIL=PRIVATE)
         self.git('commit', '--allow-empty', '-m', 'second')
-        self.git('push', 'remote.git', 'main', fail='noreply')
+        self.git('push', 'remote.git', 'main:refs/heads/dev', fail='noreply')
 
     def test_private_files_and_paths(self):
         self.stage('C:' + r'\Users' + r'\developer\work')

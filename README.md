@@ -2,6 +2,8 @@
 
 提供宝可梦图鉴、形态映射、招式、特性、道具、图标、赛季规则和实战队伍，供图鉴工具、配队应用和对战引擎使用。
 
+本仓库没有其他 PKM 项目依赖，见 [dependencies.json](dependencies.json)。外部数据来源由 [sources.lock.json](sources.lock.json) 固定。
+
 **[使用指南](USAGE.md)** · [下载最新完整包](https://github.com/DaSH233/pkm_champions_db/releases/latest/download/full.zip) · [发布记录](https://github.com/DaSH233/pkm_champions_db/releases)
 
 维护数据时，可[手动指定 UnityData APK](UPDATING.md#从-apk-更新)离线提取游戏文本和图标，审核后再应用到本地。使用已发布的数据无需游戏包。
@@ -13,6 +15,10 @@
 本版对应游戏 1.3.1（4119）。发布页仅提供下列六个数据 ZIP。每个包均包含许可和来源声明。变更见[更新日志](CHANGELOG.md)。
 
 **DB 1.3.1-r4** · [发布说明](https://github.com/DaSH233/pkm_champions_db/releases/tag/bundle-v1.3.1-r4) · [版本清单与 SHA-256](https://raw.githubusercontent.com/DaSH233/pkm_champions_db/main/versions/1.3.1-r4.json) · [下载脚本](https://raw.githubusercontent.com/DaSH233/pkm_champions_db/main/download.py)
+
+开发和联调可读取 [Snapshot 清单](https://github.com/DaSH233/pkm_champions_db/releases/download/snapshot/manifest.json)。推送或合并到 `dev` 并通过检查后，CI 更新同一个公开的 `snapshot` 预发布，最后上传清单。正式版通过 PR 合入 `main` 后发布，使用 `bundle-v*` 和固定版本清单。测试包会被覆盖，复现实验时同时保存清单和按 SHA-256 缓存的 ZIP。
+
+本地用完整 Git 历史运行 `python3 -B scripts/release.py --snapshot build`，在 `dist/snapshot/` 检查六个包和发布说明。清单中的 bundle 采用上一个正式标签之后的下一修订号加 `-dev.N`，N 为该标签到当前提交之间的提交数。与正式包相同的模块保留正式版本。CI 在同一周期内沿用内容未变的模块测试版本，按核心包实际版本填写 `requires_core`。本地预览不读取线上测试记录。
 
 | 数据包 | 数据包内容 | 固定版本下载 |
 | --- | --- | --- |

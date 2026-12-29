@@ -2,9 +2,9 @@ name: Champions data
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, closed]
   push:
-    branches: [main]
-    tags: ['bundle-v*']
+    branches: [dev]
   workflow_dispatch:
 
 permissions:
@@ -12,6 +12,7 @@ permissions:
 
 jobs:
   privacy:
+    if: github.event.action != 'closed' || (github.event.pull_request.merged && github.base_ref == 'main')
     uses: ./.github/workflows/privacy.yml
 
   check:
@@ -19,7 +20,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
-      FULL: ${{ startsWith(github.ref, 'refs/tags/bundle-v') || github.event_name == 'workflow_dispatch' }}
+      FULL: ${{ github.base_ref == 'main' || github.event_name == 'workflow_dispatch' }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -30,6 +31,7 @@ jobs:
         run: |
           python3 -B -m unittest discover -s tests -p test_packages.py -k test_readme_links
           python3 -B -m unittest discover -s tests -p test_release_notes.py
+          python3 -B -m unittest discover -s tests -p test_snapshot.py
       - name: Check offline collection and reviewed updates
         if: env.FULL != 'true'
         run: |
@@ -49,7 +51,7 @@ jobs:
 
   release:
     needs: check
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/bundle-v') && github.repository == 'DaSH233/pkm_champions_db'
+    if: github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged && github.base_ref == 'main' && github.repository == 'DaSH233/pkm_champions_db'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     concurrency: champions-release
@@ -63,4 +65,22 @@ jobs:
       - name: Publish full and all modules in one release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 -B scripts/release.py --publish "$GITHUB_REF_NAME"
+        run: python3 -B scripts/release.py --publish-merged
+
+  snapshot:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev' && github.repository == 'DaSH233/pkm_champions_db'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    concurrency: champions-snapshot
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Refresh rolling snapshot after validation
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B scripts/release.py --snapshot publish

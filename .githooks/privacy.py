@@ -162,6 +162,8 @@ def main():
     elif args.mode == 'push':
         for line in sys.stdin:
             _, tip, ref, base = line.split()
+            if ref == "refs/heads/main":
+                raise SystemExit("Direct pushes to main are disabled. Open a PR from dev.")
             if tip.strip('0'):
                 inspect('ref name', os.fsencode(ref))
                 history(tip, base if base.strip('0') else None)
